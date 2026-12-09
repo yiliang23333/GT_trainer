@@ -30,6 +30,6 @@
 | [docs/decisions/ADR-0002-tech-stack.md](decisions/ADR-0002-tech-stack.md) | 已选技术栈、备选与复用边界 |
 | [docs/CONTENT_GUIDE.md](CONTENT_GUIDE.md) | JSON 数据草案、原创例子、内容校验与版权规则 |
 | [docs/FILE_INDEX.md](FILE_INDEX.md) | 本索引及后续自动生成约定 |
-| [docs/HANDOFF.md](HANDOFF.md) | 当前进展、阻塞、下一步与换设备/AI 清单 |
+| [docs/HANDOFF.md](HANDOFF.md) | 当前进展、本地提交与推送阻塞、下一步及换设备/AI 清单 |
 
 计划中的目录见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。正式建立生成工具时，仍需维护每项的一句话用途和明确的排除规则。
