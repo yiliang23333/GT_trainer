@@ -8,7 +8,7 @@
 
 本轮把 Phase 1–3 整合版（Studio、FILE_INDEX 工具、Phase 2 听我练）做了一次完整的视觉与布局整理，并发布：
 
-- **发布状态**：本轮提交以普通快进方式推送到个人仓库 `yiliang23333/GT_trainer` 的两个分支——开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard`（Pages 工作流从后者部署到 <https://yiliang23333.github.io/GT_trainer/>）。无强推，未改 main 与仓库设置，未开 PR。确切 SHA、CI/Pages 运行结果见交付消息（本文件不写自身提交 SHA）。
+- **发布状态**：本轮提交以普通快进方式推送到个人仓库 `yiliang23333/GT_trainer` 的两个分支——开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard`（Pages 工作流从后者部署到 <https://yiliang23333.github.io/GT_trainer/>）。无强推，未改仓库设置，未开 PR；UI 这一轮当时未改 main，main 已在随后的 README 同步中快进到最新（见上一段）。确切 SHA、CI/Pages 运行结果见交付消息（本文件不写自身提交 SHA）。
 - **另一设备接力**：`git fetch origin` → `git checkout yizu-degi-phase-one-fretboard`（与开发分支同一提交，以部署分支为准）→ `npm ci`。
 - **设计令牌与主题**：`src/ui/styles.css` 的 `:root` 定义颜色（暖白底、墨绿品牌色、金色强调、木纹指板）、阴影、圆角与字体；`prefers-color-scheme: dark` 切换为深炭色主题。`practice.css`、`modules.css`、`studio.css`、`playalong.css` 的硬编码颜色全部改为变量；alphaTab 谱面保留白底以保证可读。统一 `.primary`（主操作）、`.secondary`（次操作）、`.link`、`.panel`、`.badge`、`.callout`；可点控件至少 44px；`:focus-visible` 描边；`prefers-reduced-motion` 关闭脉冲/过渡。
 - **壳与导航**：`App.tsx` 改为 `.shell` → `.sidebar`（品牌 + 语言 + 导航）+ `main`。`Nav.tsx` 按「练习：指板、练耳 / 学习：音阶、和弦、调内、乐句 / 录音：录音室」分组（`role="group"`，组标题可读屏）；手机为 7 列图标 + 短名网格，320px 也无横向滚动；≥1024px 为左侧固定分组竖栏。hash 深链接、返回键、`aria-current` 与按钮可访问名称（全名）不变。新增 `src/ui/Icon.tsx`（轻量描边 SVG，aria-hidden），替换表情图标。
@@ -66,7 +66,7 @@ Phase 2 集成（本轮已完成，本地）：在本分支合并 `31a25ea`（Ph
 
 ## 1. 当前状态 / Current State（已部署版本）
 
-**Phase 1 主体已实现并合并到同一部署分支：** 指板找音（“听弹奏”监听、调音器、节拍器、跟拍、题型/范围、本地统计）与理论模块（音阶与指型、和弦构建、调内和弦与进行、练耳、原创风格乐句），通过顶部导航切换。整个 Phase 1 尚未完成（索引工具/CI、真机验收）。 Phase 0 文档在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）上。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
+**Phase 1 主体已实现并合并到同一部署分支：** 指板找音（“听弹奏”监听、调音器、节拍器、跟拍、题型/范围、本地统计）与理论模块（音阶与指型、和弦构建、调内和弦与进行、练耳、原创风格乐句），通过顶部导航切换。整个 Phase 1 尚未完成（索引工具/CI、真机验收）。 远程 main 原为 Phase 0（`8e0a446a50fa55dfad5defea4f3cf42acb280904`），现已快进到与部署分支相同的最新提交。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
 
 已做：
 
