@@ -68,6 +68,16 @@ export function rangePositions(range: PracticeRange): Position[] {
   ).filter(position => !range.naturalsOnly || isNatural(noteAt(position)));
 }
 
+/** Notes the range offers on all six strings; a sweep needs one, so it never silently skips strings. */
+export function sweepNotes(range: PracticeRange): NoteName[] {
+  const positions = rangePositions(range);
+  return NOTE_NAMES.filter(note => STRINGS.every(string => positions.some(item => item.string === string && noteAt(item) === note)));
+}
+
+export function canPractice(type: QuestionType, range: PracticeRange): boolean {
+  return type === 'sweep' ? sweepNotes(range).length > 0 : rangePositions(range).length > 0;
+}
+
 function inRange(range: PracticeRange, position: Position): boolean {
   return rangePositions(range).some(item => item.string === position.string && item.fret === position.fret);
 }
@@ -133,7 +143,7 @@ export function setStrictOctave(session: Session, strictOctave: boolean): Sessio
 
 /** Applies new practice settings and asks a fresh question without scoring the current one. */
 export function configure(session: Session, type: QuestionType, range: PracticeRange, random: number): Session {
-  if (rangePositions(range).length === 0) throw new RangeError('Practice range has no positions');
+  if (!canPractice(type, range)) throw new RangeError(type === 'sweep' ? 'Sweep needs a note on all six strings' : 'Practice range has no positions');
   return pickQuestion({ ...session, type, range: { ...range, strings: [...range.strings] } }, random);
 }
 
@@ -160,16 +170,15 @@ function pickQuestion(session: Session, random: number): Session {
   const candidates = fresh.length > 0 ? fresh : positions;
   const base = { ...session, question: session.question + 1, answer: null };
   if (session.type === 'sweep') {
-    const coverage = (note: string) => new Set(positions.filter(item => noteAt(item) === note).map(item => item.string)).size;
-    const all = [...new Set(candidates.map(noteAt))];
-    // Prefer notes reachable on as many selected strings as possible, so narrow fret ranges still sweep most strings.
-    const best = Math.max(...all.map(coverage));
-    const notes = all.filter(note => coverage(note) === best);
+    const all = sweepNotes(session.range);
+    const others = all.filter(note => note !== session.target);
+    const notes = others.length > 0 ? others : all;
     const target = notes[Math.floor(random * notes.length)];
-    if (!target) throw new RangeError('Practice range has no positions');
-    const steps = [...session.range.strings].sort((a, b) => b - a).flatMap(string => {
+    if (!target) throw new RangeError('Sweep needs a note on all six strings');
+    const steps = [...STRINGS].sort((a, b) => b - a).map(string => {
       const position = positions.find(item => item.string === string && noteAt(item) === target);
-      return position ? [{ string, midi: midiAt(position) }] : [];
+      if (!position) throw new RangeError('Missing sweep step');
+      return { string, midi: midiAt(position) };
     });
     const first = steps[0];
     if (!first) throw new RangeError('Missing sweep step');

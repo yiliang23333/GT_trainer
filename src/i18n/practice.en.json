@@ -40,6 +40,7 @@
     "to": "To",
     "naturals": "Natural notes only (no sharps/flats)",
     "empty": "That range has no questions, so the previous settings were kept. Add strings or widen the frets.",
+    "sweepUnavailable": "All six strings needs the same note on every string, which the chosen strings or frets can't provide, so the previous settings were kept. Select all strings and widen the frets (e.g. 0–12).",
     "summary": "{{type}} · {{strings}} · frets {{min}}–{{max}}{{naturals}}",
     "summaryNaturals": " · naturals",
     "allStrings": "all strings",
@@ -62,7 +63,7 @@
   "sweep": {
     "label": "String progress",
     "step": "String {{step}} of {{total}}: string {{string}}",
-    "hint": "Play the same note on each string from 6 to 1; judged by exact pitch, including the octave."
+    "hint": "Play the same note on each string from 6 to 1; judged by exact pitch, including the octave. Needs all strings selected and a wide enough fret range (e.g. 0–12)."
   },
   "reaction": "Took {{ms}} ms",
   "stats": {

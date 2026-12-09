@@ -75,6 +75,12 @@ test('sweep asks the same note on every string in order, and fret presets dim ou
     await page.getByRole('button', { name: '下一题' }).click();
   }
   await expect(page.getByTestId('progress')).toHaveText('已答 6 题 · 正确 6 题');
+  await panel.getByRole('button', { name: '9–12 品' }).click();
+  await expect(page.getByRole('alert')).toContainText('六弦逐根要在全部 6 根弦上弹同一个音');
+  await panel.getByRole('button', { name: '1 弦' }).click();
+  await expect(page.getByRole('alert')).toContainText('六弦逐根要在全部 6 根弦上弹同一个音');
+  await expect(page.getByTestId('settings-summary')).toContainText('六弦逐根 · 全部弦 · 0–12 品');
+  await expect(page.getByTestId('sweep-step')).toContainText('/6');
 });
 
 test('naturals-only range never asks sharps and an empty range keeps the old settings', async ({ page }) => {

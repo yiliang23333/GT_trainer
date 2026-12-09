@@ -57,7 +57,7 @@
 | [src/audio/microphone.test.ts](../src/audio/microphone.test.ts) | 麦克风错误分类测试 |
 | [src/audio/metronome.ts](../src/audio/metronome.ts) | 节拍器 look-ahead 调度、拍号/重音、点按测速与拍点屏蔽纯函数 |
 | [src/audio/metronome.test.ts](../src/audio/metronome.test.ts) | 调度、BPM 夹取、测速与屏蔽窗口测试 |
-| [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根）、练习范围、点击与听音判分、严格八度、跳过与历史 |
+| [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根，逐根须覆盖全部 6 弦否则拒绝）、练习范围、点击与听音判分、严格八度、跳过与历史 |
 | [src/practice/session.test.ts](../src/practice/session.test.ts) | 正误判分、听音/八度/错弦、范围与逐弦覆盖测试 |
 | [src/practice/drill.ts](../src/practice/drill.ts) | 跟拍练习：每 N 拍出题、M 拍内作答、超时与反应时间 |
 | [src/practice/drill.test.ts](../src/practice/drill.test.ts) | 跟拍窗口与统计汇总测试 |

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DRILL_EVERY, type DrillConfig } from '../practice/drill';
-import { MAX_FRET, QUESTION_TYPES, rangePositions, type PracticeRange, type QuestionType } from '../practice/session';
+import { canPractice, MAX_FRET, QUESTION_TYPES, rangePositions, type PracticeRange, type QuestionType } from '../practice/session';
 import { STRINGS, type StringNumber } from '../theory/fretboard';
 
 const PRESETS: readonly [number, number][] = [[0, 12], [0, 5], [5, 9], [9, 12]];
@@ -20,10 +20,10 @@ interface Props {
 
 export function PracticeSettings({ type, range, onChange, drill, drillConfig, onDrill, cues, onCues, listening }: Props) {
   const { t } = useTranslation();
-  const [empty, setEmpty] = useState(false);
+  const [rejected, setRejected] = useState<'empty' | 'sweep' | null>(null);
   const apply = (nextType: QuestionType, nextRange: PracticeRange) => {
-    if (rangePositions(nextRange).length === 0) { setEmpty(true); return; }
-    setEmpty(false);
+    if (!canPractice(nextType, nextRange)) { setRejected(rangePositions(nextRange).length === 0 ? 'empty' : 'sweep'); return; }
+    setRejected(null);
     onChange(nextType, nextRange);
   };
   const toggleString = (string: StringNumber) => {
@@ -81,7 +81,7 @@ export function PracticeSettings({ type, range, onChange, drill, drillConfig, on
         </div>
         <label className="check"><input type="checkbox" checked={range.naturalsOnly} onChange={event => apply(type, { ...range, naturalsOnly: event.target.checked })} />{t('settings.naturals')}</label>
       </fieldset>
-      {empty && <p className="mic-alert" role="alert">{t('settings.empty')}</p>}
+      {rejected && <p className="mic-alert" role="alert">{t(rejected === 'sweep' ? 'settings.sweepUnavailable' : 'settings.empty')}</p>}
       <fieldset>
         <legend>{t('drill.label')}</legend>
         <label className="check"><input type="checkbox" data-testid="drill-toggle" checked={drill} onChange={event => onDrill(event.target.checked, drillConfig)} />{t('drill.label')}</label>

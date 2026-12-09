@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { answerHeard, answerQuestion, configure, FULL_RANGE, judgeHeard, judgePosition, nextQuestion, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, timeoutQuestion, type Heard, type Session } from './session';
-import { midiAt, noteAt } from '../theory/fretboard';
+import { answerHeard, answerQuestion, canPractice, configure, FULL_RANGE, judgeHeard, judgePosition, nextQuestion, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, sweepNotes, timeoutQuestion, type Heard, type Session } from './session';
+import { midiAt, noteAt, type StringNumber } from '../theory/fretboard';
 
 const heard = (midi: number): Heard => ({ midi, note: 'E', octave: 0, cents: 0, frequency: 0, clarity: 0.95 });
 
@@ -117,12 +117,19 @@ it('logs answers recorded in one batch, including a timeout followed by a new qu
   expect(toAttempt(answer!, { runId: 'r', time: 1, input: 'listen', timed: true })).toMatchObject({ note: 'E', expectedMidi: 40, outcome: 'timeout', input: 'listen', reactionMs: null });
 });
 
-it('sweeps narrow fret ranges over as many strings as any note allows', () => {
-  const range = { ...FULL_RANGE, minFret: 9, maxFret: 12 };
-  const positions = rangePositions(range);
-  const best = Math.max(...positions.map(position => new Set(positions.filter(item => noteAt(item) === noteAt(position)).map(item => item.string)).size));
+it('sweeps all six strings or rejects ranges that cannot', () => {
   for (const random of [0, 0.3, 0.6, 0.99]) {
-    expect(configure(startSession(), 'sweep', range, random).sweep!.strings).toHaveLength(best);
+    for (const naturalsOnly of [false, true]) {
+      const session = configure(startSession(), 'sweep', { ...FULL_RANGE, naturalsOnly }, random);
+      expect(session.sweep!.strings).toEqual([6, 5, 4, 3, 2, 1]);
+      expect(session.sweep!.midis).toHaveLength(6);
+    }
   }
-  expect(best).toBeGreaterThan(1);
+  for (const range of [{ ...FULL_RANGE, minFret: 9, maxFret: 12 }, { ...FULL_RANGE, minFret: 0, maxFret: 5 }, { ...FULL_RANGE, strings: [6, 5, 4, 3, 2] as StringNumber[] }]) {
+    expect(rangePositions(range).length).toBeGreaterThan(0);
+    expect(sweepNotes(range)).toEqual([]);
+    expect(canPractice('sweep', range)).toBe(false);
+    expect(canPractice('anywhere', range)).toBe(true);
+    expect(() => configure(startSession(), 'sweep', range, 0)).toThrow(RangeError);
+  }
 });
