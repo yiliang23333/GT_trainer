@@ -4,6 +4,8 @@ declare global {
   interface Window {
     fakeMic: {
       deny: boolean;
+      hold: boolean;
+      grant: () => void;
       constraints: MediaStreamConstraints | null;
       track: MediaStreamTrack | null;
       play: (frequency: number) => void;
@@ -17,10 +19,11 @@ declare global {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const unavailable = () => { throw new Error('Microphone not started'); };
-    window.fakeMic = { deny: false, constraints: null, track: null, play: unavailable, noise: unavailable, silence: unavailable };
+    window.fakeMic = { deny: false, hold: false, grant: () => undefined, constraints: null, track: null, play: unavailable, noise: unavailable, silence: unavailable };
     navigator.mediaDevices.getUserMedia = async constraints => {
       window.fakeMic.constraints = constraints ?? null;
       if (window.fakeMic.deny) throw new DOMException('Permission denied', 'NotAllowedError');
+      if (window.fakeMic.hold) await new Promise<void>(resolve => { window.fakeMic.grant = resolve; });
       const context = new AudioContext();
       await context.resume();
       const destination = context.createMediaStreamDestination();
@@ -132,4 +135,15 @@ test('shows permission denial distinctly and offers tap mode', async ({ page }) 
   await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
   await page.getByTestId('position-6-0').click();
   await expect(page.getByRole('heading', { name: '✓ 正确！' })).toBeVisible();
+});
+
+test('discards a permission request that resolves after switching to tap mode', async ({ page }) => {
+  await page.evaluate(() => { window.fakeMic.hold = true; });
+  await page.getByRole('button', { name: '开启麦克风' }).click();
+  await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
+  await page.evaluate(() => window.fakeMic.grant());
+  await expect.poll(() => page.evaluate(() => window.fakeMic.track?.readyState)).toBe('ended');
+  await page.getByRole('button', { name: '听弹奏（麦克风）' }).click();
+  await expect(page.getByRole('button', { name: '开启麦克风' })).toBeEnabled();
+  await expect(page.getByTestId('mic-status')).not.toHaveText('麦克风已开启。');
 });

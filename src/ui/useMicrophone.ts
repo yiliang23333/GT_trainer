@@ -15,10 +15,14 @@ export function useMicrophone() {
   const [level, setLevel] = useState(0);
   const handle = useRef<MicHandle | null>(null);
   const pending = useRef(false);
+  // Bumped by every release so a permission request that resolves later is discarded.
+  const generation = useRef(0);
   const frameRequest = useRef(0);
   const listeners = useRef(new Set<Listener>());
 
   const release = useCallback((next: MicStatus) => {
+    generation.current++;
+    pending.current = false;
     cancelAnimationFrame(frameRequest.current);
     const current = handle.current;
     handle.current = null;
@@ -30,10 +34,14 @@ export function useMicrophone() {
   const start = useCallback(() => {
     if (handle.current || pending.current) return;
     pending.current = true;
+    const attempt = ++generation.current;
     setStatus('starting');
-    openMicrophone(() => release('ended')).then(mic => {
+    let opened: MicHandle | null = null;
+    openMicrophone(() => { if (opened && handle.current === opened) release('ended'); }).then(mic => {
+      if (attempt !== generation.current) { mic.stop(); return; }
       pending.current = false;
       if (document.visibilityState === 'hidden') { mic.stop(); setStatus('paused'); return; }
+      opened = mic;
       handle.current = mic;
       setStatus('running');
       const buffer = new Float32Array(mic.analyser.fftSize);
@@ -49,6 +57,7 @@ export function useMicrophone() {
       };
       frameRequest.current = requestAnimationFrame(tick);
     }, (error: unknown) => {
+      if (attempt !== generation.current) return;
       pending.current = false;
       console.error('Microphone start failed', error);
       setStatus(classifyMicError(error));
@@ -56,13 +65,16 @@ export function useMicrophone() {
   }, [release]);
 
   useEffect(() => {
-    const onHidden = () => { if (document.visibilityState === 'hidden' && handle.current) release('paused'); };
-    const onPageHide = () => { if (handle.current) release('paused'); };
+    const active = () => handle.current !== null || pending.current;
+    const onHidden = () => { if (document.visibilityState === 'hidden' && active()) release('paused'); };
+    const onPageHide = () => { if (active()) release('paused'); };
     document.addEventListener('visibilitychange', onHidden);
     window.addEventListener('pagehide', onPageHide);
     return () => {
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('pagehide', onPageHide);
+      generation.current++;
+      pending.current = false;
       cancelAnimationFrame(frameRequest.current);
       handle.current?.stop();
       handle.current = null;

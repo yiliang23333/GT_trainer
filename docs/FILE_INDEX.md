@@ -60,7 +60,7 @@
 | [src/i18n/zh.json](../src/i18n/zh.json) | 中文界面资源 |
 | [src/i18n/en.json](../src/i18n/en.json) | 英文界面资源 |
 | [src/ui/App.tsx](../src/ui/App.tsx) | 监听/点击模式、调音→练习流程、题目反馈、自动下一题与离线更新提示 |
-| [src/ui/useMicrophone.ts](../src/ui/useMicrophone.ts) | 麦克风生命周期 Hook：分析循环、电平、切后台释放 |
+| [src/ui/useMicrophone.ts](../src/ui/useMicrophone.ts) | 麦克风生命周期 Hook：分析循环、电平、切后台释放；停止/卸载会作废尚未返回的权限请求 |
 | [src/ui/MicPanel.tsx](../src/ui/MicPanel.tsx) | 麦克风开关、输入电平与状态/错误提示 |
 | [src/ui/TunerPanel.tsx](../src/ui/TunerPanel.tsx) | 标准调弦调音器：音名、最近空弦、音分指针与已调准标记 |
 | [src/ui/styles.css](../src/ui/styles.css) | 移动横滚指板、触控目标与非颜色反馈 |
