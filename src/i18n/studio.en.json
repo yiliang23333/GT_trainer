@@ -1,0 +1,101 @@
+{
+  "studio": {
+    "eyebrow": "Studio · on-device recording",
+    "title": "Record & loop",
+    "intro": "Pick an input your browser can use (built-in mic or audio interface), watch the level, add some amp/drive, record a take, play it back and export WAV — or record a loop and overdub on it.",
+    "privacy": "Input, effects and recordings stay on this device and are never uploaded. Leaving this page or switching apps releases the input and stops all sound; recordings are kept until the page is closed.",
+    "levelText": "Peak {{peak}} dBFS",
+    "clip": "Clipping! Turn down the input gain or interface gain",
+    "latency": "Estimated latency about {{ms}} ms (browser-reported; overdubs are aligned with it; not yet calibrated on real devices)",
+    "needInput": "Turn the input on first to record.",
+    "limits": "Each take or loop is limited to 3 minutes; exports are 16-bit mono WAV. This is a simple workbench, not a full DAW.",
+    "input": {
+      "title": "1. Input",
+      "status": {
+        "off": "Input is off.",
+        "starting": "Requesting input permission…",
+        "on": "Input is on (not sent to the speakers).",
+        "paused": "The page was hidden or left, so the input was released. Tap to turn it on again.",
+        "ended": "The input device was disconnected or stopped by the system.",
+        "unsupported": "This browser does not support audio input, so recording is not possible.",
+        "denied": "Microphone/interface permission was denied. Allow it in the browser settings and try again.",
+        "no-device": "No input device was found.",
+        "busy": "The input device is in use by another app or cannot be read.",
+        "error": "Could not turn the input on. Please try again.",
+        "insecure": "Input needs HTTPS or localhost; this address is not secure.",
+        "no-worklet": "This browser does not support AudioWorklet, so recording is not possible. Use a current Safari, Chrome, Edge or Firefox."
+      },
+      "open": "Turn input on",
+      "retry": "Turn input on again",
+      "close": "Turn input off",
+      "device": "Input device",
+      "channel": "Channel",
+      "channelMix": "Mix all channels",
+      "channelN": "Channel {{n}} only",
+      "channels": "The device reports {{count}} channel(s). An interface's guitar input is usually channel 1 or 2.",
+      "trim": "Input gain",
+      "meter": "Input level"
+    },
+    "amp": {
+      "title": "2. Amp / Drive",
+      "enabled": "Amp/Drive",
+      "on": "Effect: on",
+      "bypassed": "Effect: bypassed (dry)",
+      "drive": "Drive",
+      "tone": "Tone",
+      "level": "Output level",
+      "hint": "Recordings capture the processed sound. Practice scoring never uses this wet signal."
+    },
+    "monitor": {
+      "title": "3. Monitoring",
+      "warning": "Wear headphones before monitoring, or the speakers will feed back into the mic and howl. Off by default; browser monitoring has latency.",
+      "on": "Monitoring on",
+      "off": "Turn monitoring on",
+      "volume": "Monitor volume"
+    },
+    "recorder": {
+      "title": "4. Recorder",
+      "record": "Record",
+      "stop": "Stop",
+      "recording": "Recording {{time}}",
+      "take": "Latest take",
+      "takeInfo": "Length {{time}} · peak {{peak}} dBFS · average {{rms}} dBFS · {{rate}} Hz",
+      "stopPlay": "Stop playback",
+      "play": "Play back",
+      "playing": "Playing back",
+      "export": "Export WAV",
+      "discard": "Delete",
+      "volume": "Take playback volume"
+    },
+    "looper": {
+      "title": "5. Looper",
+      "hint": "The first pass sets the loop length: start, play, then tap “Close loop” and it loops immediately. Tap “Overdub” to add a layer. Use headphones for overdubs.",
+      "state": {
+        "empty": "No loop",
+        "recording": "Recording the first pass…",
+        "playing": "Loop playing",
+        "overdub": "Overdubbing…",
+        "stopped": "Loop stopped"
+      },
+      "info": "length {{time}} · {{count}} layer(s)",
+      "record": "Record loop",
+      "close": "Close loop",
+      "overdub": "Overdub",
+      "endOverdub": "End overdub",
+      "stop": "Stop loop",
+      "play": "Play loop",
+      "undo": "Undo last layer",
+      "clear": "Clear loop",
+      "export": "Export loop WAV",
+      "volume": "Loop volume"
+    },
+    "notice": {
+      "takeSilent": "The take is nearly silent. Check the input device, channel and gain. The take was kept.",
+      "takeEmpty": "No audio data arrived (the input may have stopped), so no take was created.",
+      "limit": "Reached the 3-minute limit and stopped automatically.",
+      "loopShort": "The loop was too short (under 0.25 s) and was discarded.",
+      "rateChanged": "The audio device sample rate changed, so this loop cannot be overdubbed. Export or clear it and record again.",
+      "released": "The page was hidden or left: input released and sound stopped. Recordings are kept."
+    }
+  }
+}

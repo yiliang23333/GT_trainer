@@ -1,0 +1,14 @@
+.studio .slider { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 10px 0; }
+.studio .slider span { display: flex; justify-content: space-between; gap: 8px; }
+.studio .slider input[type="range"] { width: 100%; min-height: 44px; }
+.studio .knobs { border: 0; padding: 0; margin: 0; }
+.studio .knobs:disabled { opacity: .55; }
+.studio .meter { position: relative; height: 22px; border: 1px solid #718b80; border-radius: 6px; background: #fffdf7; overflow: hidden; }
+.studio .meter-fill { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, #176b60 0 6px, #2f8a7c 6px 8px); }
+.studio .meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #843411; }
+.studio .meter-text { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.studio .clip { color: #843411; }
+.studio .warning, .studio .notice { padding: 8px 12px; border-radius: 10px; border: 2px dashed #843411; background: #fbe4d8; color: #5c2409; }
+.studio .privacy { font-weight: 600; }
+.studio .rec { color: #843411; }
+.studio a.btn { display: inline-flex; align-items: center; text-decoration: none; }

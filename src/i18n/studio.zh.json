@@ -1,0 +1,101 @@
+{
+  "studio": {
+    "eyebrow": "Studio · 本机录音",
+    "title": "录音与循环",
+    "intro": "选择浏览器能用的输入（内置麦克风或声卡），看电平，加一点 Amp/Drive，录一段、回放、导出 WAV；或者录一条循环再叠录。",
+    "privacy": "输入、效果和录音都只在本机处理，不上传；离开本页或切到后台会释放输入并停止声音，录好的音频保留到关闭页面。",
+    "levelText": "峰值 {{peak}} dBFS",
+    "clip": "削波！请调低输入增益或声卡增益",
+    "latency": "估计延迟约 {{ms}} ms（浏览器报告值，叠录按此对齐；真实设备待校准）",
+    "needInput": "先开启输入才能录音。",
+    "limits": "每段录音或循环最长 3 分钟；导出为 16 位单声道 WAV。这是简易工作台，不是完整 DAW。",
+    "input": {
+      "title": "1. 输入",
+      "status": {
+        "off": "输入未开启。",
+        "starting": "正在请求输入权限…",
+        "on": "输入已开启（未直通到扬声器）。",
+        "paused": "页面切到后台或离开，输入已释放；点击重新开启。",
+        "ended": "输入设备已断开或被系统停止。",
+        "unsupported": "这个浏览器不支持音频输入，无法录音。",
+        "denied": "麦克风/声卡权限被拒绝。请在浏览器设置中允许后重试。",
+        "no-device": "没有找到可用的输入设备。",
+        "busy": "输入设备被其他程序占用或无法读取。",
+        "error": "开启输入失败，请重试。",
+        "insecure": "需要 HTTPS 或 localhost 才能使用输入；当前地址不安全。",
+        "no-worklet": "这个浏览器不支持 AudioWorklet，无法录音。请使用新版 Safari/Chrome/Edge/Firefox。"
+      },
+      "open": "开启输入",
+      "retry": "重新开启输入",
+      "close": "关闭输入",
+      "device": "输入设备",
+      "channel": "声道",
+      "channelMix": "混合所有声道",
+      "channelN": "只用第 {{n}} 声道",
+      "channels": "设备报告 {{count}} 个声道。声卡吉他口通常在第 1 或第 2 声道。",
+      "trim": "输入增益",
+      "meter": "输入电平"
+    },
+    "amp": {
+      "title": "2. Amp / Drive",
+      "enabled": "Amp/Drive",
+      "on": "效果：开启",
+      "bypassed": "效果：旁通（干声）",
+      "drive": "失真 Drive",
+      "tone": "音色 Tone",
+      "level": "输出 Level",
+      "hint": "录音记录的是效果后的声音。练习判分不使用这里的湿声。"
+    },
+    "monitor": {
+      "title": "3. 监听",
+      "warning": "请戴耳机再开启监听，否则扬声器声音会回到麦克风造成啸叫。默认关闭；浏览器监听有延迟。",
+      "on": "监听已开启",
+      "off": "开启监听",
+      "volume": "监听音量"
+    },
+    "recorder": {
+      "title": "4. 录音",
+      "record": "开始录音",
+      "stop": "停止",
+      "recording": "录音中 {{time}}",
+      "take": "最近一段录音",
+      "takeInfo": "时长 {{time}} · 峰值 {{peak}} dBFS · 平均 {{rms}} dBFS · {{rate}} Hz",
+      "stopPlay": "停止回放",
+      "play": "回放",
+      "playing": "正在回放",
+      "export": "导出 WAV",
+      "discard": "删除",
+      "volume": "录音回放音量"
+    },
+    "looper": {
+      "title": "5. 循环（Looper）",
+      "hint": "第一遍决定循环长度：开始 → 弹 → 点“闭合循环”后立即循环播放。再点“叠录”在上面加一层。叠录请戴耳机。",
+      "state": {
+        "empty": "没有循环",
+        "recording": "正在录第一遍…",
+        "playing": "循环播放中",
+        "overdub": "叠录中…",
+        "stopped": "循环已停止"
+      },
+      "info": "长度 {{time}} · {{count}} 层",
+      "record": "录循环",
+      "close": "闭合循环",
+      "overdub": "叠录",
+      "endOverdub": "结束叠录",
+      "stop": "停止循环",
+      "play": "播放循环",
+      "undo": "撤销上一层",
+      "clear": "清除循环",
+      "export": "导出循环 WAV",
+      "volume": "循环音量"
+    },
+    "notice": {
+      "takeSilent": "录到的声音几乎无声，请检查输入设备、声道和增益。录音已保留。",
+      "takeEmpty": "没有录到音频数据（输入可能已停止），未生成录音。",
+      "limit": "已到 3 分钟上限，自动停止。",
+      "loopShort": "循环太短（少于 0.25 秒），已丢弃。",
+      "rateChanged": "音频设备采样率变化，无法在旧循环上叠录；可导出或清除后重录。",
+      "released": "页面已切到后台或离开：输入已释放、声音已停止，录音仍保留。"
+    }
+  }
+}
