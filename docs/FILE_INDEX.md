@@ -1,8 +1,8 @@
 ﻿# 文件索引 / File Index
 
-更新：2026-12-10（Studio 录音/循环、FILE_INDEX 自动检查）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-09（整合 Phase 2「听我练」与 Studio、FILE_INDEX 自动检查）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **109 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **117 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -75,6 +75,10 @@
 | [src/audio/microphone.test.ts](../src/audio/microphone.test.ts) | 麦克风错误分类测试 |
 | [src/audio/metronome.ts](../src/audio/metronome.ts) | 节拍器 look-ahead 调度、拍号/重音、点按测速与拍点屏蔽纯函数 |
 | [src/audio/metronome.test.ts](../src/audio/metronome.test.ts) | 调度、BPM 夹取、测速与屏蔽窗口测试 |
+| [src/audio/onset.ts](../src/audio/onset.ts) | 拨弦起音检测（低通、能量比、持续检查排除节拍器点击）与起音记录 |
+| [src/audio/chroma.ts](../src/audio/chroma.ts) | FFT 色度、平均与和弦模板余弦匹配 |
+| [src/practice/playalong.ts](../src/practice/playalong.ts) | 听我练：音阶逐音序列与判定、节奏早/在/晚估算、扫弦和弦集合与判定状态机 |
+| [src/practice/playalong.test.ts](../src/practice/playalong.test.ts) | 合成信号的音阶、起音、节奏与和弦（含 A7/D7/E7）测试 |
 | [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根，逐根须覆盖全部 6 弦否则拒绝）、练习范围、点击与听音判分、严格八度、跳过与历史 |
 | [src/practice/session.test.ts](../src/practice/session.test.ts) | 正误判分、听音/八度/错弦、范围与逐弦覆盖测试 |
 | [src/practice/random.ts](../src/practice/random.ts) | 校验过的可注入随机选择工具 |
@@ -117,6 +121,9 @@
 | [src/ui/useMicrophone.ts](../src/ui/useMicrophone.ts) | 麦克风生命周期 Hook：分析循环、电平、切后台释放；停止/卸载会作废尚未返回的权限请求 |
 | [src/ui/MicPanel.tsx](../src/ui/MicPanel.tsx) | 麦克风开关、输入电平与状态/错误提示 |
 | [src/ui/TunerPanel.tsx](../src/ui/TunerPanel.tsx) | 标准调弦调音器：音名、最近空弦、音分指针与已调准标记 |
+| [src/ui/PlayAlongPanel.tsx](../src/ui/PlayAlongPanel.tsx) | 听我练页：音阶逐音反馈、节奏估算、扫弦和弦作答与限制说明 |
+| [src/ui/playalong.css](../src/ui/playalong.css) | 听我练页样式 |
+| [tests/playalong.spec.ts](../tests/playalong.spec.ts) | 伪造麦克风流：音阶对/错/不判、节奏早晚、和弦对/错/不判、拒权与释放 |
 | [tests/practice.spec.ts](../tests/practice.spec.ts) | 点击模式：键盘/语言/正误、布局及 manifest/缓存离线流程 |
 | [tests/modules.spec.ts](../tests/modules.spec.ts) | 五个理论模块的关键流程与无横向溢出 |
 | [tests/listening.spec.ts](../tests/listening.spec.ts) | 伪造麦克风流：调音器、听音判分/自动下一题、噪声/后台/断开/拒绝权限 |
@@ -137,5 +144,6 @@
 | [src/ui/studio.css](../src/ui/studio.css) | Studio 滑块、电平表与警示样式 |
 | [src/ui/useStudio.ts](../src/ui/useStudio.ts) | Studio 状态 Hook：录音、循环/叠录/撤销、音量；切后台/离页释放设备并停止声音 |
 | [tests/studio.spec.ts](../tests/studio.spec.ts) | 伪造输入流：非空录音、回放、WAV 导出、Amp 旁通差异、循环叠录、离页/后台释放 |
+| [tests/integration.spec.ts](../tests/integration.spec.ts) | 跨模块：调音 → 听我练音阶 → Studio 录音/循环 → 返回练习；检查音轨释放、Studio 音频上下文关闭、统计保留与页脚说明随模块切换 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

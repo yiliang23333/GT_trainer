@@ -1,8 +1,8 @@
 # 项目交接 / Handoff
 
-更新：2026-12-10（Phase 3 最小 Studio 与 FILE_INDEX 工具/CI，本地集成候选）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-09（集成候选：Phase 2 最小「听我练」+ Phase 3 最小 Studio + FILE_INDEX 工具/CI，本地提交）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：Studio 与索引工具（本地提交，未推送/未部署）
+## 0. 最新一轮：Studio、索引工具与 Phase 2 集成（本地提交，未推送/未部署）
 
 基线：`origin/yizu-degi-phase-one-fretboard` = `2ad8d0780cd052519ecdc9a29848ffba0deb9df3`（已部署版本）。本轮在会话分支上做本地提交，作为网页集成候选，**不替换已上线版本**；未改 main、Pages 工作流或远端设置。
 
@@ -30,7 +30,14 @@
 
 已知限制：叠录对齐只用浏览器报告的延迟估计，需在真实声卡上校准；扬声器外放时叠录会把循环再录进去（界面已提示戴耳机）；浏览器监听有可感知延迟；导出为单声道 16 位。
 
-Phase 2 集成：另一会话并行负责；若收到其提交，再在同一版本合并并验证调音 → 弹奏评分 → 录音/循环的切换。本文件写作时尚未收到。
+Phase 2 集成（本轮已完成，本地）：在本分支合并 `31a25ea`（Phase 2 最小「听我练」，基于 2ad8d07；入口：指板页「听我练：音阶/和弦」）。双方功能全部保留，源码无冲突，仅文档冲突已手工合并。合并时的修正：
+
+- `31a25ea` 本身 `npm run build` 会失败：`tests/playalong.spec.ts` 与 `tests/listening.spec.ts` 用不同类型声明了同一个全局 `window.fakeMic`（tsconfig 包含 tests）。已把听我练测试中的伪造麦克风改名为 `window.pluckMic`，测试逻辑不变。
+- 页脚说明改为随模块切换：指板页保持原来的「监听模式只在本机分析干声，不录音、不上传」；Studio 页说明“只在点击开启输入后使用设备，录音/循环由用户手动开始，只在本机内存，不上传，关闭即丢失”；其他理论页说明只播放合成音、不用麦克风（`footer` / `footerStudio` / `footerTheory`，`data-testid="footer-note"`）。
+- 新增 `tests/integration.spec.ts`：同一页面依次调音 → 听我练弹完小调五声 11 个音 → 切到 Studio（练习麦克风音轨已 ended）→ 开启输入、录一段、录循环并闭合 → 回指板（Studio 音轨 ended、其 AudioContext 全部 closed，即循环声音已停）→ 听我练页仍在但不自动开麦 → 统计中仍有「音阶 · 11」→ 可重新开启练习麦克风。
+- 已知行为：从其他模块回到指板时，若之前打开了听我练，会回到听我练页（App 保留 `showPlay`），但其本轮进度会重置；未改。
+
+集成验证：`npm run test` 18 个文件 104 项通过；`npm run build` 通过（仅 chunk 警告）；`npm run docs:check` 同步（117 个文件）；E2E 56 项全部通过（移动 + 桌面 Chromium，含 integration 1×2、playalong 4×2、studio 4×2）。全部 E2E 使用伪造/合成输入，**不是真机音频验收**；听我练的和弦只支持指定 11 个开放和弦，节奏未做设备延迟校准，界面保留实验性/估算提示。
 
 ## 1. 当前状态 / Current State（已部署版本）
 
@@ -112,9 +119,19 @@ Phase 2 集成：另一会话并行负责；若收到其提交，再在同一版
   - 麦克风、节拍器、跟拍只在指板页使用；切到其他模块时 App 释放麦克风（音轨 ended）并停止节拍器（E2E 覆盖），因此合成器播放时不会同时录音。模块播放在页面隐藏/pagehide 或离开模块时停止。
   - 节拍器提示音与视觉拍点即为 Apple Watch/震动的网页替代（iOS Safari 无 Vibration API）。
 
+- **Phase 2 最小「听我练」（本地提交，待整合会话合并发行）**
+  - 入口：指板找音页（`#/`）设置区下方的「🎸 听我练：音阶/和弦」按钮（`open-play`），不改全局导航；面板内可「去调音」返回调音器，「返回」回到找音。
+  - **音阶逐音**（`src/practice/playalong.ts`）：根音 C D E F G A B B♭ E♭ × 大调、自然小调、大/小调五声、布鲁斯；从 E2 起最低根音上行一个八度再下行（如 A 小调五声 11 个音）。每步显示目标音与一个可弹位置；弹对推进，弹错显示听到的音并停在本步（记一次错），低置信/噪声只提示不判。可选严格八度。完成后显示一次弹对数/弹错次数并可再来一遍。
+  - **节奏判断（估算）**：勾选「跟节拍器判断节奏」且节拍器开启时，用拨弦起音（`src/audio/onset.ts`：900 Hz 低通 + 能量比 3 + 持续检查，排除节拍器高频点击）而不是 150 ms 音高稳定时刻，与最近拍点比较；容差 clamp(拍长×12%, 40, 80) ms，显示「在拍/偏早 −N/偏晚 +N ms」。**未做输入/输出延迟校准**，界面标明“估算”。
+  - **扫弦和弦**（`src/audio/chroma.ts` FFT 色度 + 模板余弦）：明确集合 C D E G A Am Dm Em A7 D7 E7（均开放按法；七和弦仅这三个，合成多谐波单测可区分其三和弦）。起音后跳过 120 ms，取 500 ms 窗口平均色度；最高分 < 0.82 或与次高差 < 0.03 判「不确定」不计分；帧数不足判「太短」。弹对自动换下一个和弦，弹错说出听起来像哪个和弦。
+  - 统计：每步/每个和弦写入现有 Dexie 统计（`questionType` 为 `scale`/`chord`，可选 timing/offsetMs）；统计页新增节奏早/在/晚汇总及模式标签。
+  - 保留：无声提示、权限拒绝/设备断开提示、切页/切后台释放麦克风、点击模式备用（无麦克风时面板提示改用点击指板）。
+  - 合并风险文件：`src/ui/App.tsx`（`showPlay` 状态、`practice-links` 包装统计链接与新按钮、面板显示时隐藏模式开关）、`src/ui/useMicrophone.ts`（监听回调改为 `(frame, samples, sampleRate)`，samples 为共享缓冲不可保存）、`src/practice/stats.ts`/`StatsPanel.tsx`（Attempt 放宽）、`src/i18n/practice.{zh,en}.json`（新增 `play.*`、`stats.timing`、`stats.kind`）。
+  - 限制：证据只有合成信号/伪造媒体流；节奏无延迟校准；起音依赖 rAF 帧率（每次起音约 30 ms 可见）；E2 附近低音分辨率弱；失真/效果会破坏色度匹配；单音扫弦可能判不确定；列表外和弦会被匹配到最近模板或判不确定；E2E 的伪造流不含节拍器点击（点击排除仅单测覆盖）；iPhone 与真吉他未验证。
+
 未做：
 
-- 音色模型（NAM）；和弦/节奏识别（Studio 的录音/监听/简易 Amp 见第 0 节，为本地候选）。
+- 音色模型（NAM）；Basic Pitch 转录（Phase 2 和弦用轻量色度模板代替，未与其对比）。Studio 的录音/监听/简易 Amp 见第 0 节。
 - 阈值的真机调优、练习识别迁移到 AudioWorklet。
 - LICENSE。
 
@@ -145,6 +162,7 @@ npm run dev
 | `npm run test:e2e` | 14 项通过（移动与桌面 Chromium 各 7 项）：原点击流程 3 项（含缓存后离线）；监听流程 4 项：约束三项为 false、调音器 A2/5 弦/0 音分已调准与 +20 音分“调低”、弹 E4 判正确并自动下一题、切英文保留进度、错音判错并显示观测音、噪声只提示“不清楚”不计分、切后台释放音轨（readyState ended）、断开提示、权限拒绝提示与切换点击模式；权限请求未返回时切到点击模式，之后返回的音轨会被立即停止、不进入监听（去掉修复时该用例失败，音轨仍为 live）。一次全量运行中桌面端调音用例偶发失败 1 次，随后监听用例重复 3 轮 24/24、全量 14/14 通过；可能是时序抖动，未定位，后续如复现需排查 |
 | 最新一轮（节拍器/跟拍/题型/统计） | `npm run test` 33 项通过（新增调度、跟拍窗口、屏蔽、统计、六弦逐根必须覆盖全部 6 弦/否则拒绝）；`npm run build` 通过；`npm run test:e2e` 26 项通过（新增 tests/tools.spec.ts 5 项 ×2 设备与“节拍器响时仍能判定”；逐根用例含窄品位/去掉一根弦被拒绝）；listening.spec `--repeat-each 4` 40/40。早前偶发失败原因已确认：追踪器需先听到约 60 ms 静音才会就绪，测试播放过早，现已在首次播放前等待 150 ms。390×844 浅色/深色截图已人工检查 |
 | 合并轮（本提交） | `npm run test` 15 个文件 75 项通过；`npm run build` 通过（precache 13 项约 2.0 MiB，含懒加载 alphaTab 主块约 1.25 MB 与 Bravura woff2，未用 alphaTab worker 已排除；>500 kB chunk 警告来自 alphaTab）；E2E 38 项通过（移动+桌面 Chromium：点击 3、监听 6（含新增“切换模块释放麦克风并停止节拍器”）、工具 5、理论模块 5，各 ×2）；生产预览 `/GT_trainer/` 下 390 px 截图人工检查 |
+| Phase 2 听我练（本地提交） | `npm run test` 16 个文件 96 项通过（新增 `playalong.test.ts` 21 项：各音阶音/对错/八度、起音检测与节拍器点击排除、早/在/晚分类、11 个和弦含 A7/D7/E7 识别、不确定/太短）；`npm run build` 通过；`npx playwright test` 46 项通过（新增 `tests/playalong.spec.ts` 4 项 ×2：音阶逐音对/错/噪声不判与统计、60 BPM 下 +300 ms 偏晚与 −300 ms 偏早、Em/Am 对与 E 判错及噪声不判、拒权提示/离开释放麦克风/点击备用） |
 | 真实设备 | **未运行**：iPhone Safari 麦克风权限/AudioContext、真实吉他与环境噪声、阈值是否合适、Intel Mac、声卡 |
 | Pages | 推送本分支触发 workflow（test、build、deploy）；线上确认结果见交付消息 |
 
@@ -160,6 +178,7 @@ npm run dev
 - 本分支推送后由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 部署。
 - 作者使用个人 noreply 邮箱，只在 git 命令中临时指定。
 - 本文件不写自己所在提交的 SHA，最终 SHA 见交付消息。
+- Phase 2「听我练」为本地提交，未推送、未部署；由整合会话统一合并发行，发行后再更新上方 Pages 说明。
 - 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
 - 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
 - 理论模块分支已通过一次 merge 提交并入本分支（无强推）；`yizu-degi-phase-one-theory-modules` 不再需要单独维护。
@@ -182,6 +201,7 @@ npm run dev
 10. 系统切换为深色模式，检查可读性。
 11. 顶部导航进入“调内和弦与进行”“练耳”“乐句”，关闭静音开关后点播放：应能听到合成音，当前小节/音高亮；在指板页开着麦克风时切到其他模块，状态栏麦克风指示应消失。
 12. “乐句”页应显示 alphaTab 六线谱；若在 iPhone 上加载失败，应显示纯文本 Tab 而不是空白。
+13. 听我练：指板页点「🎸 听我练」→ 选 A 小调五声，逐音弹，记录误判；开节拍器并勾选节奏判断，记下早/晚读数与实际感觉的偏差（作为延迟校准依据）；和弦页依次扫 C/G/Am/E7 等，记录不确定/误认的和弦与是否用了效果。
 
 未验证：
 - iPhone 扬声器和麦克风同时工作时（节拍器与麦克风两个 AudioContext）的路由与音量；模块合成器在麦克风刚释放后的音量/路由是否恢复。

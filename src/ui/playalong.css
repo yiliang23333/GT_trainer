@@ -1,0 +1,11 @@
+.practice-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
+.play-steps { flex-wrap: wrap; }
+.play-steps li { min-width: 36px; height: 36px; padding: 0 4px; font-size: .9rem; }
+.play-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.play-controls label:not(.strict) { display: grid; gap: 4px; }
+.play-target { font-size: 1.15rem; margin: 12px 0 4px; }
+.play-target span { font-size: 2.4rem; font-weight: bold; margin-left: 6px; }
+.play-target sub { font-size: 1rem; }
+.link.inline { min-height: 0; padding: 0; }
+.playalong .feedback { margin-top: 10px; padding: 8px 12px; border-radius: 10px; border: 2px solid transparent; }
+.playalong .feedback p { margin: 4px 0; }
