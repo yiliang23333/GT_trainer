@@ -64,3 +64,12 @@ export function notesPlan(midis: readonly number[], harmonic: boolean, seconds =
     total: midis.length * seconds
   };
 }
+
+/** Single-note phrase at a tempo; one highlight slot per note so the UI can follow along. */
+export function phrasePlan(notes: readonly { midi: number; start: number; duration: number }[], bpm: number): PlaybackPlan {
+  const beat = validateBpm(bpm);
+  const events = notes.map(note => ({ midi: note.midi, start: note.start * beat, duration: note.duration * beat * 0.95, gain: 0.85 }));
+  const slots = notes.map((note, index) => ({ label: String(index), start: note.start * beat, duration: note.duration * beat }));
+  const end = notes.reduce((max, note) => Math.max(max, note.start + note.duration), 0);
+  return { events, slots, total: end * beat };
+}

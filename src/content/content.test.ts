@@ -4,7 +4,8 @@ import enModules from '../i18n/en.modules.json';
 import zh from '../i18n/zh.json';
 import zhModules from '../i18n/zh.modules.json';
 import { SCALE_IDS } from '../theory/scales';
-import { ContentError, parseProgressions, parseStyleGuides, progressions, styleGuides } from './index';
+import { ContentError, parsePhrases, parseProgressions, parseStyleGuides, phrases, progressions, styleGuides } from './index';
+import phrasesJson from './phrases.json';
 import progressionsJson from './progressions.json';
 import stylesJson from './styles.json';
 
@@ -48,4 +49,17 @@ describe('bundled content and translations', () => {
     bad.progressions[0]!.bars = ['IX'];
     expect(() => parseProgressions(bad)).toThrow(ContentError);
   });
-});
+  it('validates original phrases: every style covered, notes in scale, full bars', () => {
+    expect(new Set(phrases.map(item => item.style))).toEqual(new Set(['blues', 'rock', 'jazz', 'funk', 'metal']));
+    for (const item of phrases) expect(zhKeys.has(item.titleKey) && zhKeys.has(item.noteKey)).toBe(true);
+    type Raw = { events: { fret?: number; beats: number; outside?: boolean }[] };
+    const outside = structuredClone(phrasesJson) as { phrases: Raw[] };
+    outside.phrases[0]!.events[0]!.fret = 9;
+    expect(() => parsePhrases(outside)).toThrow(/outside flag/);
+    outside.phrases[0]!.events[0]!.outside = true;
+    expect(() => parsePhrases(outside)).not.toThrow();
+    const short = structuredClone(phrasesJson) as { phrases: Raw[] };
+    short.phrases[0]!.events.pop();
+    expect(() => parsePhrases(short)).toThrow(/incomplete/);
+    expect(() => parsePhrases({ ...phrasesJson, provenance: { type: 'transcribed' } })).toThrow(ContentError);
+  });});

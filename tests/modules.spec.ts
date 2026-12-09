@@ -95,3 +95,19 @@ test('ear training: play a synthesized question, answer, explanation and score',
   await expect(page.getByTestId('ear-score')).toHaveText('0 / 0 correct · streak 0');
   expect(await noHorizontalOverflow(page)).toBe(true);
 });
+test('phrases: original phrase renders as tab (alphaTab or text fallback) and plays', async ({ page }) => {
+  await openModule(page, /Style phrases/);
+  await expect(page.getByTestId('phrase-card')).toContainText('A blues box call');
+  await expect(page.getByTestId('phrase-scale')).toContainText('A Blues');
+  await expect(page.getByTestId('phrase-text-tab')).toContainText('e|-8');
+  await expect(page.locator('.alphatab-wrap')).toHaveAttribute('data-state', /ready|failed/, { timeout: 15000 });
+  const state = await page.locator('.alphatab-wrap').getAttribute('data-state');
+  if (state === 'ready') await expect(page.getByTestId('alphatab-host').locator('svg').first()).toBeVisible();
+  else await expect(page.getByTestId('phrase-fallback')).toBeVisible();
+  await page.getByTestId('phrase-play').click();
+  await expect(page.getByTestId('audio-status')).toContainText('Playing');
+  await expect(page.locator('.phrase-notes li[aria-current="step"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Metal' }).click();
+  await expect(page.getByTestId('phrase-card')).toContainText('E Phrygian gallop');
+  expect(await noHorizontalOverflow(page)).toBe(true);
+});

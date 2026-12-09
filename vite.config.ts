@@ -27,7 +27,9 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // alphaTab runs with useWorkers=false, so its emitted worker chunk is never fetched.
+        globIgnores: ['**/alphaTab.worker-*.js'],
         navigateFallback: 'index.html',
         navigateFallbackAllowlist: [/^\/GT_trainer\//]
       }

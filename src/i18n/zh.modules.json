@@ -5,7 +5,8 @@
     "scales": "音阶与指型",
     "chords": "和弦",
     "keys": "调内和弦与进行",
-    "ear": "练耳"
+    "ear": "练耳",
+    "phrases": "风格乐句"
   },
   "common": {
     "root": "根音",
@@ -147,6 +148,32 @@
         "name": "i7–IV7 律动",
         "note": "多利亚放克律动：小调主和弦上的大 IV7 就是多利亚色彩。节奏要紧。"
       }
+    },
+    "phrases": {
+      "bluesABoxCall": {
+        "title": "A 布鲁斯把位呼应句",
+        "note": "在 5 品沿 A 布鲁斯音阶下行并落在根音；b5（Eb）是经过音。可配合 A7 弹奏。"
+      },
+      "bluesEOpenTurn": {
+        "title": "E 开放把位收尾句",
+        "note": "利用空弦的小调五声线条，落到低音 E——在 E 调 12 小节布鲁斯结尾很常用。"
+      },
+      "rockAPentatonicRun": {
+        "title": "A 五声音阶跑句",
+        "note": "A 小调五声第一把位：上行到高音 A，再回到 D 弦上的根音。"
+      },
+      "jazzIiVILine": {
+        "title": "ii–V–I 八分音符线条",
+        "note": "勾勒 Dm7（D F A C），级进经过 G7，并在 Cmaj7 上 B → C 解决——全部音都来自 C 大调。"
+      },
+      "funkEDorianSixteenths": {
+        "title": "E 多利亚十六分律动",
+        "note": "短促的十六分音符加休止，休止处要闷音保持安静。F# 与 C# 让它在 E9 上呈现多利亚色彩。"
+      },
+      "metalEPhrygianGallop": {
+        "title": "E 弗里几亚“马蹄”节奏",
+        "note": "在低音 E 弦上闷音弹“一个八分 + 两个十六分”的马蹄节奏；F（b2）带来弗里几亚的厚重感。"
+      }
     }
   },
   "chords": {
@@ -235,5 +262,20 @@
     },
     "hearAnswer": "听正确答案",
     "hearPicked": "听你的选择"
+  },
+  "phrases": {
+    "eyebrow": "第一阶段 · 应用",
+    "title": "原创风格乐句",
+    "intro": "为本 App 编写的短乐句（并非抄自歌曲或课程），每条都标明所用音阶与和弦。先听，再用吉他弹出来。",
+    "styleLabel": "风格",
+    "phraseLabel": "乐句",
+    "scale": "音阶",
+    "chords": "配合和弦",
+    "noteList": "按顺序的音（弦 / 品）",
+    "tab": "六线谱",
+    "scoreLabel": "{{title}} 的六线谱",
+    "loadingScore": "正在加载六线谱渲染器…",
+    "fallback": "此处无法加载六线谱渲染器，已改为显示纯文本六线谱。",
+    "textTab": "纯文本六线谱（最上面是高音 e 弦）"
   }
 }

@@ -5,7 +5,8 @@
     "scales": "Scales & shapes",
     "chords": "Chords",
     "keys": "Keys & progressions",
-    "ear": "Ear training"
+    "ear": "Ear training",
+    "phrases": "Style phrases"
   },
   "common": {
     "root": "Root",
@@ -147,6 +148,32 @@
         "name": "i7–IV7 vamp",
         "note": "Dorian funk vamp: the major IV7 over a minor tonic is the Dorian colour. Keep the rhythm tight."
       }
+    },
+    "phrases": {
+      "bluesABoxCall": {
+        "title": "A blues box call",
+        "note": "Descends through the A blues scale at the 5th fret and lands on the root; the b5 (Eb) is a passing note. Try it over A7."
+      },
+      "bluesEOpenTurn": {
+        "title": "E open-position turn",
+        "note": "An open-string minor pentatonic line that falls to the low E — a common way to end a 12-bar chorus in E."
+      },
+      "rockAPentatonicRun": {
+        "title": "A pentatonic run",
+        "note": "Box 1 of A minor pentatonic: up to the high A, then back down to the root on the D string."
+      },
+      "jazzIiVILine": {
+        "title": "ii–V–I eighth-note line",
+        "note": "Outlines Dm7 (D F A C), leads through G7 by step and resolves B → C on Cmaj7 — all notes from C major."
+      },
+      "funkEDorianSixteenths": {
+        "title": "E Dorian sixteenth groove",
+        "note": "Short sixteenth notes with rests; keep the rests silent by muting. The F# and C# make it Dorian over E9."
+      },
+      "metalEPhrygianGallop": {
+        "title": "E Phrygian gallop",
+        "note": "Palm-muted eighth-plus-two-sixteenths gallop on the low E; the F (b2) gives the Phrygian weight."
+      }
     }
   },
   "chords": {
@@ -235,5 +262,20 @@
     },
     "hearAnswer": "Hear the answer",
     "hearPicked": "Hear your choice"
+  },
+  "phrases": {
+    "eyebrow": "Phase 1 · Apply",
+    "title": "Original style phrases",
+    "intro": "Short phrases written for this app (not copied from songs or courses). Each lists the scale and chords it uses. Listen, then play them on your guitar.",
+    "styleLabel": "Style",
+    "phraseLabel": "Phrase",
+    "scale": "Scale",
+    "chords": "Over chords",
+    "noteList": "Notes in order (string / fret)",
+    "tab": "Tab",
+    "scoreLabel": "Tablature for {{title}}",
+    "loadingScore": "Loading tab renderer…",
+    "fallback": "The tab renderer could not load here, so a plain-text tab is shown instead.",
+    "textTab": "Plain-text tab (high e on top)"
   }
 }

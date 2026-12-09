@@ -15,6 +15,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@coderline/alphatab": "1.9.0",
     "i18next": "27.2.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",

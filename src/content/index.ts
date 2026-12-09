@@ -1,6 +1,9 @@
-import { isScaleId, type ScaleId } from '../theory/scales';
-import { isRoot, type Root } from '../theory/neck';
-import { diatonicChords, resolveProgression, type KeyMode } from '../theory/keys';
+import { getScale, isScaleId, type ScaleId } from '../theory/scales';
+import { splitBars, type PhraseEvent } from '../theory/tab';
+import { chroma, isRoot, midiOn, type Root } from '../theory/neck';
+import type { StringNumber } from '../theory/fretboard';
+import { chordToMidis, diatonicChords, resolveProgression, type KeyMode } from '../theory/keys';
+import phrasesJson from './phrases.json';
 import progressionsJson from './progressions.json';
 import stylesJson from './styles.json';
 
@@ -119,3 +122,67 @@ export function parseProgressions(value: unknown): ProgressionDef[] {
 }
 
 export const progressions: ProgressionDef[] = parseProgressions(progressionsJson);
+/** All bundled phrases are in 4/4. */
+export const PHRASE_BEATS_PER_BAR = 4;
+
+export interface PhraseDef {
+  id: string;
+  style: Style;
+  titleKey: string;
+  noteKey: string;
+  root: Root;
+  scale: ScaleId;
+  chords: string[];
+  bpm: number;
+  events: PhraseEvent[];
+}
+
+function parseEvent(raw: unknown, field: string, scaleChromas: Set<number>): PhraseEvent {
+  const item = expectRecord(raw, field);
+  const beats = item.beats;
+  if (typeof beats !== 'number') throw new ContentError(`${field}.beats must be a number`);
+  if (item.rest === true) return { kind: 'rest', beats };
+  const string = item.string;
+  const fret = item.fret;
+  if (typeof string !== 'number' || !Number.isInteger(string) || string < 1 || string > 6) throw new ContentError(`${field}.string must be 1–6`);
+  if (typeof fret !== 'number' || !Number.isInteger(fret) || fret < 0 || fret > 22) throw new ContentError(`${field}.fret must be 0–22`);
+  const event = { kind: 'note' as const, string: string as StringNumber, fret, beats, outside: item.outside === true };
+  const inScale = scaleChromas.has(((midiOn(event) % 12) + 12) % 12);
+  if (inScale === event.outside) throw new ContentError(`${field}: outside flag does not match the scale`);
+  return event;
+}
+
+export function parsePhrases(value: unknown): PhraseDef[] {
+  const root = expectSchema(value, 'phraseSet');
+  const beatsPerBar = root.beatsPerBar;
+  if (beatsPerBar !== PHRASE_BEATS_PER_BAR) throw new ContentError('phraseSet.beatsPerBar must be 4');
+  const seen = new Set<string>();
+  return expectArray(root.phrases, 'phrases').map((raw, index) => {
+    const item = expectRecord(raw, `phrases[${index}]`);
+    const id = expectString(item.id, 'id');
+    if (seen.has(id)) throw new ContentError(`Duplicate id ${id}`);
+    seen.add(id);
+    const style = expectString(item.style, `${id}.style`);
+    if (!(STYLES as readonly string[]).includes(style)) throw new ContentError(`${id}: unknown style ${style}`);
+    const tonic = expectString(item.root, `${id}.root`);
+    if (!isRoot(tonic)) throw new ContentError(`${id}: unknown root ${tonic}`);
+    const scale = expectString(item.scale, `${id}.scale`);
+    if (!isScaleId(scale)) throw new ContentError(`${id}: unknown scale ${scale}`);
+    const bpm = item.bpm;
+    if (typeof bpm !== 'number' || !Number.isInteger(bpm) || bpm < 40 || bpm > 200) throw new ContentError(`${id}: bpm must be an integer 40–200`);
+    const chords = expectArray(item.chords, `${id}.chords`).map(symbol => {
+      const name = expectString(symbol, `${id}.chord`);
+      try { chordToMidis(name); } catch { throw new ContentError(`${id}: unknown chord ${name}`); }
+      return name;
+    });
+    const scaleChromas = new Set(getScale(tonic, scale).notes.map(chroma));
+    const events = expectArray(item.events, `${id}.events`).map((event, at) => parseEvent(event, `${id}.events[${at}]`, scaleChromas));
+    try { splitBars(events, beatsPerBar); } catch (error) { throw new ContentError(`${id}: ${(error as Error).message}`); }
+    return {
+      id, style: style as Style, root: tonic, scale, chords, bpm, events,
+      titleKey: expectString(item.titleKey, `${id}.titleKey`), noteKey: expectString(item.noteKey, `${id}.noteKey`)
+    };
+  });
+}
+
+export const phrases: PhraseDef[] = parsePhrases(phrasesJson);

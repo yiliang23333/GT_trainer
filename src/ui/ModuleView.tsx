@@ -2,6 +2,7 @@ import type { View } from './Nav';
 import { ChordsView } from './ChordsView';
 import { EarView } from './EarView';
 import { KeysView } from './KeysView';
+import { PhrasesView } from './PhrasesView';
 import { ScalesView } from './ScalesView';
 
 /** Renders every module except the original note-finding practice, which stays in App.tsx. */
@@ -11,5 +12,6 @@ export function ModuleView({ view }: { view: Exclude<View, 'fretboard'> }) {
     case 'chords': return <ChordsView />;
     case 'keys': return <KeysView />;
     case 'ear': return <EarView />;
+    case 'phrases': return <PhrasesView />;
   }
 }

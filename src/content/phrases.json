@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "kind": "phraseSet",
+  "provenance": {
+    "type": "original",
+    "author": "GT Trainer project",
+    "note": "Short practice phrases written for this app; not transcribed from any song or course."
+  },
+  "beatsPerBar": 4,
+  "phrases": [
+    {
+      "id": "blues-a-box-call",
+      "style": "blues",
+      "titleKey": "content.phrases.bluesABoxCall.title",
+      "noteKey": "content.phrases.bluesABoxCall.note",
+      "root": "A",
+      "scale": "blues",
+      "chords": [
+        "A7"
+      ],
+      "bpm": 80,
+      "events": [
+        { "string": 1, "fret": 8, "beats": 0.5 },
+        { "string": 1, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 8, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 1 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 4, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 2 }
+      ]
+    },
+    {
+      "id": "blues-e-open-turn",
+      "style": "blues",
+      "titleKey": "content.phrases.bluesEOpenTurn.title",
+      "noteKey": "content.phrases.bluesEOpenTurn.note",
+      "root": "E",
+      "scale": "minorPentatonic",
+      "chords": [
+        "E7",
+        "B7"
+      ],
+      "bpm": 76,
+      "events": [
+        { "string": 3, "fret": 2, "beats": 0.5 },
+        { "string": 3, "fret": 0, "beats": 0.5 },
+        { "string": 4, "fret": 2, "beats": 0.5 },
+        { "string": 4, "fret": 0, "beats": 0.5 },
+        { "string": 5, "fret": 2, "beats": 1 },
+        { "string": 5, "fret": 0, "beats": 1 },
+        { "string": 6, "fret": 3, "beats": 1 },
+        { "string": 6, "fret": 0, "beats": 3 }
+      ]
+    },
+    {
+      "id": "rock-a-pentatonic-run",
+      "style": "rock",
+      "titleKey": "content.phrases.rockAPentatonicRun.title",
+      "noteKey": "content.phrases.rockAPentatonicRun.note",
+      "root": "A",
+      "scale": "minorPentatonic",
+      "chords": [
+        "Am",
+        "G"
+      ],
+      "bpm": 100,
+      "events": [
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 1, "fret": 5, "beats": 1 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 1 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 2 }
+      ]
+    },
+    {
+      "id": "jazz-ii-v-i-line",
+      "style": "jazz",
+      "titleKey": "content.phrases.jazzIiVILine.title",
+      "noteKey": "content.phrases.jazzIiVILine.note",
+      "root": "C",
+      "scale": "major",
+      "chords": [
+        "Dm7",
+        "G7",
+        "Cmaj7"
+      ],
+      "bpm": 110,
+      "events": [
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 10, "beats": 0.5 },
+        { "string": 2, "fret": 10, "beats": 0.5 },
+        { "string": 1, "fret": 8, "beats": 0.5 },
+        { "string": 1, "fret": 7, "beats": 0.5 },
+        { "string": 2, "fret": 10, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 3, "fret": 10, "beats": 0.5 },
+        { "string": 3, "fret": 9, "beats": 0.5 },
+        { "string": 3, "fret": 10, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 6, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 4, "fret": 9, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 4, "fret": 10, "beats": 1 },
+        { "string": 3, "fret": 9, "beats": 1 },
+        { "string": 4, "fret": 9, "beats": 2 }
+      ]
+    },
+    {
+      "id": "funk-e-dorian-sixteenths",
+      "style": "funk",
+      "titleKey": "content.phrases.funkEDorianSixteenths.title",
+      "noteKey": "content.phrases.funkEDorianSixteenths.note",
+      "root": "E",
+      "scale": "dorian",
+      "chords": [
+        "E9"
+      ],
+      "bpm": 96,
+      "events": [
+        { "string": 5, "fret": 7, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 5, "fret": 7, "beats": 0.25 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 0.25 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "string": 5, "fret": 7, "beats": 0.5 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 5, "fret": 5, "beats": 0.25 },
+        { "string": 5, "fret": 7, "beats": 1 },
+        { "string": 5, "fret": 7, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 4, "fret": 4, "beats": 0.25 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "string": 4, "fret": 7, "beats": 0.5 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "string": 4, "fret": 4, "beats": 0.25 },
+        { "string": 5, "fret": 7, "beats": 0.5 },
+        { "rest": true, "beats": 1 }
+      ]
+    },
+    {
+      "id": "metal-e-phrygian-gallop",
+      "style": "metal",
+      "titleKey": "content.phrases.metalEPhrygianGallop.title",
+      "noteKey": "content.phrases.metalEPhrygianGallop.note",
+      "root": "E",
+      "scale": "phrygian",
+      "chords": [
+        "E5",
+        "F5"
+      ],
+      "bpm": 132,
+      "events": [
+        { "string": 6, "fret": 0, "beats": 0.5 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.5 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 1, "beats": 1 },
+        { "string": 6, "fret": 0, "beats": 1 },
+        { "string": 6, "fret": 0, "beats": 0.5 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 3, "beats": 0.5 },
+        { "string": 6, "fret": 1, "beats": 0.5 },
+        { "string": 6, "fret": 0, "beats": 2 }
+      ]
+    }
+  ]
+}
