@@ -3,10 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { createTracker, rearmTracker, trackFrame, type Signal } from '../audio/tracker';
 import { noteOfMidi } from '../audio/pitch';
-import { answerHeard, answerQuestion, nextQuestion, octaveOf, setStrictOctave, skipQuestion, solutionsFor, startSession, type Answer } from '../practice/session';
+import { answerHeard, answerQuestion, configure, nextQuestion, octaveOf, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, type Answer, type PracticeRange, type QuestionType } from '../practice/session';
+import { DEFAULT_DRILL, type DrillConfig } from '../practice/drill';
+import { answersSince, toAttempt } from '../practice/stats';
+import { saveAttempts } from '../storage/db';
 import { midiAt, noteAt, STRINGS, type Position } from '../theory/fretboard';
+import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
+import { PracticeSettings } from './PracticeSettings';
+import { StatsPanel } from './StatsPanel';
 import { TunerPanel } from './TunerPanel';
+import { useDrill } from './useDrill';
+import { useMetronome } from './useMetronome';
 import { useMicrophone } from './useMicrophone';
 
 type Mode = 'listen' | 'tap';
@@ -16,14 +24,27 @@ const AUTO_NEXT_MS = { correct: 1600, wrong: 3200 };
 
 interface Live { signal: Signal; midi: number | null; quiet: boolean }
 
+const newRunId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
 export function App() {
   const { t, i18n } = useTranslation();
   const [session, setSession] = useState(startSession);
   const [mode, setMode] = useState<Mode>('listen');
   const [stage, setStage] = useState<'tuner' | 'practice'>('tuner');
+  const [showStats, setShowStats] = useState(false);
   const [live, setLive] = useState<Live>({ signal: 'silent', midi: null, quiet: false });
   const [pwaError, setPwaError] = useState(false);
   const mic = useMicrophone();
+  const metronome = useMetronome();
+  const [drillOn, setDrillOn] = useState(false);
+  const [drillConfig, setDrillConfig] = useState<DrillConfig>(DEFAULT_DRILL);
+  const [cues, setCues] = useState(false);
+  const drill = useDrill(drillOn, drillConfig, metronome, setSession);
+  const drillActive = useRef(false);
+  drillActive.current = drill.active;
+  const runId = useRef(newRunId());
+  const questionStart = useRef(performance.now());
+  const logged = useRef(0);
   const tracker = useRef(createTracker());
   const firstPosition = useRef<HTMLButtonElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -33,12 +54,24 @@ export function App() {
       setPwaError(true);
     }
   });
-  const listening = mode === 'listen' && stage === 'practice';
+  const listening = mode === 'listen' && stage === 'practice' && !showStats;
   const answer = session.answer;
 
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
   useEffect(() => { if (answer && mode === 'tap') nextButton.current?.focus(); }, [answer, mode]);
   useEffect(() => { if (!answer) tracker.current = rearmTracker(tracker.current); }, [answer]);
+  useEffect(() => { questionStart.current = performance.now(); }, [session.question]);
+
+  // Log every judged answer locally (also batched timeout + next question) and play the optional cue.
+  useEffect(() => {
+    const fresh = answersSince(logged.current, session);
+    logged.current = session.answered;
+    const last = fresh[fresh.length - 1];
+    if (!last) return;
+    const time = Date.now();
+    saveAttempts(fresh.map(item => toAttempt(item, { runId: runId.current, time, input: mode, timed: drill.active }))).catch((error: unknown) => console.error('Saving stats failed', error));
+    if (cues && last.kind !== 'timeout') metronome.cue(last.correct ? 'correct' : 'wrong');
+  }, [session.answered]);
 
   useEffect(() => {
     if (!listening) return;
@@ -46,34 +79,67 @@ export function App() {
     let lastLoud = performance.now();
     let lastUi = 0;
     return mic.subscribe(frame => {
+      // Frames that may contain a metronome click or answer cue are skipped entirely.
+      if (metronome.masked(frame.time)) return;
       const result = trackFrame(tracker.current, frame);
       tracker.current = result.state;
       if (result.state.signal !== 'silent') lastLoud = frame.time;
       if (result.detection) {
-        const { midi, note, octave, cents, frequency, clarity } = result.detection;
-        setSession(current => answerHeard(current, { midi, note, octave, cents, frequency, clarity }));
+        const { midi, note, octave, cents, frequency, clarity, durationMs, time } = result.detection;
+        const onset = time - durationMs;
+        const reaction = drillActive.current ? drill.accept(onset) : Math.max(0, Math.round(onset - questionStart.current));
+        if (!drillActive.current || reaction !== null) {
+          if (drillActive.current) drill.close();
+          setSession(current => answerHeard(current, { midi, note, octave, cents, frequency, clarity }, reaction));
+        }
       }
       if (frame.time - lastUi > 100) {
         lastUi = frame.time;
         setLive({ signal: result.state.signal, midi: result.state.candidate?.midi ?? null, quiet: frame.time - lastLoud > NO_SOUND_MS });
       }
     });
-  }, [listening, mic.subscribe]);
+  }, [listening, mic.subscribe, metronome.masked, drill.accept, drill.close]);
 
   useEffect(() => {
-    if (!listening || !answer) return;
+    if (!listening || !answer || drill.active) return;
     const timer = window.setTimeout(() => setSession(current => nextQuestion(current, Math.random())), answer.correct ? AUTO_NEXT_MS.correct : AUTO_NEXT_MS.wrong);
     return () => window.clearTimeout(timer);
-  }, [listening, answer]);
+  }, [listening, answer, drill.active]);
 
   const describe = (position: Position) => t('position', { string: position.string, fret: position.fret });
   const pitchName = (midi: number) => `${noteOfMidi(midi)}${octaveOf(midi)}`;
   const solutions = solutionsFor(session);
+  const lastAnswer = session.history[0];
+  const allowed = new Set(rangePositions(session.range).map(position => `${position.string}-${position.fret}`));
   const isSolution = (position: Position) => solutions.some(item => item.string === position.string && item.fret === position.fret);
   const chooseMode = (next: Mode) => {
     if (next === mode) return;
     if (next === 'tap') mic.stop();
+    runId.current = newRunId();
     setMode(next);
+  };
+  const changeSettings = (type: QuestionType, range: PracticeRange) => {
+    runId.current = newRunId();
+    setSession(current => configure(current, type, range, Math.random()));
+  };
+  const changeDrill = (enabled: boolean, config: DrillConfig) => {
+    if (enabled !== drillOn) runId.current = newRunId();
+    setDrillOn(enabled);
+    setDrillConfig(config);
+  };
+  const changeCues = (enabled: boolean) => {
+    if (enabled) metronome.ensure();
+    setCues(enabled);
+  };
+  const tapAnswer = (position: Position) => {
+    if (session.answer) return;
+    const now = performance.now();
+    const reaction = drill.active ? drill.accept(now) : Math.round(now - questionStart.current);
+    if (drill.active) {
+      if (reaction === null) return;
+      drill.close();
+    }
+    setSession(current => answerQuestion(current, position, reaction));
   };
   const advance = () => {
     setSession(current => current.answer ? nextQuestion(current, Math.random()) : skipQuestion(current, Math.random()));
@@ -101,11 +167,25 @@ export function App() {
         <button aria-pressed={mode === 'listen'} onClick={() => chooseMode('listen')}>{t('mode.listen')}</button>
         <button aria-pressed={mode === 'tap'} onClick={() => chooseMode('tap')}>{t('mode.tap')}</button>
       </div>
+      {!showStats && <button className="link stats-link" data-testid="open-stats" onClick={() => setShowStats(true)}>📊 {t('stats.open')}</button>}
 
-      {mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
+      {showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
         <section className="question" aria-labelledby="question-title">
           <p className="eyebrow">{t('eyebrow')}</p>
-          <h1 id="question-title">{title} <span data-testid="target">{session.target}{session.strictOctave && <sub data-testid="target-octave">{octaveOf(session.midi)}</sub>}</span></h1>
+          <h1 id="question-title">{title} <span data-testid="target" key={session.question} className="target-pop">{session.target}{session.strictOctave && <sub data-testid="target-octave">{octaveOf(session.midi)}</sub>}</span></h1>
+          {session.sweep && <ol className="sweep" aria-label={t('sweep.label')} data-testid="sweep">
+            {session.sweep.strings.map((string, step) => {
+              const result = session.history.find(item => item.asked.question === session.question - session.sweep!.step + step);
+              const state = step === session.sweep!.step && !answer ? 'now' : result ? result.correct ? 'ok' : 'bad' : '';
+              return <li key={string} className={state} aria-current={state === 'now' ? 'step' : undefined}>{state === 'ok' ? '✓' : state === 'bad' ? '✕' : ''}{string}</li>;
+            })}
+          </ol>}
+          {session.sweep && <p className="hint" data-testid="sweep-step">{t('sweep.step', { step: session.sweep.step + 1, total: session.sweep.strings.length, string: session.string })}</p>}
+          {drillOn && <p className={`drill-status ${drill.phase}`} data-testid="drill-status" aria-live="polite">
+            <span className={`mini-beat ${metronome.beat ? metronome.beat.accent : ''}`} key={metronome.beat?.index ?? 'idle'} aria-hidden="true" />
+            {!drill.active ? t('drill.waitMetronome') : drill.phase === 'open' ? t('drill.go', { count: drill.remaining }) : t('drill.waiting')}
+            {drill.active && !answer && lastAnswer && <small data-testid="drill-last">{t('drill.last', { result: lastResult(t, lastAnswer) })}</small>}
+          </p>}
           <p>{t(mode === 'listen' ? 'listen.instruction' : 'instruction')}</p>
           {mode === 'listen' && session.string && <p className="hint">{t('listen.stringCaveat')}</p>}
           <p className="progress" data-testid="progress">{t('progress', { answered: session.answered, correct: session.correct })}</p>
@@ -139,7 +219,7 @@ export function App() {
                     const solution = Boolean(answer) && isSolution(position);
                     const selected = answer?.kind === 'tap' && answer.position.string === string && answer.position.fret === fret;
                     const content = answer ? <><span>{solution ? '✓' : selected ? '✕' : ''}</span>{noteAt(position)}</> : <span aria-hidden="true">{[3, 5, 7, 9, 12].includes(fret) ? '·' : ''}</span>;
-                    const className = `position ${solution ? 'solution' : ''} ${selected && !solution ? 'wrong' : ''}`;
+                    const className = `position ${solution ? 'solution' : ''} ${selected && !solution ? 'wrong' : ''} ${allowed.has(`${string}-${fret}`) ? '' : 'out-of-range'}`;
                     if (mode === 'listen') return <span key={fret} className={`${className} readonly`} data-testid={`position-${string}-${fret}`}>{content}</span>;
                     return (
                       <button
@@ -150,7 +230,7 @@ export function App() {
                         aria-label={describe(position)}
                         aria-pressed={selected}
                         aria-disabled={Boolean(answer)}
-                        onClick={() => setSession(current => answerQuestion(current, position))}
+                        onClick={() => tapAnswer(position)}
                       >{content}</button>
                     );
                   })}
@@ -161,12 +241,13 @@ export function App() {
         </section>
         <section className={`feedback ${answer ? answer.correct ? 'success' : 'retry' : ''}`} aria-live="polite" aria-atomic="true" data-testid="feedback">
           {answer ? <>
-            <h2>{t(answer.correct ? 'correct' : verdictKey(answer), { target: session.target, expected: pitchName(session.midi), string: session.string })}</h2>
+            <h2>{t(answer.correct ? 'correct' : verdictKey(answer), { target: session.target, expected: pitchName(session.midi), string: session.string, beats: drillConfig.windowBeats })}</h2>
             {answer.kind === 'tap'
               ? <p>{t('chosen', { position: describe(answer.position), note: noteAt(answer.position) })}</p>
-              : <p data-testid="heard">{heardText(t, answer, pitchName)}</p>}
+              : answer.kind === 'listen' && <p data-testid="heard">{heardText(t, answer, pitchName)}</p>}
+            {answer.correct && answer.reactionMs !== null && <p className="reaction" data-testid="reaction">{t('reaction', { ms: answer.reactionMs })}</p>}
             <p className="solutions">{t('solutions', { target: session.target, positions: solutions.map(position => `${describe(position)} (${pitchName(midiAt(position))})`).join('; ') })}</p>
-            {listening && <p className="hint">{t('listen.autoNext')}</p>}
+            {listening && !drill.active && <p className="hint">{t('listen.autoNext')}</p>}
           </> : <p>{t(mode === 'listen' ? 'listen.ready' : 'ready')}</p>}
         </section>
         <button className="next" ref={nextButton} disabled={mode === 'tap' && !answer} onClick={advance}>{t(answer || mode === 'tap' ? 'next' : 'skip')}</button>
@@ -176,6 +257,18 @@ export function App() {
             {session.history.filter(item => item.kind === 'listen').map((item, index) => <li key={index}>{item.correct ? '✓' : '✕'} {heardText(t, item, pitchName)}</li>)}
           </ol>
         </details>}
+        <MetronomePanel metronome={metronome} />
+        <PracticeSettings
+          type={session.type}
+          range={session.range}
+          onChange={changeSettings}
+          drill={drillOn}
+          drillConfig={drillConfig}
+          onDrill={changeDrill}
+          cues={cues}
+          onCues={changeCues}
+          listening={mode === 'listen'}
+        />
       </>}
       <footer>
         <p>{t('footer')}</p>
@@ -195,9 +288,17 @@ export function App() {
 type T = ReturnType<typeof useTranslation>['t'];
 
 function verdictKey(answer: Answer): string {
+  if (answer.verdict === 'timeout') return 'drill.timeoutTitle';
   if (answer.verdict === 'wrong-octave') return 'wrongOctave';
   if (answer.verdict === 'wrong-string') return 'wrongString';
   return 'incorrect';
+}
+
+function lastResult(t: T, answer: Answer): string {
+  const target = answer.asked.target;
+  if (answer.verdict === 'timeout') return t('drill.lastTimeout', { target });
+  if (!answer.correct) return `✕ ${target}`;
+  return answer.reactionMs === null ? `✓ ${target}` : `✓ ${target} · ${t('reaction', { ms: answer.reactionMs })}`;
 }
 
 function heardText(t: T, answer: Answer, pitchName: (midi: number) => string): string {

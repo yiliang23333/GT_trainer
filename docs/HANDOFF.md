@@ -4,7 +4,7 @@
 
 ## 1. 当前状态 / Current State
 
-**Phase 1 指板找音已实现，并已加上“听弹奏”监听模式和调音器；整个 Phase 1 尚未完成。** Phase 0 文档在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）上。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
+**Phase 1 指板找音已实现，并已加上“听弹奏”监听模式、调音器、节拍器、跟拍练习、多种题型和本地统计；整个 Phase 1 尚未完成。** Phase 0 文档在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）上。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
 
 已做：
 
@@ -35,10 +35,44 @@
     - 权限被拒、无设备、被占用、浏览器不支持、设备断开、切后台已释放，分别有不同的文案（role=alert）。这些状态都不算答错。
   - **生命周期**：页面隐藏或 pagehide 时停止所有音轨并关闭 AudioContext，重新开启需要用户再点一次。选择点击模式时也会关闭麦克风。
 
+- **节拍器、跟拍练习、更多题型与本地统计（最新一轮，参考 Guitar Cue: Note Trainer 的公开描述，只做网页能实现的部分）**
+  - **节拍器**（`src/audio/metronome.ts` 纯调度 + `src/ui/useMetronome.ts`）：
+    - Web Audio look-ahead 预排程：每 25 ms 检查一次，提前 100 ms 排定点击音，不用 setInterval 直接发声。
+    - BPM 30–240，有 ± 按钮、滑块和点按测速；拍号 2/4、3/4、4/4、6/8；首拍重音；音量可调。
+    - 大号视觉拍点会闪烁，并显示拍号点，用于代替 Apple Watch 触觉。
+    - 页面切后台或锁屏时会停止并显示提示。
+  - **跟拍练习**（`src/practice/drill.ts` + `src/ui/useDrill.ts`）：
+    - 节拍器开启时，每 N 拍出一题；需要在 M 拍内答对，否则记为“超时/未完成”。
+    - 显示反应时间，以及“上一题”的结果。
+    - 不开跟拍时，保持原有的自由模式。
+  - **点击音屏蔽**：
+    - 每个拍点前 15 ms 到拍点后 170 ms 内，音频帧不进入识别（`DEFAULT_MASK`）。
+    - 点击音频率为 2400、2000、1650 Hz，高于识别上限 1400 Hz。
+    - 有单测和 E2E 覆盖（“节拍器响时仍能判定”）。
+  - **题型和范围**（练习设置）：
+    - 题型：混合、任意位置、指定弦、六弦逐根。六弦逐根时，同一个音要按 6→1 弦依次弹出，用期望 MIDI 判定，以区分弦位。
+    - 范围：可选弦；品位预设 0–12、0–5、5–9、9–12，或自定义从/到；可选只练自然音或含升降。
+    - 板面上范围外的位置会变暗。范围为空时会提示。
+  - **本地统计**（`src/storage/db.ts`，使用 Dexie 4.4.7 / IndexedDB；`src/practice/stats.ts`；`src/ui/StatsPanel.tsx`）：
+    - 每轮练习记录正确率、平均反应时间、最慢的音和最常错的音。
+    - 统计页可清除数据，中英双语。
+    - 数据只存在本机，不上传。
+  - **手机体验**：
+    - 触控目标 ≥ 44 px，适合竖屏单手操作。
+    - 判分反馈有颜色、✓/✗ 文字和动画（pop、shake），并有可选提示音。
+    - 支持 `prefers-reduced-motion`。
+    - 深色模式（`prefers-color-scheme: dark`）已用截图验证可读。
+    - 调音器每 50 ms 刷新界面，指针带缓动，读数保留 350 ms，避免闪烁。
+  - 新样式都在 `src/ui/practice.css`，在 `main.tsx` 中于 styles.css 之后导入（深色覆盖依赖这个顺序）。新文案在 `src/i18n/practice.{zh,en}.json`，合并进默认 namespace。
+  - **不做**：
+    - Apple Watch：Web 无法实现。
+    - 震动：iOS Safari 不支持 Vibration API。
+    - 账号。
+
 未做：
 
 - 音阶、和弦、练耳：另一会话基于 779f929 开发，本轮未改全局导航。
-- 谱例和教学 JSON、存储、录音或监听输出、音色。
+- 谱例和教学 JSON、录音或监听输出、音色。
 - 阈值的真机调优、AudioWorklet 迁移。
 - FILE_INDEX 自动生成、LICENSE。
 
@@ -67,6 +101,7 @@ npm run dev
 | `npm run test` | 17 项通过：指板映射；合成正弦/带强二次谐波的低 E/A2/A3/E4/E5 识别；静音与噪声拒绝；调音偏差与最近空弦；稳定器（瞬态不判、单次判定、静音/重拨后再判）；麦克风错误分类；pitch class/严格八度/错弦/跳过判分 |
 | `npm run build` | strict 类型检查与 Vite/PWA 构建通过（precache 11 项约 326 KiB） |
 | `npm run test:e2e` | 14 项通过（移动与桌面 Chromium 各 7 项）：原点击流程 3 项（含缓存后离线）；监听流程 4 项：约束三项为 false、调音器 A2/5 弦/0 音分已调准与 +20 音分“调低”、弹 E4 判正确并自动下一题、切英文保留进度、错音判错并显示观测音、噪声只提示“不清楚”不计分、切后台释放音轨（readyState ended）、断开提示、权限拒绝提示与切换点击模式；权限请求未返回时切到点击模式，之后返回的音轨会被立即停止、不进入监听（去掉修复时该用例失败，音轨仍为 live）。一次全量运行中桌面端调音用例偶发失败 1 次，随后监听用例重复 3 轮 24/24、全量 14/14 通过；可能是时序抖动，未定位，后续如复现需排查 |
+| 最新一轮（节拍器/跟拍/题型/统计） | `npm run test` 33 项通过（新增调度、跟拍窗口、屏蔽、统计、窄品位逐弦覆盖）；`npm run build` 通过；`npm run test:e2e` 26 项通过（新增 tests/tools.spec.ts 5 项 ×2 设备与“节拍器响时仍能判定”）；listening.spec `--repeat-each 4` 40/40。早前偶发失败原因已确认：追踪器需先听到约 60 ms 静音才会就绪，测试播放过早，现已在首次播放前等待 150 ms。390×844 浅色/深色截图已人工检查 |
 | 真实设备 | **未运行**：iPhone Safari 麦克风权限/AudioContext、真实吉他与环境噪声、阈值是否合适、Intel Mac、声卡 |
 | Pages | 推送本分支触发 workflow（test、build、deploy）；线上确认结果见交付消息 |
 
@@ -84,7 +119,7 @@ npm run dev
 - 本文件不写自己所在提交的 SHA，最终 SHA 见交付消息。
 - 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
 - 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
-- 另一会话基于 779f929 开发其他模块，合并时注意 `src/ui/App.tsx`、`src/practice/session.ts` 和 i18n JSON 可能冲突。
+- 另一会话基于 779f929 开发其他模块，合并时注意 `src/ui/App.tsx`、`src/practice/session.ts`、`src/main.tsx` 和 `src/i18n/index.ts` 可能冲突。最新一轮的新文案放在独立的 `practice.*.json`，以减少与 zh/en.json 的冲突；但 App.tsx 的接线改动较多，冲突风险高。
 
 ## 5. 下一任务与接力 / Next Handoff
 
@@ -96,6 +131,16 @@ npm run dev
 4. 切到其他 App 再回来，应提示“已停止并释放麦克风”，状态栏的麦克风指示应消失。
 5. 拒绝权限，或改用“点击指板”模式，确认备用流程可用。
 6. 记录误判、漏判和延迟的情况（机型、iOS 版本、环境、弦和品），作为调整阈值的依据。
+7. 节拍器：开启后用耳朵和视觉拍点检查是否稳定，尤其是锁屏后会停止并提示；改 BPM、拍号和点按测速。
+8. 跟拍练习：在练习设置中开启，开着节拍器弹题，确认点击音不会被判成弹奏，以及反应时间和超时的显示。若有误判，记录 BPM 和音量。
+9. 题型：分别试指定弦、六弦逐根、0–5 / 9–12 品和只自然音；然后打开“练习统计”，查看正确率和易错音，刷新后数据应仍在。
+10. 系统切换为深色模式，检查可读性。
+
+未验证：
+- iPhone 扬声器和麦克风同时工作时（两个 AudioContext）的路由与音量。
+- 屏蔽窗口在真机上是否足够。
+- 锁屏时节拍器的行为。
+- Safari 的 IndexedDB 配额和清理策略。
 
 ### 后续候选任务
 

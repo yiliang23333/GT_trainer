@@ -18,7 +18,7 @@
 
 ## 已选技术栈 / Selected Stack
 
-React、TypeScript、Vite、vite-plugin-pwa、i18next、Vitest 与 Playwright 已核实版本并锁定在 package-lock.json。其余库仍为计划，按使用需求引入，不预装未用库。当前简单半音/标准调弦映射不需要 tonal；后续调性/和弦理论仍按 ADR 引入 tonal。
+React、TypeScript、Vite、vite-plugin-pwa、i18next、pitchy、Dexie、Vitest 与 Playwright 已核实版本并锁定在 package-lock.json。其余库仍为计划，按使用需求引入，不预装未用库。当前简单半音/标准调弦映射不需要 tonal；后续调性/和弦理论仍按 ADR 引入 tonal。
 
 | 职责 | 选择 |
 |---|---|
@@ -38,7 +38,7 @@ NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic P
 
 ## 目录约定 / Planned Layout
 
-下面是整体规划；当前仅有 src/theory、src/audio、src/practice、src/ui、src/i18n、tests、public、.github 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
+下面是整体规划；当前仅有 src/theory、src/audio、src/practice、src/storage、src/ui、src/i18n、tests、public、.github 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
 
 ```text
 src\

@@ -81,6 +81,8 @@ test('tunes, then judges played notes, auto-advances, and keeps progress across 
   await page.getByRole('button', { name: '调好了，开始练习' }).click();
   await expect(page.getByTestId('target')).toHaveText('E');
   await expect(page.getByTestId('live')).toHaveText('等待弹奏……');
+  // The tracker arms after 60 ms of silence; the live text can appear on the very first silent frame.
+  await page.waitForTimeout(150);
   await play(page, hz(64));
   await expect(page.getByRole('heading', { name: '✓ 正确！' })).toBeVisible();
   await expect(page.getByTestId('heard')).toContainText('听到 E4');
@@ -146,4 +148,15 @@ test('discards a permission request that resolves after switching to tap mode', 
   await page.getByRole('button', { name: '听弹奏（麦克风）' }).click();
   await expect(page.getByRole('button', { name: '开启麦克风' })).toBeEnabled();
   await expect(page.getByTestId('mic-status')).not.toHaveText('麦克风已开启。');
+});
+
+test('still judges a played note while the metronome clicks', async ({ page }) => {
+  await page.getByRole('button', { name: '开启麦克风' }).click();
+  await page.getByRole('button', { name: '调好了，开始练习' }).click();
+  await page.getByTestId('metronome-toggle').click();
+  await expect(page.getByTestId('beat-light')).not.toHaveAttribute('data-beat', '0');
+  await play(page, hz(64));
+  await expect(page.getByRole('heading', { name: '✓ 正确！' })).toBeVisible();
+  await expect(page.getByTestId('heard')).toContainText('听到 E4');
+  await expect(page.getByTestId('reaction')).toHaveText(/用时 \d+ 毫秒/);
 });

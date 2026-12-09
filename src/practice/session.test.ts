@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { answerHeard, answerQuestion, judgeHeard, judgePosition, nextQuestion, setStrictOctave, skipQuestion, solutionsFor, startSession, type Heard, type Session } from './session';
+import { answerHeard, answerQuestion, configure, FULL_RANGE, judgeHeard, judgePosition, nextQuestion, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, timeoutQuestion, type Heard, type Session } from './session';
+import { midiAt, noteAt } from '../theory/fretboard';
 
 const heard = (midi: number): Heard => ({ midi, note: 'E', octave: 0, cents: 0, frequency: 0, clarity: 0.95 });
 
@@ -57,4 +58,71 @@ it('mixes anywhere and on-string questions across the whole board', () => {
     expect(question.target).not.toBe('E');
     expect(solutionsFor(setStrictOctave(question, true)).length).toBeGreaterThan(0);
   }
+});
+
+it('limits questions to the chosen strings, frets and natural notes', () => {
+  const range = { strings: [3, 4] as const, minFret: 5, maxFret: 9, naturalsOnly: true };
+  let session = configure(startSession(), 'string', { ...range, strings: [...range.strings] }, 0.3);
+  for (let index = 0; index < 40; index++) {
+    expect([3, 4]).toContain(session.string);
+    expect(session.target).not.toContain('#');
+    const solutions = solutionsFor(session);
+    expect(solutions.length).toBeGreaterThan(0);
+    for (const position of solutions) expect(position.fret >= 5 && position.fret <= 9).toBe(true);
+    session = nextQuestion(answerQuestion(session, solutions[0]!), index / 40);
+  }
+  expect(rangePositions({ strings: [1], minFret: 1, maxFret: 1, naturalsOnly: true })).toEqual([{ string: 1, fret: 1 }]);
+  expect(rangePositions({ strings: [6], minFret: 1, maxFret: 2, naturalsOnly: true })).toEqual([{ string: 6, fret: 1 }]);
+  expect(() => configure(startSession(), 'mixed', { strings: [], minFret: 0, maxFret: 12, naturalsOnly: false }, 0)).toThrow(RangeError);
+});
+
+it('sweeps one note over every string low to high, judged by exact MIDI', () => {
+  let session = configure(startSession(), 'sweep', FULL_RANGE, 0);
+  const target = session.target;
+  const steps = session.sweep!.strings;
+  expect(steps).toEqual([6, 5, 4, 3, 2, 1]);
+  const played: number[] = [];
+  for (const [index, string] of steps.entries()) {
+    expect(session.string).toBe(string);
+    const [position] = solutionsFor(session);
+    expect(noteAt(position!)).toBe(target);
+    expect(position!.string).toBe(string);
+    played.push(midiAt(position!));
+    if (index === 1) expect(judgeHeard(session, session.midi + 12)).toBe('wrong-octave');
+    session = answerHeard(session, heard(session.midi));
+    expect(session.answer?.correct).toBe(true);
+    if (index < steps.length - 1) {
+      session = nextQuestion(session, 0.5);
+      expect(session.target).toBe(target);
+    }
+  }
+  expect(new Set(played).size).toBeGreaterThan(1);
+  expect(session.correct).toBe(6);
+  expect(nextQuestion(session, 0.5).target).not.toBe(target);
+});
+
+it('records a timeout once and keeps reaction times on answers', () => {
+  const timedOut = timeoutQuestion(startSession());
+  expect(timedOut).toMatchObject({ answered: 1, correct: 0, timeouts: 1, answer: { kind: 'timeout', verdict: 'timeout' } });
+  expect(timeoutQuestion(timedOut)).toBe(timedOut);
+  expect(answerHeard(startSession(), heard(40), 640).answer?.reactionMs).toBe(640);
+});
+
+it('logs answers recorded in one batch, including a timeout followed by a new question', async () => {
+  const { answersSince, toAttempt } = await import('./stats');
+  const first = startSession();
+  const after = nextQuestion(timeoutQuestion(first), 0.5);
+  const [answer] = answersSince(first.answered, after);
+  expect(after.target).not.toBe('E');
+  expect(toAttempt(answer!, { runId: 'r', time: 1, input: 'listen', timed: true })).toMatchObject({ note: 'E', expectedMidi: 40, outcome: 'timeout', input: 'listen', reactionMs: null });
+});
+
+it('sweeps narrow fret ranges over as many strings as any note allows', () => {
+  const range = { ...FULL_RANGE, minFret: 9, maxFret: 12 };
+  const positions = rangePositions(range);
+  const best = Math.max(...positions.map(position => new Set(positions.filter(item => noteAt(item) === noteAt(position)).map(item => item.string)).size));
+  for (const random of [0, 0.3, 0.6, 0.99]) {
+    expect(configure(startSession(), 'sweep', range, random).sweep!.strings).toHaveLength(best);
+  }
+  expect(best).toBeGreaterThan(1);
 });

@@ -10,6 +10,8 @@ const OPEN_OCTAVE: Record<StringNumber, number> = { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2
 /** Consecutive in-tune frames (~0.25 s) before a string counts as tuned. */
 const TUNED_FRAMES = 15;
 const SMOOTHING = 5;
+const UI_MS = 50;
+const HOLD_MS = 350;
 
 export function TunerPanel({ mic, onDone }: { mic: ReturnType<typeof useMicrophone>; onDone: () => void }) {
   const { t } = useTranslation();
@@ -18,14 +20,17 @@ export function TunerPanel({ mic, onDone }: { mic: ReturnType<typeof useMicropho
   const recent = useRef<number[]>([]);
   const streak = useRef<{ string: StringNumber; count: number } | null>(null);
   const lastUi = useRef(0);
+  const lastHeard = useRef(0);
 
   useEffect(() => mic.subscribe(frame => {
     if (frame.rms < DEFAULT_TRACKER.gate || frame.frequency === null || frame.clarity < DEFAULT_TRACKER.minClarity) {
       recent.current = [];
       streak.current = null;
-      if (frame.time - lastUi.current > 100) { lastUi.current = frame.time; setReading(null); }
+      // Hold the last reading briefly so the needle doesn't flicker through short dropouts.
+      if (frame.time - lastHeard.current > HOLD_MS && frame.time - lastUi.current > UI_MS) { lastUi.current = frame.time; setReading(null); }
       return;
     }
+    lastHeard.current = frame.time;
     recent.current = [...recent.current, frame.frequency].slice(-SMOOTHING);
     const sorted = [...recent.current].sort((a, b) => a - b);
     const next = tunerReading(sorted[Math.floor(sorted.length / 2)] ?? frame.frequency);
@@ -34,7 +39,7 @@ export function TunerPanel({ mic, onDone }: { mic: ReturnType<typeof useMicropho
       streak.current = { string: next.string, count };
       if (count === TUNED_FRAMES) setTuned(previous => new Set(previous).add(next.string));
     } else streak.current = null;
-    if (frame.time - lastUi.current > 100) { lastUi.current = frame.time; setReading(next); }
+    if (frame.time - lastUi.current > UI_MS) { lastUi.current = frame.time; setReading(next); }
   }), [mic.subscribe]);
 
   const needle = reading ? Math.max(-50, Math.min(50, reading.stringCents)) : 0;

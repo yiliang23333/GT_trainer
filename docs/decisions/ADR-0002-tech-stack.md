@@ -1,7 +1,7 @@
 # ADR-0002：技术栈与复用边界 / Technology Stack
 
 - 日期 / Date：2026-12-09
-- 状态 / Status：已接受；Phase 1 指板纵切使用的依赖已安装并锁定，其余按需
+- 状态 / Status：已接受；Phase 1 已用依赖（含 pitchy 4.1.0、Dexie 4.4.7 用于本地练习统计）已安装并锁定，其余按需
 - 相关：[ADR-0001](ADR-0001-web-first.md)、[ARCHITECTURE](../ARCHITECTURE.md)、[RESEARCH](../RESEARCH.md)
 
 ## 背景 / Context
