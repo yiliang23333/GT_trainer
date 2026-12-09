@@ -4,7 +4,7 @@
 
 ## 当前状态 / Status
 
-**Phase 0：仅文档，进行中。** 本仓库尚无应用代码、依赖清单、开发脚本、可运行演示或已部署的 PWA。本文提及的功能、目录和命令均为规划，不代表已经实现。
+**Phase 1 第一小步已实现：指板找音。** React + strict TypeScript + Vite，标准调弦 0–12 品、任意合法位置作答、正误反馈与下一题、中英切换、基础 PWA 离线壳。其他学习/音频模块仍是规划；尚未发布 GitHub Pages，真实 iPhone Safari / Intel Mac 未验收。
 
 - **Web 优先（PWA）**：先覆盖手机练习与桌面扩展功能；iPhone 通过 Safari「添加到主屏幕」使用，暂不走 TestFlight。
 - **听辨有两个方向**：App 听你弹（单音、和弦、节奏反馈）；App 放音、你辨认（练耳）。
@@ -13,6 +13,31 @@
 - **界面语言**：中文与英文（`zh` / `en`）；项目文档以中文为主。
 
 已选技术栈为 React、TypeScript、Vite、PWA、GitHub Pages；理论、内容数据与 UI 解耦，保留未来原生音频壳的可能性。详见 [技术栈 ADR](docs/decisions/ADR-0002-tech-stack.md)。
+
+## 本地运行 / Run Locally
+
+使用 Node 24.x、npm 11.x（本轮验证 24.24.0 / 11.21.3）。在仓库目录执行：
+
+```powershell
+npm ci
+npm run dev
+```
+
+打开终端给出的地址并带上 `/GT_trainer/`（默认 <http://127.0.0.1:5173/GT_trainer/>）。
+
+```powershell
+npm run test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run preview
+```
+
+端到端测试自动启动生产预览的 4173 端口，执行前必须先构建且该端口空闲。`preview` 默认地址为 <http://127.0.0.1:4173/GT_trainer/>。开发服务器不启用离线缓存；生产预览首次在线访问显示“离线练习已就绪”后可断网重新加载。更新需用户确认重新加载；重新加载会重置题目、计数与语言，切换语言本身不会重置。本轮无持久化、无音频权限、无云端数据。
+
+手机指板可横向滚动；所有弦/八度上的同音名均接受。Tab / Shift+Tab 移动焦点，Enter / 空格作答，反馈后焦点到下一题；下一题回到第一个位置。音名采用升号标准拼写，等音关系有说明。
+
+Pages 子路径、manifest 和离线壳已在本地生产预览验证；这不是线上部署或真机安装验收。FILE_INDEX 生成工具与 CI 尚未实现。
 
 ## 文档导航 / Documentation
 

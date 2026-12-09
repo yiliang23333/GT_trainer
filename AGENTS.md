@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 0：只维护文档与 `.gitignore`，不创建应用代码、package.json、脚本或脚手架。** 后续实现需有明确的阶段开发任务；本文不是开始写代码的授权。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 1 第一小步：已授权并实现指板找音纵切。** 本轮范围只含 React/strict TypeScript/Vite、纯指板映射与判分、zh/en、PWA 离线壳及聚焦测试；其余 Phase 1、音频、部署与索引工具需后续明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 
@@ -18,7 +18,7 @@
 
 ## 已选技术栈 / Selected Stack
 
-以下均为**计划中，尚未安装或实现**，依赖版本在 Phase 1 核实并锁定。
+React、TypeScript、Vite、vite-plugin-pwa、i18next、Vitest 与 Playwright 已核实版本并锁定在 package-lock.json。其余库仍为计划，按使用需求引入，不预装未用库。当前简单半音/标准调弦映射不需要 tonal；后续调性/和弦理论仍按 ADR 引入 tonal。
 
 | 职责 | 选择 |
 |---|---|
@@ -38,7 +38,7 @@ NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic P
 
 ## 目录约定 / Planned Layout
 
-下面是**计划中，尚未创建**的结构，不是当前文件清单：
+下面是整体规划；当前仅有 src/theory、src/practice、src/ui、src/i18n、tests、public 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
 
 ```text
 src\
@@ -57,11 +57,11 @@ docs\             当前已有的设计、研究与交接文档
 
 不要提前创建空目录或占位实现。源码细分目录在实际开发时按需要建立；理论层不可依赖 React、DOM、音频设备或数据库。
 
-## 预期命令 / Planned Commands
+## 真实命令 / Commands
 
-**仅在 Phase 1 脚手架与相应 scripts 建立后生效；现在执行会失败。** 这是拟定的命令契约，不是现成脚本。
+使用 Node 24.x / npm 11.x（已验证 24.24.0 / 11.21.3）；提交 lockfile，换设备优先 `npm ci`。开发/预览路径为 `/GT_trainer/`。
 
-| 目的 | Phase 1 预期命令 |
+| 目的 | 当前命令 |
 |---|---|
 | 首次安装 | `npm install` |
 | 按已提交的 lockfile 复现 | `npm ci` |
@@ -70,10 +70,9 @@ docs\             当前已有的设计、研究与交接文档
 | 端到端测试 | `npm run test:e2e` |
 | 类型检查与生产构建 | `npm run build` |
 | 本地预览构建 | `npm run preview` |
-| 生成文件索引 | `npm run docs:index` |
-| 检查索引同步 | `npm run docs:check` |
+| 安装 E2E 浏览器 | `npx playwright install chromium` |
 
-Phase 1 应记录 Node/npm 支持版本，提交 lockfile，并使上述命令与真实 scripts 一致。当前不假定 Node 版本、包版本或浏览器音频测试结果。
+`test:e2e` 要先运行 `build`，并保持 4173 端口空闲。`docs:index` / `docs:check` 尚不存在，索引仍手工维护，后续任务再实现。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
 
 ## 编码与内容约定 / Conventions
 
@@ -102,4 +101,4 @@ HANDOFF 记录：做了什么、未做什么、可复现的检查及结果、尚
 - 不抓取、复制或改写付费课程充当项目内容。可以使用原创“某风格”乐句/进行，引用歌曲名及和弦进行事实并链接原课程/视频。
 - 用户本地导入 Guitar Pro / MusicXML 是未来能力，不代表允许把导入文件上传、分享或提交仓库。
 - 代码许可证不覆盖音箱模型、soundfont、谱例、采样、字体等资源；TONE3000 模型免费也不自动允许内置分发。
-- 不在 Phase 0 添加 LICENSE；项目许可仍由用户决定。无 LICENSE 不代表公共领域。
+- 不擅自添加 LICENSE；项目许可仍由用户决定。无 LICENSE 不代表公共领域。

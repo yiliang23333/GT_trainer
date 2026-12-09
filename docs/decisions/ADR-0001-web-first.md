@@ -1,7 +1,7 @@
 # ADR-0001：Web 优先，保留原生音频壳 / Web First
 
 - 日期 / Date：2026-12-09
-- 状态 / Status：已接受（产品决定）；实现未开始
+- 状态 / Status：已接受；Phase 1 指板 Web/PWA 最小实现已开始，未部署/未真机验收
 - 相关：[ADR-0002](ADR-0002-tech-stack.md)、[RESEARCH](../RESEARCH.md)、[ROADMAP](../ROADMAP.md)
 
 ## 背景 / Context

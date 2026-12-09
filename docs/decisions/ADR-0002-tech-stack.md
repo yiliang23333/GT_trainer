@@ -1,14 +1,14 @@
 # ADR-0002：技术栈与复用边界 / Technology Stack
 
 - 日期 / Date：2026-12-09
-- 状态 / Status：已接受（选型）；依赖未安装、版本未锁定
+- 状态 / Status：已接受；Phase 1 指板纵切使用的依赖已安装并锁定，其余按需
 - 相关：[ADR-0001](ADR-0001-web-first.md)、[ARCHITECTURE](../ARCHITECTURE.md)、[RESEARCH](../RESEARCH.md)
 
 ## 背景 / Context
 
 需要兼顾移动 PWA、桌面声卡、指板/理论、谱例、练耳和真实弹奏反馈，同时可交给另一台设备上的 MiniMax Code 开发。代码、理论和内容不能紧耦合到某个 UI 或平台，以免后续原生音频迁移必须重做全部内容。
 
-Phase 0 只形成文档；选型不代表此时初始化项目。
+Phase 0 只形成文档；后续明确授权了 Phase 1 指板纵切，不代表一次性实现所有选型。
 
 ## 决定 / Decision
 
@@ -28,6 +28,8 @@ Phase 0 只形成文档；选型不代表此时初始化项目。
 采用 content / theory / audio / practice / UI / i18n / storage 的职责分层。JSON 内容格式带版本与稳定 ID；理论层不依赖 DOM、React、设备或数据库。单音/和弦识别读取干声，效果处理在独立湿声路径。
 
 NAM / nam-web 留在 Phase 3 音色评估中，不是脚手架必须加入的组件；具体版本、TFJS 后端、模型缓存和体积需要 spike 与许可证核实。
+
+2026-12-09 最小实现使用 React 19.3.1、TypeScript 7.0.2、Vite 8.4.2、vite-plugin-pwa 2.0.0、i18next 27.2.11、react-i18next 18.0.3、Vitest 5.1.2、Playwright 1.65.2，准确传递依赖见根目录 lockfile。支持 Node 24.x / npm 11.x，本轮验证 24.24.0 / 11.21.3。未用的 tonal、alphaTab、音频/存储库不预装；简单标准调弦/半音映射用纯函数，不替代后续 tonal 调性理论选型。当前图标为项目原创，无第三方媒体资源。
 
 ## 备选方案 / Alternatives
 
@@ -50,6 +52,6 @@ NAM / nam-web 留在 Phase 3 音色评估中，不是脚手架必须加入的组
 - IndexedDB 不提供跨设备同步；浏览器清理数据可能丢失记录。备份/导出随实际功能设计。
 - Playwright 的浏览器覆盖不能替代真实 iPhone Safari 或目标声卡测试。
 - GitHub Pages 是静态站点，要处理项目子路径与 PWA 缓存升级，不能在前端存密钥。
-- 不预设依赖版本与 Node 支持版本；Phase 1 初始化时核实、锁定并记录，更新 AGENTS/HANDOFF。
+- 后续新增依赖需核实、锁定并更新 AGENTS/HANDOFF，不把本轮版本与平台检查推广为音频性能结论。安装有传递依赖 glob 11.1.0 的 deprecated 提示，未为本轮任务擅自覆盖依赖树；后续工具升级时核对。
 
 任何换栈或改变“识别走干声”等关键边界的决定都需更新 ADR；不要为单次生成方便而破坏模块隔离。
