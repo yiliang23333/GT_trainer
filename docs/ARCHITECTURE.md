@@ -88,7 +88,7 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 录音回放 → 录音音量 → destination；循环(AudioBufferSourceNode loop) → 循环音量 → destination
 ```
 
-- 录音完成后（非静音）自动以 16 位单声道 WAV 写入 `recordingAudio`，元数据与 48 点真实波形峰值写入 `recordings`；只有事务完成才标记已保存。循环保存当前混音快照。库内播放逐条读取解码，经同一引擎的录音总线输出；点击时 `prepare()` 返回释放代次令牌，加载完成后令牌过期（离页/后台/卸载）则 `playClip` 拒绝，不重建引擎。离页/后台释放时一并停止。应用内切换模块与浏览器后退/前进（`hashchange`）前都由 `studioGuard` 确认未保存音频，取消时恢复 `#/studio`（不依赖 beforeunload 保存）。
+- 录音完成后（非静音）自动以 16 位单声道 WAV 写入 `recordingAudio`，元数据与 48 点真实波形峰值写入 `recordings`；只有事务完成才标记已保存。循环保存当前混音快照。库内播放逐条读取解码，经同一引擎的录音总线输出；点击时 `prepare()` 返回释放代次令牌（`releaseEpoch`，只在 `release` 时递增；开关输入用的 `generation` 不影响它），加载完成后令牌过期（离页/后台/卸载）则 `playClip` 拒绝，不重建引擎。离页/后台释放时一并停止。应用内切换模块与浏览器后退/前进（`hashchange`）前都由 `studioGuard` 确认未保存音频，取消时恢复 `#/studio`（不依赖 beforeunload 保存）。
 - 录音记录效果后的声音（旁通即干声）；叠录按 baseLatency + outputLatency + 音轨 latency 估计对齐，未在真实设备校准。
 - `visibilitychange`(hidden)/`pagehide`/离开模块：先 flush 采集保存已录内容，再停止所有声源、停止音轨并 close 上下文；监听复位为关闭。
 - 不支持时明确提示：非安全上下文、无 getUserMedia/AudioContext、无 AudioWorklet、权限拒绝、无设备、设备占用/断开。WAV 用 Blob URL 下载；iOS 下载行为待真机核实。

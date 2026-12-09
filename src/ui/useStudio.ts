@@ -35,6 +35,8 @@ function storeAudio(kind: RecordingKind, data: Float32Array, sampleRate: number)
 export function useStudio() {
   const engine = useRef<StudioEngine | null>(null);
   const generation = useRef(0);
+  // Bumped only when the Studio releases audio (left, hidden, unmounted); opening/closing the input keeps it.
+  const releaseEpoch = useRef(0);
   const [input, setInput] = useState<InputStatus>(() => studioSupportProblem() ?? 'off');
   const [info, setInfo] = useState<InputInfo | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -186,7 +188,7 @@ export function useStudio() {
    * asynchronously, and a load that resolves after a release (module left, app hidden) must not reopen audio.
    */
   const playClip = useCallback((id: number, samples: Float32Array, sampleRate: number, token: number) => {
-    if (!mounted.current || token !== generation.current) return false;
+    if (!mounted.current || token !== releaseEpoch.current) return false;
     stopClip();
     stopTakePlayback();
     const studio = ensureEngine();
@@ -404,6 +406,7 @@ export function useStudio() {
   /** Releases everything: input, monitoring, playback and the AudioContext. Recorded audio stays in memory. */
   const release = useCallback((reason: 'paused' | null) => {
     generation.current++;
+    releaseEpoch.current++;
     flushCaptures();
     stopTakePlayback();
     stopClip();
@@ -475,7 +478,7 @@ export function useStudio() {
     recording, elapsed, take, takePlaying, startTake, stopTake, playTake, stopTakePlayback, discardTake,
     takeSave, saveTake: () => { if (takeRef.current) persistTake(takeRef.current); }, unsavedTake,
     loopSave, saveLoop, unsavedLoop,
-    prepare: () => { ensureEngine(); return generation.current; }, playClip, stopClip, clipPlaying,
+    prepare: () => { ensureEngine(); return releaseEpoch.current; }, playClip, stopClip, clipPlaying,
     takeVolume, setTakeVolume: (volume: number) => { setTakeVolumeState(volume); engine.current?.setTakeVolume(volume); },
     loop: loopView, recordLoop, closeLoop, startOverdub, stopOverdub, stopLoop, playLoop, undoLayer, clearLoop,
     loopVolume, setLoopVolume: (volume: number) => { setLoopVolumeState(volume); engine.current?.setLoopVolume(volume); }

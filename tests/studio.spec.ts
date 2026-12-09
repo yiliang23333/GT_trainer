@@ -276,20 +276,7 @@ test('a library load that finishes after leaving the Studio stays silent; normal
   const item = page.getByTestId('library-item');
   await expect(item).toHaveCount(1);
 
-  // Hold a readwrite transaction on the audio store so the app's read really waits until we release it.
-  await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open('gt-trainer');
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      const db = request.result;
-      const store = db.transaction('recordingAudio', 'readwrite').objectStore('recordingAudio');
-      let held = true;
-      window.releaseAudioRead = () => { held = false; };
-      const spin = () => { if (held) store.get(-1).onsuccess = spin; else db.close(); };
-      spin();
-      resolve();
-    };
-  }));
+  await holdAudioReads(page);
 
   await item.getByTestId('library-play').click();
   await expect(item.getByTestId('library-play')).toBeDisabled();
@@ -305,4 +292,38 @@ test('a library load that finishes after leaving the Studio stays silent; normal
   await page.getByTestId('library-item').getByTestId('library-play').click();
   await expect(page.getByTestId('library-playing')).toBeVisible();
   expect(await page.evaluate(() => window.audioProbe.starts)).toBeGreaterThan(before.starts);
+});
+
+/** Holds a readwrite transaction on the audio store so the app's read really waits until releaseAudioRead(). */
+const holdAudioReads = (page: Page) => page.evaluate(() => new Promise<void>((resolve, reject) => {
+  const request = indexedDB.open('gt-trainer');
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const db = request.result;
+    const store = db.transaction('recordingAudio', 'readwrite').objectStore('recordingAudio');
+    let held = true;
+    window.releaseAudioRead = () => { held = false; };
+    const spin = () => { if (held) store.get(-1).onsuccess = spin; else db.close(); };
+    spin();
+    resolve();
+  };
+}));
+
+test('closing and reopening the input while a library load is pending still plays it', async ({ page }) => {
+  await openInput(page);
+  await recordTake(page, 700);
+  await expect(page.getByTestId('take-save')).toHaveAttribute('data-state', 'saved');
+  await page.reload();
+  const item = page.getByTestId('library-item');
+  await expect(item).toHaveCount(1);
+
+  await holdAudioReads(page);
+  await item.getByTestId('library-play').click();
+  await expect(item.getByTestId('library-play')).toBeDisabled();
+  await openInput(page);
+  await page.getByRole('button', { name: '关闭输入' }).click();
+  await openInput(page);
+  await expect(page).toHaveURL(/#\/studio$/);
+  await page.evaluate(() => window.releaseAudioRead());
+  await expect(page.getByTestId('library-playing')).toBeVisible();
 });
