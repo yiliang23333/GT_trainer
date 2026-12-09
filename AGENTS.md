@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 1 第一小步：已授权并实现指板找音纵切。** 本轮范围只含 React/strict TypeScript/Vite、纯指板映射与判分、zh/en、PWA 离线壳及聚焦测试；其余 Phase 1、音频、部署与索引工具需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 1 指板找音纵切，已加监听模式（调音器 + pitchy 单音识别，点击作答备用）。** 已实现范围：React/strict TypeScript/Vite、纯指板映射与判分、src/audio 纯识别/稳定判定/调音逻辑与麦克风生命周期、zh/en、PWA 离线壳、本分支 Pages 部署及聚焦测试；其余 Phase 1、录音/音色、索引工具需后续明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 
@@ -38,7 +38,7 @@ NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic P
 
 ## 目录约定 / Planned Layout
 
-下面是整体规划；当前仅有 src/theory、src/practice、src/ui、src/i18n、tests、public 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
+下面是整体规划；当前仅有 src/theory、src/audio、src/practice、src/ui、src/i18n、tests、public、.github 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
 
 ```text
 src\

@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24 <25", "npm": ">=11 <12" },
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -13,6 +16,7 @@
   },
   "dependencies": {
     "i18next": "27.2.11",
+    "pitchy": "4.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.3"

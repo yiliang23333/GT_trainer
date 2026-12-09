@@ -4,7 +4,7 @@
 
 ## 当前状态 / Status
 
-**Phase 1 第一小步已实现：指板找音。** React + strict TypeScript + Vite，标准调弦 0–12 品、任意合法位置作答、正误反馈与下一题、中英切换、基础 PWA 离线壳。其他学习/音频模块仍是规划；尚未发布 GitHub Pages，真实 iPhone Safari / Intel Mac 未验收。
+**Phase 1 指板找音已实现，默认“听弹奏”：** 先用麦克风调音器调准（标准 EADGBE），再按题目弹出单音，pitchy 识别后自动判分并进入下一题；无麦克风时可切换为点击指板作答。React + strict TypeScript + Vite，标准调弦 0–12 品、中英切换、基础 PWA 离线壳。分支 `yizu-degi-phase-one-fretboard` 部署在 <https://yiliang23333.github.io/GT_trainer/>；真实 iPhone 麦克风/真吉他/Intel Mac 未验收，见 [HANDOFF](docs/HANDOFF.md)。
 
 - **Web 优先（PWA）**：先覆盖手机练习与桌面扩展功能；iPhone 通过 Safari「添加到主屏幕」使用，暂不走 TestFlight。
 - **听辨有两个方向**：App 听你弹（单音、和弦、节奏反馈）；App 放音、你辨认（练耳）。

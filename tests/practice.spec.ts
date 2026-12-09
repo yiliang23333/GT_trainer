@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('answers, translates without resetting, and continues with keyboard', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
+});
+
+test('answers, translates without resetting, and continues with keyboard', async ({ page }) => {
   await expect(page.getByTestId('target')).toHaveText('E');
   await page.getByLabel('界面语言').selectOption('en');
   await expect(page.getByTestId('target')).toHaveText('E');
@@ -23,7 +27,6 @@ test('answers, translates without resetting, and continues with keyboard', async
 });
 
 test('explains wrong answers and keeps scrolling inside the board', async ({ page }) => {
-  await page.goto('./');
   await page.getByTestId('position-2-0').click();
   await expect(page.getByRole('heading', { name: '✕ 这次不是 E。' })).toBeVisible();
   await expect(page.getByText('你选择了 2 弦，0 品，音名是 B。')).toBeVisible();
@@ -34,7 +37,6 @@ test('explains wrong answers and keeps scrolling inside the board', async ({ pag
 });
 
 test('manifest, project path, and cached offline shell work', async ({ page, context }) => {
-  await page.goto('./');
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(manifestHref).toBe('/GT_trainer/manifest.webmanifest');
   const response = await page.request.get(manifestHref!);
@@ -48,6 +50,7 @@ test('manifest, project path, and cached offline shell work', async ({ page, con
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
   await page.reload();
+  await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
   await expect(page.getByTestId('target')).toHaveText('E');
   await page.getByTestId('position-6-0').click();
   await expect(page.getByRole('heading', { name: '✓ 正确！' })).toBeVisible();
