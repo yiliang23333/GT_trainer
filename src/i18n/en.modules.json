@@ -2,7 +2,8 @@
   "nav": {
     "label": "Practice modules",
     "fretboard": "Find notes",
-    "scales": "Scales & shapes"
+    "scales": "Scales & shapes",
+    "chords": "Chords"
   },
   "common": {
     "root": "Root",
@@ -85,6 +86,67 @@
         "name": "Metal",
         "note": "Natural minor is the base; Phrygian's b2 adds weight and harmonic minor's major seventh gives a classical/neo-classical colour."
       }
+    },
+    "chordTypes": {
+      "major": "Major",
+      "minor": "Minor (m)",
+      "dim": "Diminished (dim)",
+      "aug": "Augmented (aug)",
+      "sus2": "sus2",
+      "sus4": "sus4",
+      "maj7": "maj7",
+      "dom7": "Dominant 7",
+      "m7": "m7",
+      "m7b5": "m7b5 (half-dim)",
+      "dim7": "dim7",
+      "dom9": "9",
+      "maj9": "maj9",
+      "m9": "m9",
+      "dom11": "11",
+      "dom13": "13"
+    },
+    "intervals": {
+      "P1": "Unison",
+      "m2": "Minor 2nd",
+      "M2": "Major 2nd",
+      "m3": "Minor 3rd",
+      "M3": "Major 3rd",
+      "P4": "Perfect 4th",
+      "TT": "Tritone",
+      "P5": "Perfect 5th",
+      "m6": "Minor 6th",
+      "M6": "Major 6th",
+      "m7": "Minor 7th",
+      "M7": "Major 7th",
+      "P8": "Octave"
     }
+  },
+  "chords": {
+    "eyebrow": "Chord building",
+    "intervalTitle": "Intervals",
+    "intervalResult": "{{name}} above {{root}} is {{note}}: {{semitones}} semitones, degree {{degree}}.",
+    "builderTitle": "Build a chord",
+    "group": {
+      "triad": "Triads",
+      "seventh": "Seventh chords",
+      "extended": "Extensions (basic)"
+    },
+    "tones": "Chord tones",
+    "formula": "Formula: {{formula}}",
+    "voicingTitle": "Common shapes on the neck",
+    "voicingLegend": "Root in the bass on string 6, 5 or 4. ◆ = root. Shape reads string 6 → 1; x = muted. Extended chords may omit the 5th (and 9th) as players usually do.",
+    "noVoicing": "No compact shape found for this chord; play the chord tones as arpeggios instead.",
+    "rootOn": "Root on string {{string}}",
+    "voicingBoard": "{{symbol}} shape {{shape}}",
+    "muted": "Mute string(s) {{strings}}.",
+    "allStrings": "All six strings sound.",
+    "quizTitle": "Quiz: chord tones",
+    "quizNameToTones": "Select every tone of {{symbol}}, then check.",
+    "quizTonesToName": "Which chord has exactly the tones {{tones}}?",
+    "pitchPicker": "Pitch classes, tap to select",
+    "namePicker": "Chord options",
+    "quizRight": "✓ Correct!",
+    "quizWrong": "✕ Not quite.",
+    "quizExplain": "{{symbol}} = {{tones}} ({{formula}})."
   }
 }

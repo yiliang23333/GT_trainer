@@ -36,3 +36,25 @@ test('scales: shows notes, switches shapes, and grades the position quiz', async
   await expect(page.getByTestId('scale-quiz-result')).toContainText('选对 11/12 个');
   expect(await noHorizontalOverflow(page)).toBe(true);
 });
+
+test('chords: intervals, chord tones, voicings and the tone quiz', async ({ page }) => {
+  await openModule(page, /^Chords$/);
+  await expect(page).toHaveURL(/#\/chords$/);
+  await expect(page.getByTestId('interval-result')).toContainText('Major 3rd above C is E: 4 semitones, degree 3.');
+  await page.getByRole('button', { name: 'TT' }).click();
+  await expect(page.getByTestId('interval-result')).toContainText('F#: 6 semitones');
+  await page.getByRole('button', { name: 'Dominant 7' }).click();
+  await expect(page.getByTestId('chord-symbol')).toHaveText('C7');
+  await expect(page.getByTestId('chord-tones')).toHaveText('CRE3G5Bbb7');
+  await page.getByRole('button', { name: 'Major', exact: true }).click();
+  await expect(page.getByTestId('voicing-5')).toContainText('x32010');
+
+  await expect(page.getByTestId('chord-quiz-prompt')).toContainText('Ddim');
+  for (const pc of [2, 5, 9]) await page.getByTestId(`pc-${pc}`).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByTestId('chord-quiz-result')).toContainText('✕ Not quite.');
+  await expect(page.getByTestId('chord-quiz-result')).toContainText('Ddim = D – F – Ab (R – b3 – b5).');
+  await expect(page.getByTestId('pc-8')).toHaveClass(/is-answer/);
+  await expect(page.getByTestId('pc-9')).toHaveClass(/is-wrong/);
+  expect(await noHorizontalOverflow(page)).toBe(true);
+});

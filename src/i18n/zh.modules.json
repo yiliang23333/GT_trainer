@@ -2,7 +2,8 @@
   "nav": {
     "label": "练习模块",
     "fretboard": "指板找音",
-    "scales": "音阶与指型"
+    "scales": "音阶与指型",
+    "chords": "和弦"
   },
   "common": {
     "root": "根音",
@@ -85,6 +86,67 @@
         "name": "Metal",
         "note": "自然小调打底；Phrygian 的 b2 带来压迫感，和声小调的大七度给出古典/新古典色彩。"
       }
+    },
+    "chordTypes": {
+      "major": "大三",
+      "minor": "小三 (m)",
+      "dim": "减三 (dim)",
+      "aug": "增三 (aug)",
+      "sus2": "sus2 挂二",
+      "sus4": "sus4 挂四",
+      "maj7": "大七 maj7",
+      "dom7": "属七 7",
+      "m7": "小七 m7",
+      "m7b5": "半减七 m7b5",
+      "dim7": "减七 dim7",
+      "dom9": "属九 9",
+      "maj9": "大九 maj9",
+      "m9": "小九 m9",
+      "dom11": "属十一 11",
+      "dom13": "属十三 13"
+    },
+    "intervals": {
+      "P1": "纯一度",
+      "m2": "小二度",
+      "M2": "大二度",
+      "m3": "小三度",
+      "M3": "大三度",
+      "P4": "纯四度",
+      "TT": "三全音",
+      "P5": "纯五度",
+      "m6": "小六度",
+      "M6": "大六度",
+      "m7": "小七度",
+      "M7": "大七度",
+      "P8": "纯八度"
     }
+  },
+  "chords": {
+    "eyebrow": "和弦构建",
+    "intervalTitle": "音程",
+    "intervalResult": "{{root}} 上方的{{name}}是 {{note}}：{{semitones}} 个半音，级数 {{degree}}。",
+    "builderTitle": "构建和弦",
+    "group": {
+      "triad": "三和弦",
+      "seventh": "七和弦",
+      "extended": "扩展和弦（基础）"
+    },
+    "tones": "和弦组成音",
+    "formula": "公式：{{formula}}",
+    "voicingTitle": "指板上的常用按法",
+    "voicingLegend": "根音在 6、5 或 4 弦作低音。◆ = 根音。指型按 6 弦 → 1 弦读，x = 不弹。扩展和弦按演奏习惯可省略五音（及九音）。",
+    "noVoicing": "没找到紧凑按法，可把组成音当琶音来弹。",
+    "rootOn": "根音在 {{string}} 弦",
+    "voicingBoard": "{{symbol}} 按法 {{shape}}",
+    "muted": "闷掉/不弹第 {{strings}} 弦。",
+    "allStrings": "六根弦都发声。",
+    "quizTitle": "测验：和弦组成音",
+    "quizNameToTones": "选出 {{symbol}} 的全部组成音，然后检查。",
+    "quizTonesToName": "哪个和弦正好由 {{tones}} 组成？",
+    "pitchPicker": "音级，点选",
+    "namePicker": "和弦选项",
+    "quizRight": "✓ 正确！",
+    "quizWrong": "✕ 不对。",
+    "quizExplain": "{{symbol}} = {{tones}}（{{formula}}）。"
   }
 }

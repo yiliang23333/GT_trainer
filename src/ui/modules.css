@@ -54,3 +54,7 @@ button.cell.pressed { border: 2px solid #176b60; background: #d8ebe6; }
 .tab-view { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; background: #fffdf7; border: 1px solid #d6d2c4; border-radius: 10px; padding: 10px; font-size: .85rem; line-height: 1.35; white-space: pre; }
 .alphatab-host { background: white; border-radius: 10px; overflow-x: auto; min-height: 40px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.group-label { align-self: center; min-width: 100%; font-size: .8rem; color: #4c675e; }
+.voicings { display: grid; gap: 10px; }
+.voicing code { font-size: 1rem; }
+.pitch-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
