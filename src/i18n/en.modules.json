@@ -1,0 +1,90 @@
+{
+  "nav": {
+    "label": "Practice modules",
+    "fretboard": "Find notes",
+    "scales": "Scales & shapes"
+  },
+  "common": {
+    "root": "Root",
+    "check": "Check answer",
+    "next": "Next question",
+    "selected": "selected",
+    "score": "{{answered}} answered · {{perfect}} perfect",
+    "textList": "Text list (screen readers / no colour needed)"
+  },
+  "scales": {
+    "eyebrow": "Scales & shapes",
+    "scale": "Scale",
+    "labels": "Show",
+    "noteNames": "Note names",
+    "degrees": "Degrees",
+    "shapeSystem": "Shape",
+    "allNotes": "All notes",
+    "cagedShape": "CAGED shape",
+    "shapeName": "{{shape}} shape",
+    "npsPattern": "3NPS pattern",
+    "npsFrom": "From {{degree}} ({{note}})",
+    "npsUnavailable": "3NPS (three notes per string) only fits seven-note scales; use the CAGED regions for pentatonic/blues.",
+    "notes": "Scale notes",
+    "legend": "◆ filled = root; solid box = note inside the current shape; small dotted = scale note outside the shape.",
+    "window": "Gold area = frets {{start}}–{{end}}.",
+    "boardLabel": "{{name}} on the fretboard",
+    "styleTitle": "Scales by style",
+    "tryScale": "Show {{name}}",
+    "quizTitle": "Quiz: find the scale tones in a position",
+    "quizPrompt": "Within frets {{start}}–{{end}} ({{shape}}-shape region), select every note of {{name}}, then check.",
+    "quizBoard": "Quiz fretboard, tap to select or clear",
+    "quizReady": "{{count}} positions selected.",
+    "quizPerfect": "✓ All correct!",
+    "quizPartial": "{{correct}}/{{total}} found; {{missed}} missed, {{extra}} extra.",
+    "quizLegend": "✓ found, ○ missed (with note name), ✕ not in the scale.",
+    "mark": {
+      "root": "root",
+      "tone": "scale note",
+      "muted": "outside shape",
+      "correct": "found",
+      "missed": "missed",
+      "extra": "extra"
+    }
+  },
+  "content": {
+    "scales": {
+      "major": "Major",
+      "naturalMinor": "Natural minor",
+      "majorPentatonic": "Major pentatonic",
+      "minorPentatonic": "Minor pentatonic",
+      "blues": "Blues scale",
+      "ionian": "Ionian",
+      "dorian": "Dorian",
+      "phrygian": "Phrygian",
+      "lydian": "Lydian",
+      "mixolydian": "Mixolydian",
+      "aeolian": "Aeolian",
+      "locrian": "Locrian",
+      "harmonicMinor": "Harmonic minor",
+      "melodicMinor": "Melodic minor (jazz ascending)"
+    },
+    "styles": {
+      "blues": {
+        "name": "Blues",
+        "note": "Minor pentatonic plus b5 is the blues scale; mixing in major pentatonic and Mixolydian over dominant chords balances sweet and sour."
+      },
+      "rock": {
+        "name": "Rock",
+        "note": "Minor pentatonic is the backbone of rock soloing; switch to natural minor for fuller melodies, and try major pentatonic or Mixolydian over major progressions."
+      },
+      "jazz": {
+        "name": "Jazz",
+        "note": "In a ii–V–I: Dorian on ii, Mixolydian on V7, major on I; melodic minor and Locrian add tension and altered colour."
+      },
+      "funk": {
+        "name": "Funk",
+        "note": "Funk often sits on one chord: Dorian over minor sevenths, Mixolydian over dominants. Rhythm and muting matter more than many notes."
+      },
+      "metal": {
+        "name": "Metal",
+        "note": "Natural minor is the base; Phrygian's b2 adds weight and harmonic minor's major seventh gives a classical/neo-classical colour."
+      }
+    }
+  }
+}

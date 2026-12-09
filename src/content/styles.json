@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "styleScaleGuide",
+  "provenance": { "type": "original", "sourceUrls": [], "licenseStatus": "pending" },
+  "styles": [
+    {
+      "id": "style.blues",
+      "style": "blues",
+      "nameKey": "content.styles.blues.name",
+      "noteKey": "content.styles.blues.note",
+      "practiceTonic": "A",
+      "scaleIds": ["blues", "minorPentatonic", "majorPentatonic", "mixolydian"]
+    },
+    {
+      "id": "style.rock",
+      "style": "rock",
+      "nameKey": "content.styles.rock.name",
+      "noteKey": "content.styles.rock.note",
+      "practiceTonic": "E",
+      "scaleIds": ["minorPentatonic", "naturalMinor", "majorPentatonic", "mixolydian"]
+    },
+    {
+      "id": "style.jazz",
+      "style": "jazz",
+      "nameKey": "content.styles.jazz.name",
+      "noteKey": "content.styles.jazz.note",
+      "practiceTonic": "C",
+      "scaleIds": ["major", "dorian", "mixolydian", "melodicMinor", "locrian"]
+    },
+    {
+      "id": "style.funk",
+      "style": "funk",
+      "nameKey": "content.styles.funk.name",
+      "noteKey": "content.styles.funk.note",
+      "practiceTonic": "E",
+      "scaleIds": ["dorian", "mixolydian", "minorPentatonic"]
+    },
+    {
+      "id": "style.metal",
+      "style": "metal",
+      "nameKey": "content.styles.metal.name",
+      "noteKey": "content.styles.metal.note",
+      "practiceTonic": "E",
+      "scaleIds": ["naturalMinor", "phrygian", "harmonicMinor", "locrian"]
+    }
+  ]
+}

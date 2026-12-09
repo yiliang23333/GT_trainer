@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { answerQuestion, nextQuestion, startSession } from '../practice/session';
 import { isCorrect, noteAt, positionsFor, STRINGS, type Position } from '../theory/fretboard';
+import { ModuleView } from './ModuleView';
+import { ModuleNav, useHashView } from './Nav';
 
 export function App() {
   const { t, i18n } = useTranslation();
   const [session, setSession] = useState(startSession);
+  const [view, setView] = useHashView();
   const [pwaError, setPwaError] = useState(false);
   const firstPosition = useRef<HTMLButtonElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -33,6 +36,8 @@ export function App() {
           </select>
         </label>
       </header>
+      <ModuleNav view={view} onChange={setView} />
+      {view !== 'fretboard' ? <ModuleView view={view} /> : <>
       <section className="question" aria-labelledby="question-title">
         <p className="eyebrow">{t('eyebrow')}</p>
         <h1 id="question-title">{t('title')} <span data-testid="target">{session.target}</span></h1>
@@ -87,6 +92,7 @@ export function App() {
         firstPosition.current?.focus();
         firstPosition.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }}>{t('next')}</button>
+      </>}
       <footer>
         <p>{t('footer')}</p>
         {offlineReady && <p role="status">{t('offlineReady')}</p>}

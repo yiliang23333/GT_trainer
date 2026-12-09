@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import en from '../i18n/en.json';
+import enModules from '../i18n/en.modules.json';
+import zh from '../i18n/zh.json';
+import zhModules from '../i18n/zh.modules.json';
+import { SCALE_IDS } from '../theory/scales';
+import { ContentError, parseStyleGuides, styleGuides } from './index';
+import stylesJson from './styles.json';
+
+function flatKeys(value: unknown, prefix = ''): string[] {
+  if (typeof value !== 'object' || value === null) return [prefix];
+  return Object.entries(value).flatMap(([key, child]) => flatKeys(child, prefix ? `${prefix}.${key}` : key));
+}
+const zhKeys = new Set(flatKeys({ ...zh, ...zhModules }));
+const enKeys = new Set(flatKeys({ ...en, ...enModules }));
+
+describe('bundled content and translations', () => {
+  it('keeps zh and en translation keys in sync', () => {
+    expect([...zhKeys].filter(key => !enKeys.has(key))).toEqual([]);
+    expect([...enKeys].filter(key => !zhKeys.has(key))).toEqual([]);
+  });
+
+  it('has translated names for every scale and style', () => {
+    for (const id of SCALE_IDS) expect(zhKeys.has(`content.scales.${id}`)).toBe(true);
+    for (const guide of styleGuides) {
+      expect(zhKeys.has(guide.nameKey)).toBe(true);
+      expect(zhKeys.has(guide.noteKey)).toBe(true);
+    }
+    expect(styleGuides.map(guide => guide.style)).toEqual(['blues', 'rock', 'jazz', 'funk', 'metal']);
+  });
+
+  it('rejects invalid style content instead of defaulting', () => {
+    const broken = structuredClone(stylesJson) as { styles: { scaleIds: string[] }[] };
+    broken.styles[0]!.scaleIds = ['bebop'];
+    expect(() => parseStyleGuides(broken)).toThrow(ContentError);
+    expect(() => parseStyleGuides({ ...stylesJson, provenance: { type: 'licensed' } })).toThrow(ContentError);
+  });
+});

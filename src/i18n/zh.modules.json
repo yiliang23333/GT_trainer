@@ -1,0 +1,90 @@
+{
+  "nav": {
+    "label": "练习模块",
+    "fretboard": "指板找音",
+    "scales": "音阶与指型"
+  },
+  "common": {
+    "root": "根音",
+    "check": "检查答案",
+    "next": "下一题",
+    "selected": "已选",
+    "score": "已答 {{answered}} 题 · 全对 {{perfect}} 题",
+    "textList": "文字列表（读屏/不看颜色）"
+  },
+  "scales": {
+    "eyebrow": "音阶与指型",
+    "scale": "音阶",
+    "labels": "显示",
+    "noteNames": "音名",
+    "degrees": "级数",
+    "shapeSystem": "指型",
+    "allNotes": "全部音",
+    "cagedShape": "CAGED 指型",
+    "shapeName": "{{shape}} 型",
+    "npsPattern": "3NPS 指型",
+    "npsFrom": "从 {{degree}}（{{note}}）开始",
+    "npsUnavailable": "3NPS（每弦三音）只适用于七声音阶；五声/布鲁斯请用 CAGED 区域。",
+    "notes": "音阶组成音",
+    "legend": "◆ 实心 = 根音；实线框 = 当前指型内的音；虚线小字 = 指型外的音阶音。",
+    "window": "金色区域 = {{start}}–{{end}} 品。",
+    "boardLabel": "{{name}} 在指板上的位置",
+    "styleTitle": "按风格推荐音阶",
+    "tryScale": "看 {{name}}",
+    "quizTitle": "小测验：在把位里找出音阶音",
+    "quizPrompt": "在 {{start}}–{{end}} 品（{{shape}} 型区域）里选出 {{name}} 的全部音，然后检查。",
+    "quizBoard": "测验指板，点按选择或取消",
+    "quizReady": "已选 {{count}} 个位置。",
+    "quizPerfect": "✓ 全部正确！",
+    "quizPartial": "选对 {{correct}}/{{total}} 个；漏选 {{missed}} 个，多选 {{extra}} 个。",
+    "quizLegend": "✓ 选对，○ 漏选（显示音名），✕ 不在音阶内。",
+    "mark": {
+      "root": "根音",
+      "tone": "音阶音",
+      "muted": "指型外",
+      "correct": "选对",
+      "missed": "漏选",
+      "extra": "多选"
+    }
+  },
+  "content": {
+    "scales": {
+      "major": "大调",
+      "naturalMinor": "自然小调",
+      "majorPentatonic": "大调五声",
+      "minorPentatonic": "小调五声",
+      "blues": "布鲁斯音阶",
+      "ionian": "伊奥尼亚（Ionian）",
+      "dorian": "多利亚（Dorian）",
+      "phrygian": "弗里几亚（Phrygian）",
+      "lydian": "利底亚（Lydian）",
+      "mixolydian": "混合利底亚（Mixolydian）",
+      "aeolian": "爱奥利亚（Aeolian）",
+      "locrian": "洛克里亚（Locrian）",
+      "harmonicMinor": "和声小调",
+      "melodicMinor": "旋律小调（爵士上行）"
+    },
+    "styles": {
+      "blues": {
+        "name": "Blues",
+        "note": "小调五声加 b5 就是布鲁斯音阶；在属七和弦上混用大调五声和 Mixolydian，可以兼顾甜和苦的味道。"
+      },
+      "rock": {
+        "name": "Rock",
+        "note": "小调五声是摇滚独奏的骨架；需要更完整旋律时换自然小调，大调和弦进行上可试大调五声或 Mixolydian。"
+      },
+      "jazz": {
+        "name": "Jazz",
+        "note": "ii–V–I 里常用：ii 和弦用 Dorian、V7 用 Mixolydian、I 用大调；旋律小调与 Locrian 用于更紧张的变化色彩。"
+      },
+      "funk": {
+        "name": "Funk",
+        "note": "Funk 常停在一个和弦上：小七和弦用 Dorian，属七和弦用 Mixolydian，节奏和切音比音多更重要。"
+      },
+      "metal": {
+        "name": "Metal",
+        "note": "自然小调打底；Phrygian 的 b2 带来压迫感，和声小调的大七度给出古典/新古典色彩。"
+      }
+    }
+  }
+}
