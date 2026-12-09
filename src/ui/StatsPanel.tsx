@@ -47,10 +47,11 @@ export function StatsPanel({ onBack }: { onBack: () => void }) {
           <div><dt>{t('stats.slowest')}</dt><dd>{all.slowest ? all.slowest.note : t('stats.none')}</dd><small>{all.slowest ? ms(all.slowest.averageMs) : ''}</small></div>
           <div><dt>{t('stats.missed')}</dt><dd data-testid="stats-missed">{all.mostMissed ? all.mostMissed.note : t('stats.none')}</dd><small>{all.mostMissed ? `${all.mostMissed.misses}/${all.mostMissed.attempts}` : ''}</small></div>
         </dl>
+        {all.timing.early + all.timing.on + all.timing.late > 0 && <p className="hint" data-testid="stats-timing">{t('stats.timing', all.timing)}</p>}
         <h2>{t('stats.runs')}</h2>
         <ol className="runs" data-testid="stats-runs">
           {runs.map(run => <li key={run.runId}>{t('stats.run', {
-            date: date.format(run.startedAt), mode: t(run.timed ? 'stats.timed' : 'stats.free'), count: run.attempts, accuracy: percent(run.accuracy), average: ms(run.averageMs)
+            date: date.format(run.startedAt), mode: run.kind === 'fretboard' ? t(run.timed ? 'stats.timed' : 'stats.free') : t(`stats.kind.${run.kind}`), count: run.attempts, accuracy: percent(run.accuracy), average: ms(run.averageMs)
           })}</li>)}
         </ol>
         <h2>{t('stats.notes')}</h2>

@@ -10,6 +10,7 @@ import { saveAttempts } from '../storage/db';
 import { midiAt, noteAt, STRINGS, type Position } from '../theory/fretboard';
 import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
+import { PlayAlongPanel } from './PlayAlongPanel';
 import { ModuleView } from './ModuleView';
 import { ModuleNav, useHashView } from './Nav';
 import { PracticeSettings } from './PracticeSettings';
@@ -35,6 +36,7 @@ export function App() {
   const [mode, setMode] = useState<Mode>('listen');
   const [stage, setStage] = useState<'tuner' | 'practice'>('tuner');
   const [showStats, setShowStats] = useState(false);
+  const [showPlay, setShowPlay] = useState(false);
   const [live, setLive] = useState<Live>({ signal: 'silent', midi: null, quiet: false });
   const [pwaError, setPwaError] = useState(false);
   const mic = useMicrophone();
@@ -57,7 +59,7 @@ export function App() {
       setPwaError(true);
     }
   });
-  const listening = mode === 'listen' && stage === 'practice' && !showStats;
+  const listening = mode === 'listen' && stage === 'practice' && !showStats && !showPlay;
   const answer = session.answer;
 
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
@@ -176,13 +178,16 @@ export function App() {
       </header>
       <ModuleNav view={view} onChange={setView} />
       {view !== 'fretboard' ? <ModuleView view={view} /> : <>
-      <div className="mode-switch" role="group" aria-label={t('mode.label')}>
+      {!showPlay && <div className="mode-switch" role="group" aria-label={t('mode.label')}>
         <button aria-pressed={mode === 'listen'} onClick={() => chooseMode('listen')}>{t('mode.listen')}</button>
         <button aria-pressed={mode === 'tap'} onClick={() => chooseMode('tap')}>{t('mode.tap')}</button>
-      </div>
-      {!showStats && <button className="link stats-link" data-testid="open-stats" onClick={() => setShowStats(true)}>📊 {t('stats.open')}</button>}
+      </div>}
+      {!showStats && !showPlay && <p className="practice-links">
+        <button className="link stats-link" data-testid="open-stats" onClick={() => setShowStats(true)}>📊 {t('stats.open')}</button>
+        <button className="link stats-link" data-testid="open-play" onClick={() => setShowPlay(true)}>🎸 {t('play.open')}</button>
+      </p>}
 
-      {showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
+      {showPlay ? <PlayAlongPanel mic={mic} metronome={metronome} onBack={() => setShowPlay(false)} onTune={() => { setShowPlay(false); setMode('listen'); setStage('tuner'); }} /> : showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
         <section className="question" aria-labelledby="question-title">
           <p className="eyebrow">{t('eyebrow')}</p>
           <h1 id="question-title">{title} <span data-testid="target" key={session.question} className="target-pop">{session.target}{session.strictOctave && <sub data-testid="target-octave">{octaveOf(session.midi)}</sub>}</span></h1>

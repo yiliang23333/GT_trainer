@@ -1,21 +1,26 @@
-import type { NoteName } from '../theory/fretboard';
 import type { Answer, QuestionType, Session } from './session';
+import type { Timing } from './playalong';
 
 export type Outcome = 'correct' | 'wrong' | 'timeout';
 /** One judged answer as stored locally. No audio is ever stored. */
 export interface Attempt {
   runId: string;
   time: number;
-  note: NoteName;
+  /** Note name as asked (fretboard / scale step) or the chord symbol for strummed chords. */
+  note: string;
+  /** −1 for chords, which have no single expected pitch. */
   expectedMidi: number;
-  questionType: QuestionType;
+  questionType: QuestionType | 'scale' | 'chord';
   input: 'listen' | 'tap';
   timed: boolean;
   outcome: Outcome;
   reactionMs: number | null;
+  /** Play-along only: estimated timing against the metronome, when an attack was found. */
+  timing?: Timing;
+  offsetMs?: number;
 }
 
-export interface NoteStat { note: NoteName; attempts: number; misses: number; averageMs: number | null }
+export interface NoteStat { note: string; attempts: number; misses: number; averageMs: number | null }
 export interface Summary {
   attempts: number;
   correct: number;
@@ -25,8 +30,10 @@ export interface Summary {
   slowest: NoteStat | null;
   mostMissed: NoteStat | null;
   notes: NoteStat[];
+  timing: Record<Timing, number>;
 }
-export interface RunSummary extends Summary { runId: string; startedAt: number; timed: boolean }
+export type RunKind = 'fretboard' | 'scale' | 'chord';
+export interface RunSummary extends Summary { runId: string; startedAt: number; timed: boolean; kind: RunKind }
 
 function average(values: number[]): number | null {
   return values.length === 0 ? null : Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
@@ -34,7 +41,7 @@ function average(values: number[]): number | null {
 
 /** Reaction times only count correct answers, so a fast wrong guess doesn't look good. */
 export function summarize(attempts: readonly Attempt[]): Summary {
-  const byNote = new Map<NoteName, Attempt[]>();
+  const byNote = new Map<string, Attempt[]>();
   for (const attempt of attempts) byNote.set(attempt.note, [...(byNote.get(attempt.note) ?? []), attempt]);
   const notes: NoteStat[] = [...byNote].map(([note, list]) => ({
     note,
@@ -53,7 +60,12 @@ export function summarize(attempts: readonly Attempt[]): Summary {
     averageMs: average(correct.flatMap(item => item.reactionMs === null ? [] : [item.reactionMs])),
     slowest: timed.length === 0 ? null : timed.reduce((a, b) => (b.averageMs > a.averageMs ? b : a)),
     mostMissed: missed[0] ?? null,
-    notes
+    notes,
+    timing: {
+      early: attempts.filter(item => item.timing === 'early').length,
+      on: attempts.filter(item => item.timing === 'on').length,
+      late: attempts.filter(item => item.timing === 'late').length
+    }
   };
 }
 
@@ -65,8 +77,13 @@ export function summarizeRuns(attempts: readonly Attempt[]): RunSummary[] {
     ...summarize(list),
     runId,
     startedAt: Math.min(...list.map(item => item.time)),
-    timed: list.some(item => item.timed)
+    timed: list.some(item => item.timed),
+    kind: runKind(list[0]?.questionType)
   })).sort((a, b) => b.startedAt - a.startedAt);
+}
+
+function runKind(type: Attempt['questionType'] | undefined): RunKind {
+  return type === 'scale' || type === 'chord' ? type : 'fretboard';
 }
 
 /** Answers recorded since the session had `previousAnswered` answers, oldest first. */
