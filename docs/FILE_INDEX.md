@@ -29,6 +29,7 @@
 | [AGENTS.md](../AGENTS.md) | 所有 AI 工具的阅读顺序、阶段边界、真实命令与协作约定 |
 | [CLAUDE.md](../CLAUDE.md) | 单行指向 AGENTS 的兼容入口 |
 | [.gitignore](../.gitignore) | Node/Vite、系统、编辑器和敏感/本地数据忽略规则 |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | 推送 `yizu-degi-phase-one-fretboard` 时测试、构建并部署 GitHub Pages |
 | [docs/VISION.md](VISION.md) | 产品定位、竞品差距假设与功能愿景 |
 | [docs/RESEARCH.md](RESEARCH.md) | 技术约束、外部参考数据、许可证、来源与待核实项 |
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 已实现指板边界、PWA 策略与后续音频信号链 |

@@ -14,7 +14,7 @@
 - 手机优先、指板区域横向滚动；zh/en 切换不重置题目/进度；键盘 Tab/Shift+Tab、Enter/空格，清晰焦点与 ✓/✕、文字反馈。
 - `/GT_trainer/` 项目子路径、manifest、原创 PNG 图标与生产离线壳。首次缓存成功显示“离线练习已就绪”；更新提示需用户确认重新加载，重新加载会重置题目/计数/语言。
 
-未做：音阶、和弦、练耳、谱例/教学 JSON、音频权限/识别/录音/监听、存储、Pages 发布、FILE_INDEX 自动生成/CI、LICENSE。未装当前未使用的 tonal/alphaTab/音频/存储库；简单半音映射不改变后续 tonal 选型。
+未做：音阶、和弦、练耳、谱例/教学 JSON、音频权限/识别/录音/监听、存储、FILE_INDEX 自动生成/完整 CI、LICENSE。未装当前未使用的 tonal/alphaTab/音频/存储库；简单半音映射不改变后续 tonal 选型。
 
 ## 2. 复现命令 / Reproduction
 
@@ -47,7 +47,7 @@ npm run dev
 | 预览 | 本地生产预览 HTTP 200；Browser 面板实际读取页面成功，390 px 初始/正确反馈截图保存在会话文件，不提交截图；检查结束停止临时服务器 |
 | 文档/索引 | 全部 33 个项目文件逐项对照，内部链接与索引同步；无自动索引脚本 |
 | 真实设备 | **未运行**：iPhone Safari 主屏幕安装/离线/升级，Intel Mac，声卡及音频测量 |
-| Pages / CI | **未运行/未部署**；本地子路径检查不等于线上验收 |
+| Pages / CI | 经用户授权启用 Pages（来源 GitHub Actions），`github-pages` 环境允许本分支部署；workflow 运行 `npm ci`、`npm run test`、`npm run build` 后部署。线上结果见交付消息，iPhone Safari 真机仍待用户验收 |
 
 初次 E2E 因缺 Chromium 失败，安装后暴露初次 SW 未接管页面的问题；已用 `clientsClaim` 修复首次接管，保留手动确认更新策略。测试重复点击已答位置使用强制点击验证判分幂等，不把 aria-disabled 的等待超时误报成业务故障。最终命令结果见上表。
 
@@ -55,9 +55,9 @@ npm run dev
 
 ## 4. Git 与交付 / Delivery
 
-远程 main 保持 Phase 0 提交不动。本轮只操作隔离分支；已获许可验证后做本地提交，**不推送、不创建 PR、不发布 Pages**。作者使用个人公开 noreply 邮箱，仅在 git 命令作用域覆写，不改共享配置。最终提交 SHA 在交付消息报告（文件不能包含其自身最终 SHA）；工作区最终状态用 `git status --short --branch` 核对。
+远程 main 保持 Phase 0 提交不动，未建 PR。经用户授权，本轮分支 `yizu-degi-phase-one-fretboard` 已推送到 origin，并由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 部署到 <https://yiliang23333.github.io/GT_trainer/>。作者使用个人公开 noreply 邮箱，仅在 git 命令作用域覆写，不改共享配置。最终提交 SHA 在交付消息报告（文件不能包含其自身最终 SHA）。
 
-因此另一设备现在 clone 远程 main **只能得到 Phase 0**，拿不到本轮代码。要接力此实现，需用户另行授权把本轮分支推送，再在另一设备 fetch/checkout 那条分支；不要把“本地完成”说成“已推送”。
+另一设备 clone 后，远程 main **仍只有 Phase 0**；接力需 `git fetch origin` 后 `git checkout yizu-degi-phase-one-fretboard`。合并到 main 后需把 workflow 触发分支与 `github-pages` 环境分支策略改为 main。
 
 ## 5. 下一任务与接力 / Next Handoff
 
