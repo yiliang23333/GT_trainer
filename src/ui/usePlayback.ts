@@ -39,7 +39,18 @@ export function usePlayback() {
     timers.current.push(window.setTimeout(() => { setPlayingId(null); setSlot(-1); setStatus('idle'); }, (plan.total + 0.2) * 1000));
   }, []);
 
-  useEffect(() => () => { clearTimers(); synth.stop(); }, []);
+  useEffect(() => {
+    // Like the metronome and microphone, stop when the page is hidden (iOS suspends audio in the background anyway).
+    const onHidden = () => { if (document.visibilityState === 'hidden') stop(); };
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', stop);
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', stop);
+      clearTimers();
+      synth.stop();
+    };
+  }, [stop]);
 
   return { status, playingId, slot, play, stop };
 }

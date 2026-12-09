@@ -4,7 +4,7 @@
 
 ## 当前状态 / Status
 
-**Phase 1 理论模块已实现（分支 `yizu-degi-phase-one-theory-modules`，本地提交）：** 指板找音、音阶与指型（CAGED/3NPS、风格推荐、把位测验）、和弦构建（音程→三/七/扩展和弦、按法、构建测验）、调内和弦与常见进行（Web Audio 合成播放）、练耳（音程/和弦性质/进行）、原创风格乐句（alphaTab 六线谱 + 纯文本降级）。顶部导航用 `#/scales` 等 hash 切换；中英切换；PWA 离线壳。不使用麦克风；真实 iPhone Safari / Intel Mac 未验收，Pages 由另一分支处理。
+**Phase 1 主体已实现并部署在 <https://yiliang23333.github.io/GT_trainer/>（分支 `yizu-degi-phase-one-fretboard`）：** 指板找音默认“听弹奏”——先用麦克风调音器调准（标准 EADGBE），再弹出单音由 pitchy 识别判分，无麦克风时可点击指板作答；节拍器（视觉拍点 + 提示音）、跟拍练习、题型/范围和本地统计；顶部导航切换音阶与指型（CAGED/3NPS、风格推荐、把位测验）、和弦构建、调内和弦与常见进行（Web Audio 合成播放）、练耳（音程/和弦性质/进行）和原创风格乐句（alphaTab 六线谱 + 纯文本降级）。中英切换、PWA 离线壳。真实 iPhone 麦克风/真吉他/Intel Mac 未验收，见 [HANDOFF](docs/HANDOFF.md)。
 
 - **Web 优先（PWA）**：先覆盖手机练习与桌面扩展功能；iPhone 通过 Safari「添加到主屏幕」使用，暂不走 TestFlight。
 - **听辨有两个方向**：App 听你弹（单音、和弦、节奏反馈）；App 放音、你辨认（练耳）。

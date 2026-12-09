@@ -2,12 +2,18 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en.json';
 import enModules from './en.modules.json';
+import practiceEn from './practice.en.json';
+import practiceZh from './practice.zh.json';
 import zh from './zh.json';
 import zhModules from './zh.modules.json';
 
-// Module strings live in *.modules.json so the original note-finding strings can evolve independently.
+// Theory-module strings (*.modules.json) and practice-tool strings (practice.*.json: metronome,
+// drills, stats) live in their own files and are merged into the default namespace.
 void i18n.use(initReactI18next).init({
-  resources: { zh: { translation: { ...zh, ...zhModules } }, en: { translation: { ...en, ...enModules } } },
+  resources: {
+    zh: { translation: { ...zh, ...zhModules, ...practiceZh } },
+    en: { translation: { ...en, ...enModules, ...practiceEn } }
+  },
   lng: 'zh',
   fallbackLng: 'en',
   interpolation: { escapeValue: false }

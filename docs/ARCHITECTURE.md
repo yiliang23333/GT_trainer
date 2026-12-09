@@ -66,6 +66,15 @@ flowchart LR
 - 监听默认关闭；启用前提示使用耳机，并支持即时静音。手机 PWA 不承诺低延迟音箱监听，桌面先验收。
 - 采样率/声道协商、输入断开、AudioContext suspended、模型加载失败、低置信度和存储不足都有明确状态与恢复路径，不静默吞错。
 
+
+### 音频上下文协调 / AudioContext coordination（已实现）
+
+- 输入路径（仅指板页）：用户点击“开启麦克风”→ `getUserMedia`（关闭回声消除/降噪/自动增益，取干声）→ 每次新建的麦克风 AudioContext → AnalyserNode → pitchy McLeod（4096 样本窗、RMS 0.005 门限、清晰度 0.9、稳定 150 ms）→ 判分。不连接到 destination，不录音、不上传。停止、`pagehide`、页面隐藏或切换到其他模块时停止音轨并 close 上下文。
+- 输出路径一：节拍器/跟拍提示音使用 `useMetronome` 内的常驻 AudioContext，look-ahead 调度；麦克风在节拍音附近（−15～+170 ms）屏蔽判分，避免把外放咔嗒声当成弹奏。
+- 输出路径二：理论模块播放使用 `src/audio/synth.ts` 单例 AudioContext（点击内创建/resume），合成音由 `usePlayback` 调度并高亮；页面隐藏、`pagehide` 或卸载时停止。
+- 三者不共享上下文：麦克风只与节拍器同页共存；切到其他模块会先释放麦克风并停止节拍器，因此模块播放时不会同时录音。iOS 上多上下文的路由/音量和上下文数量上限尚待真机验证；若实测有问题，再考虑合并输出上下文，而不是预先改动。
+- 浏览器限制：音频必须由用户手势启动；iPhone 静音开关会让 Web Audio 无声；麦克风需 HTTPS/localhost；iOS Safari 无震动 API，网页无法驱动 Apple Watch，以视觉拍点和提示音替代；切到后台会暂停麦克风、节拍器与播放。
+
 ## 4. 数据与兼容 / Data & Compatibility
 
 内容标识稳定且带 schemaVersion；具体 JSON Schema、运行时校验、存储表和版本迁移仍未实现。练习记录引用内容 ID/版本，避免内容更新后无法解释旧统计。

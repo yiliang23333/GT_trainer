@@ -277,5 +277,6 @@
     "loadingScore": "Loading tab renderer…",
     "fallback": "The tab renderer could not load here, so a plain-text tab is shown instead.",
     "textTab": "Plain-text tab (high e on top)"
-  }
+  },
+  "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1)"
 }

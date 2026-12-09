@@ -1,24 +1,96 @@
 # 项目交接 / Handoff
 
-更新：2026-12-09（理论模块轮）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)。
+更新：2026-12-09（理论模块与监听/练习工具合并）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)。
 
 ## 1. 当前状态 / Current State
 
-**Phase 1 的理论与练耳模块已在分支 `yizu-degi-phase-one-theory-modules` 实现并本地提交；未推送、未建 PR、未部署。** 该分支基于 `yizu-degi-phase-one-fretboard` 的 779f929（指板找音纵切）。远程 main 仍只有 Phase 0 文档。
+**Phase 1 主体已实现并合并到同一部署分支：** 指板找音（“听弹奏”监听、调音器、节拍器、跟拍、题型/范围、本地统计）与理论模块（音阶与指型、和弦构建、调内和弦与进行、练耳、原创风格乐句），通过顶部导航切换。整个 Phase 1 尚未完成（索引工具/CI、真机验收）。 Phase 0 文档在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）上。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
 
-已实现（每个模块一个提交，按顺序）：
+已做：
 
-1. **音阶与指型**（`#/scales`）：13 个根音 × 14 种音阶，音名/级数显示；CAGED 五种与 3NPS 七种指型高亮（非指型音淡显，文字列表可选）；Blues/Rock/Jazz/Funk/Metal 推荐音阶；把位找音测验。同时加入顶部模块导航（hash 路由，兼容 `/GT_trainer/` 与离线）。
-2. **和弦构建**（`#/chords`）：音程计算器；三和弦（大/小/减/增/sus2/sus4）、七和弦（maj7/7/m7/m7b5/dim7）、扩展（9/maj9/m9/11/13）；组成音 + R/3/5/7 级数；根音在 6/5/4 弦的自动按法（开放把位仅当其余音都 ≤4 品）；名→音（多选音级）与音→名测验。
-3. **调内和弦与进行**（`#/keys`）：大/小调 I–vii° 三和弦与七和弦、各和弦可用音阶；6 条原创整理的常见进行（I–V–vi–IV、I–vi–IV–V、ii–V–I、12 小节布鲁斯、i–bVII–bVI–V、i7–IV7），可移调、调速，Web Audio 合成播放并以 ▶/粗边框高亮当前小节。
-4. **练耳**（`#/ear`）：音程（m2–P8）、9 种和弦性质、≤4 小节进行；播放/重播（需用户点击启动 AudioContext）、首答计分与连对、解释、答错后可对比播放正确答案与所选答案。
-5. **原创风格乐句**（`#/phrases`）：6 条原创短乐句（Blues ×2，Rock/Jazz/Funk/Metal 各 1），标明音阶与和弦；alphaTab 1.9.0 懒加载显示六线谱（生产预览 `/GT_trainer/` 下实测 `data-state=ready`），失败时自动显示纯文本 Tab；合成器播放并高亮当前音。
+- **指板找音（第一步，提交 779f929）**
+  - 技术栈：React、strict TypeScript、Vite。
+  - 指板：标准调弦 EADGBE，1–6 弦，0–12 品（含空弦）。音名统一用升号拼写。
+  - 支持 zh/en 切换、键盘操作和非颜色反馈。
+  - PWA 使用 `/GT_trainer/` 子路径，有 manifest、原创图标和离线壳。
+- **监听模式（本轮，默认作答方式）**
+  - 流程：先调音，再听弹奏判对错，判定后自动下一题。
+  - 点击模式保留，作为无麦克风时的备用。顶部开关可在“听弹奏（麦克风）”和“点击指板（无需麦克风）”之间切换。
+  - **调音器**：
+    - 用户点击后才申请麦克风，并在同一手势内创建并 resume AudioContext（iOS 要求）。
+    - `getUserMedia` 关闭 echoCancellation、noiseSuppression、autoGainControl，单声道。
+    - 显示检测到的音名和八度、最近的标准空弦、音分偏差（指针加文字）和调弦方向。
+    - 偏差在 ±5 音分内并连续约 0.25 s，该弦标记为“✓ 已调准”。
+  - **单音识别**：
+    - 使用 pitchy 4.1.0（MIT，McLeod 算法），分析窗口 4096 点。AnalyserNode 加 requestAnimationFrame 在主线程分析。麦克风不接扬声器，也不录音。
+    - 噪声门为 RMS 0.005，最小 clarity 为 0.9。
+    - 同一音连续稳定 150 ms（中位数偏离 40 音分以内）才判定。每个音只判一次；需要静音或重新拨弦（电平跃升）才能再次判定，以避免拨弦瞬态、泛音和余音被误判。
+  - **判定**：
+    - 默认只看音名（pitch class），不限八度。
+    - 勾选“严格八度”后，要求题目给出的具体音高；八度错单独提示。
+    - “在第 N 弦弹 X”类题目只能凭音高判定，界面会说明无法确认实际用的是哪根弦。点击模式会检查弦号。
+    - 每次判定记录观测音、音分、clarity 和时长，在本页内存中保留最近 8 条，不持久化。
+  - **状态区分**：
+    - “没声音、不清楚、仍是上一个音、正在识别”只显示提示，不计分。约 6 s 无声时提示检查麦克风。
+    - 权限被拒、无设备、被占用、浏览器不支持、设备断开、切后台已释放，分别有不同的文案（role=alert）。这些状态都不算答错。
+  - **生命周期**：页面隐藏或 pagehide 时停止所有音轨并关闭 AudioContext，重新开启需要用户再点一次。选择点击模式时也会关闭麦克风。
 
-**没有**：麦克风、调音器、弹奏识别（另一会话在 `yizu-degi-phase-one-fretboard` 实现）、持久统计/存储、Pages 部署配置改动、FILE_INDEX 自动生成/CI、LICENSE。
+- **节拍器、跟拍练习、更多题型与本地统计（最新一轮，参考 Guitar Cue: Note Trainer 的公开描述，只做网页能实现的部分）**
+  - **节拍器**（`src/audio/metronome.ts` 纯调度 + `src/ui/useMetronome.ts`）：
+    - Web Audio look-ahead 预排程：每 25 ms 检查一次，提前 100 ms 排定点击音，不用 setInterval 直接发声。
+    - BPM 30–240，有 ± 按钮、滑块和点按测速；拍号 2/4、3/4、4/4、6/8；首拍重音；音量可调。
+    - 大号视觉拍点会闪烁，并显示拍号点，用于代替 Apple Watch 触觉。
+    - 页面切后台或锁屏时会停止并显示提示。
+  - **跟拍练习**（`src/practice/drill.ts` + `src/ui/useDrill.ts`）：
+    - 节拍器开启时，每 N 拍出一题；需要在 M 拍内答对，否则记为“超时/未完成”。
+    - 显示反应时间，以及“上一题”的结果。
+    - 不开跟拍时，保持原有的自由模式。
+  - **点击音屏蔽**：
+    - 每个拍点前 15 ms 到拍点后 170 ms 内，音频帧不进入识别（`DEFAULT_MASK`）。
+    - 点击音频率为 2400、2000、1650 Hz，高于识别上限 1400 Hz。
+    - 有单测和 E2E 覆盖（“节拍器响时仍能判定”）。
+  - **题型和范围**（练习设置）：
+    - 题型：混合、任意位置、指定弦、六弦逐根。六弦逐根时，同一个音要按 6→1 弦依次弹出，    用期望 MIDI 判定，以区分弦位。六弦逐根始终覆盖全部 6 根弦：若所选弦/品位没有同一个音落在全部 6 根弦上（例如只选 5 根弦，或 0–5、5–9、9–12 这类窄品位），设置会被拒绝并提示，原设置保留，不会悄悄减少弦数（`sweepNotes` / `canPractice`）。
+    - 范围：可选弦；品位预设 0–12、0–5、5–9、9–12，或自定义从/到；可选只练自然音或含升降。
+    - 板面上范围外的位置会变暗。范围为空时会提示。
+  - **本地统计**（`src/storage/db.ts`，使用 Dexie 4.4.7 / IndexedDB；`src/practice/stats.ts`；`src/ui/StatsPanel.tsx`）：
+    - 每轮练习记录正确率、平均反应时间、最慢的音和最常错的音。
+    - 统计页可清除数据，中英双语。
+    - 数据只存在本机，不上传。
+  - **手机体验**：
+    - 触控目标 ≥ 44 px，适合竖屏单手操作。
+    - 判分反馈有颜色、✓/✗ 文字和动画（pop、shake），并有可选提示音。
+    - 支持 `prefers-reduced-motion`。
+    - 深色模式（`prefers-color-scheme: dark`）已用截图验证可读。
+    - 调音器每 50 ms 刷新界面，指针带缓动，读数保留 350 ms，避免闪烁。
+  - 新样式都在 `src/ui/practice.css`，在 `main.tsx` 中于 styles.css 之后导入（深色覆盖依赖这个顺序）。新文案在 `src/i18n/practice.{zh,en}.json`，合并进默认 namespace。
+  - **不做**：
+    - Apple Watch：Web 无法实现。
+    - 震动：iOS Safari 不支持 Vibration API。
+    - 账号。
+
+- **理论模块（来自分支 `yizu-degi-phase-one-theory-modules`，合并进本分支）**
+  - 顶部导航（`src/ui/Nav.tsx`，hash 路由 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`；默认 `#/` 为指板找音），兼容 `/GT_trainer/` 与离线。
+  - **音阶与指型**：13 个根音 × 14 种音阶，音名/级数显示；CAGED 五种与 3NPS 七种指型高亮；Blues/Rock/Jazz/Funk/Metal 推荐音阶；把位找音测验。
+  - **和弦构建**：音程计算；三和弦、七和弦、9/maj9/m9/11/13；组成音与 R/3/5/7；根音在 6/5/4 弦的自动按法；名→音、音→名测验。
+  - **调内和弦与进行**：大/小调 I–vii° 三/七和弦与可用音阶；6 条常见进行（I–V–vi–IV、I–vi–IV–V、ii–V–I、12 小节布鲁斯、i–bVII–bVI–V、i7–IV7），可移调、调速，Web Audio 合成播放并以 ▶/粗边框高亮当前小节。
+  - **练耳**：音程（m2–P8）、9 种和弦性质、≤4 小节进行；播放/重播、首答计分、连对、解释、对比播放。
+  - **原创风格乐句**：6 条原创短乐句（`src/content/phrases.json`），alphaTab 1.9.0 懒加载只显示六线谱（不用其播放器/worker），失败时显示纯文本 Tab；合成器播放并高亮当前音。
+  - 理论用 tonal 6.19.1（纯函数，`src/theory`）；内容 JSON 在 `src/content` 加载时校验（见 CONTENT_GUIDE）；文案在 `src/i18n/*.modules.json`。
+- **音频上下文协调（合并时新增）**
+  - 三个独立 AudioContext，均在用户点击内创建/resume：节拍器（`useMetronome`）、麦克风（每次开启新建、停止即 close）、模块播放合成器（`src/audio/synth.ts` 单例）。不共享，避免麦克风开启时 iOS 把输出路由/音量改变影响模块播放，也避免单一上下文的生命周期互相牵连。
+  - 麦克风、节拍器、跟拍只在指板页使用；切到其他模块时 App 释放麦克风（音轨 ended）并停止节拍器（E2E 覆盖），因此合成器播放时不会同时录音。模块播放在页面隐藏/pagehide 或离开模块时停止。
+  - 节拍器提示音与视觉拍点即为 Apple Watch/震动的网页替代（iOS Safari 无 Vibration API）。
+
+未做：
+
+- 录音或监听输出、音色；和弦/节奏识别。
+- 阈值的真机调优、AudioWorklet 迁移。
+- FILE_INDEX 自动生成、LICENSE。
 
 ## 2. 复现命令 / Reproduction
 
-Node **24.x**、npm **11.x**（本轮 24.24.0 / 11.21.3，便携版仅在会话目录）。在仓库目录：
+Node **24.x**、npm **11.x**；本轮实际使用 24.24.0 / 11.21.3。
 
 ```powershell
 npm ci
@@ -29,34 +101,73 @@ npm run test:e2e
 npm run dev
 ```
 
-开发访问 <http://127.0.0.1:5173/GT_trainer/>，模块用 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`。`test:e2e` 需先 `build` 并占用 4173 端口；本机 4173 被另一会话的预览占用，本轮用未提交的端口 4273 配置副本运行同一套测试（见 AGENTS）。
-
-播放说明：浏览器只允许在点击后发声；iPhone 需关闭静音开关（界面已提示）。
+- 开发：<http://127.0.0.1:5173/GT_trainer/>。
+- 生产预览：`npm run preview`，打开 <http://127.0.0.1:4173/GT_trainer/>。`test:e2e` 需要先运行 `build`，并保持 4173 端口空闲。
+- 麦克风需要安全上下文：localhost 或 HTTPS（Pages）可用；局域网 IP 的 http 无法开启麦克风。
+- E2E 用 init script 替换 `getUserMedia`，改为可控的振荡器或噪声 MediaStream。Chromium 自带的 fake capture 无法改变音高，所以没有使用。这种方式测试的是真实的 AudioContext、AnalyserNode 和 pitchy 路径，但不能代替真实的麦克风和吉他。
 
 ## 3. 本轮验证 / Verification
 
 | 检查 | 真实结果 |
 |---|---|
-| `npm run test` | 11 个文件、48 项通过：音阶/指型、和弦/按法、调内和弦/进行、播放计划、练耳、Tab 生成、内容校验（含乐句音阶一致性、完整小节、原创来源）、zh/en 键一致 |
-| `npm run build` | strict 类型检查与 Vite/PWA 构建通过；预缓存 13 项约 1.9 MiB（含 alphaTab 主块约 1.25 MB 与 Bravura woff2；未用的 alphaTab worker 块已排除）。有 >500 kB chunk 警告（alphaTab，已懒加载） |
-| E2E（Chromium，移动+桌面） | 16 项通过：原找音 3×2，加 scales/chords/keys/ear/phrases 各 ×2；含页面无横向溢出、播放状态“Playing”、当前小节/音高亮、alphaTab 渲染或降级 |
-| 截图 | 390 px 宽各模块截图保存在会话文件目录（不提交） |
-| 真机 | **未运行**：iPhone Safari 主屏幕/离线/发声（静音开关）、alphaTab 在 iOS 的渲染与内存、Intel Mac |
-| Pages / CI | **未运行**；由另一会话处理 Pages |
+| `npm run test` | 17 项通过：指板映射；合成正弦/带强二次谐波的低 E/A2/A3/E4/E5 识别；静音与噪声拒绝；调音偏差与最近空弦；稳定器（瞬态不判、单次判定、静音/重拨后再判）；麦克风错误分类；pitch class/严格八度/错弦/跳过判分 |
+| `npm run build` | strict 类型检查与 Vite/PWA 构建通过（precache 11 项约 326 KiB） |
+| `npm run test:e2e` | 14 项通过（移动与桌面 Chromium 各 7 项）：原点击流程 3 项（含缓存后离线）；监听流程 4 项：约束三项为 false、调音器 A2/5 弦/0 音分已调准与 +20 音分“调低”、弹 E4 判正确并自动下一题、切英文保留进度、错音判错并显示观测音、噪声只提示“不清楚”不计分、切后台释放音轨（readyState ended）、断开提示、权限拒绝提示与切换点击模式；权限请求未返回时切到点击模式，之后返回的音轨会被立即停止、不进入监听（去掉修复时该用例失败，音轨仍为 live）。一次全量运行中桌面端调音用例偶发失败 1 次，随后监听用例重复 3 轮 24/24、全量 14/14 通过；可能是时序抖动，未定位，后续如复现需排查 |
+| 最新一轮（节拍器/跟拍/题型/统计） | `npm run test` 33 项通过（新增调度、跟拍窗口、屏蔽、统计、六弦逐根必须覆盖全部 6 弦/否则拒绝）；`npm run build` 通过；`npm run test:e2e` 26 项通过（新增 tests/tools.spec.ts 5 项 ×2 设备与“节拍器响时仍能判定”；逐根用例含窄品位/去掉一根弦被拒绝）；listening.spec `--repeat-each 4` 40/40。早前偶发失败原因已确认：追踪器需先听到约 60 ms 静音才会就绪，测试播放过早，现已在首次播放前等待 150 ms。390×844 浅色/深色截图已人工检查 |
+| 合并轮（本提交） | `npm run test` 15 个文件 75 项通过；`npm run build` 通过（precache 13 项约 2.0 MiB，含懒加载 alphaTab 主块约 1.25 MB 与 Bravura woff2，未用 alphaTab worker 已排除；>500 kB chunk 警告来自 alphaTab）；E2E 38 项通过（移动+桌面 Chromium：点击 3、监听 6（含新增“切换模块释放麦克风并停止节拍器”）、工具 5、理论模块 5，各 ×2）；生产预览 `/GT_trainer/` 下 390 px 截图人工检查 |
+| 真实设备 | **未运行**：iPhone Safari 麦克风权限/AudioContext、真实吉他与环境噪声、阈值是否合适、Intel Mac、声卡 |
+| Pages | 推送本分支触发 workflow（test、build、deploy）；线上确认结果见交付消息 |
+
+已知限制和风险：
+
+- 手机内置麦克风离吉他远时可能电平不足；高把位的低音弦泛音可能导致八度判断偏差。在默认的音名模式下影响较小。
+- clarity 阈值 0.9 和噪声门可能需要按真机数据调整。
+- 分析在主线程上运行，后台标签页的 rAF 会暂停（此时麦克风本就已释放）。
 
 ## 4. Git 与交付 / Delivery
 
-本轮提交（作者 yiliang23333 noreply，仅命令作用域设置）：`097b044` 音阶与导航，`3db0b31` 和弦，`af5cf9c` 调内和弦与进行，`232a24c` 练耳，`69bd480` 原创乐句，之后一个文档提交（SHA 见交付消息）。**未推送**；另一设备 clone 远程拿不到这些提交，需用户授权推送此分支。
-
-与 `yizu-degi-phase-one-fretboard`（麦克风/调音分支）合并时可能冲突的文件：`src/ui/App.tsx`（导入、导航包裹）、`src/i18n/index.ts`（合并 modules 资源）、`package.json`/`package-lock.json`（tonal、alphaTab）、`vite.config.ts`（woff2 预缓存与 globIgnores）、`src/audio/`（本分支新增 `schedule.ts`/`synth.ts`，对方新增输入/调音文件，注意同名与共享 AudioContext）、`tests/`、本文件与 FILE_INDEX/ROADMAP/AGENTS。
+- 远程 main 保持 Phase 0 不动，没有建 PR。
+- 本分支推送后由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 部署。
+- 作者使用个人 noreply 邮箱，只在 git 命令中临时指定。
+- 本文件不写自己所在提交的 SHA，最终 SHA 见交付消息。
+- 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
+- 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
+- 理论模块分支已通过一次 merge 提交并入本分支（无强推）；`yizu-degi-phase-one-theory-modules` 不再需要单独维护。
+- 本机 4173 端口若被占用，可临时复制 playwright.config.ts 改端口运行，副本不要提交。
 
 ## 5. 下一任务与接力 / Next Handoff
 
-1. 与麦克风/调音分支合并：统一 AudioContext（输出合成器与输入共用或明确分离），解决上面列出的冲突，重跑全部检查。
-2. 真机验收：iPhone Safari 主屏幕、离线、发声与 alphaTab 渲染。
-3. FILE_INDEX 生成脚本与 CI；持久练习统计（Dexie）另行授权。
-4. 内容扩展：更多原创乐句须通过 `parsePhrases` 校验（见 CONTENT_GUIDE）。
+### iPhone 验收步骤
 
-MiniMax Code 或其他工具只需仓库：核对分支与提交，按 AGENTS → HANDOFF → ROADMAP → ARCHITECTURE → ADR 阅读，用 Node 24/npm 11 复现上面命令；提交、推送、PR、部署须有对应明确授权，不使用公司邮箱，不写入 Token。
+1. Safari 打开 <https://yiliang23333.github.io/GT_trainer/>。如之前装过主屏幕版本，按提示“重新加载”获取新版本。
+2. 点“开启麦克风”，然后允许权限。逐根弹空弦，看音名、弦号和音分是否合理，把吉他调准。
+3. 点“调好了，开始练习”。每次弹一个单音并让它响住，看判定、“听到 …”行和自动下一题是否稳定；故意弹错，确认会判错。
+4. 切到其他 App 再回来，应提示“已停止并释放麦克风”，状态栏的麦克风指示应消失。
+5. 拒绝权限，或改用“点击指板”模式，确认备用流程可用。
+6. 记录误判、漏判和延迟的情况（机型、iOS 版本、环境、弦和品），作为调整阈值的依据。
+7. 节拍器：开启后用耳朵和视觉拍点检查是否稳定，尤其是锁屏后会停止并提示；改 BPM、拍号和点按测速。
+8. 跟拍练习：在练习设置中开启，开着节拍器弹题，确认点击音不会被判成弹奏，以及反应时间和超时的显示。若有误判，记录 BPM 和音量。
+9. 题型：分别试指定弦、六弦逐根、0–5 / 9–12 品和只自然音；然后打开“练习统计”，查看正确率和易错音，刷新后数据应仍在。
+10. 系统切换为深色模式，检查可读性。
+11. 顶部导航进入“调内和弦与进行”“练耳”“乐句”，关闭静音开关后点播放：应能听到合成音，当前小节/音高亮；在指板页开着麦克风时切到其他模块，状态栏麦克风指示应消失。
+12. “乐句”页应显示 alphaTab 六线谱；若在 iPhone 上加载失败，应显示纯文本 Tab 而不是空白。
 
-无 LICENSE 不意味着公共领域；仓库内乐句均为原创，无受保护歌曲谱/录音/课程素材。alphaTab（MPL-2.0）与其 Bravura 字体（OFL）的分发义务见 ADR-0002。
+未验证：
+- iPhone 扬声器和麦克风同时工作时（节拍器与麦克风两个 AudioContext）的路由与音量；模块合成器在麦克风刚释放后的音量/路由是否恢复。
+- alphaTab（约 1.25 MB）在旧 iPhone 上的渲染耗时与内存。
+- 屏蔽窗口在真机上是否足够。
+- 锁屏时节拍器的行为。
+- Safari 的 IndexedDB 配额和清理策略。
+
+### 后续候选任务
+
+- 按真机数据调整 `src/audio/tracker.ts` 中的 DEFAULT_TRACKER 阈值。
+- 必要时把分析迁移到 AudioWorklet。
+- FILE_INDEX 自动生成和 CI。
+- 与音阶、和弦会话的结果合并。
+
+### MiniMax Code 或其他工具接力
+
+只需要仓库，不需要旧聊天记录。按 AGENTS → HANDOFF → ROADMAP → ARCHITECTURE → ADR 的顺序阅读，并按上方命令复现。每次先说明本次的小步范围。真机、权限、网络问题分别记录；不确定的写 TODO。不得写入 Token；提交、推送和部署需要明确授权。
+
+当前没有 LICENSE，这不等于公共领域。仓库内没有受版权保护的歌曲谱、录音或课程素材；乐句均为原创。构建产物包含 alphaTab（MPL-2.0，未修改源码）与其 Bravura 字体（SIL OFL 1.1）：公开分发时须保留其许可证/版权声明（见 ADR-0002），Pages 部署即属于分发；`public/third-party-notices.txt` 由页脚链接，提供 MPL 源码地址与 OFL 全文。alphaTab 只在超过 10 小节或 2 个音轨时自动绘制“♪ alphaTab.net”署名（当前乐句不触发）；出现时不得隐藏或裁切。

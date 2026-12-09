@@ -1,8 +1,8 @@
-# 文件索引 / File Index
+﻿# 文件索引 / File Index
 
-更新：2026-12-09（理论模块轮）。**当前手工维护**；每次工作结束与 HANDOFF 同步更新。自动生成 + CI 同步检查仍为后续任务，脚本尚不存在。
+更新：2026-12-09（理论模块与监听/练习工具合并）。**当前手工维护**；每次工作结束与 HANDOFF 同步更新。自动生成 + CI 同步检查仍为后续任务，脚本尚不存在。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置。当前共 **71 个文件**（与 `git ls-files` 逐项核对）；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置。当前共 **97 个文件**（与 `git ls-files` 逐项核对）；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -14,12 +14,13 @@
 | [src](../src/) | React 应用入口与各模块 |
 | [src/theory](../src/theory/) | 无 DOM 的音高、音阶、和弦、调与 Tab 纯函数 |
 | [src/content](../src/content/) | 原创教学 JSON 与加载时校验器 |
-| [src/audio](../src/audio/) | 仅输出：播放计划与 Web Audio 合成器（无麦克风） |
+| [src/audio](../src/audio/) | 输出：播放计划、合成器、节拍器；输入：麦克风、pitchy 识别与稳定判定 |
 | [src/practice](../src/practice/) | 各测验的出题、判分与可注入随机数 |
+| [src/storage](../src/storage/) | Dexie/IndexedDB 本地练习记录 |
 | [src/ui](../src/ui/) | 导航、各模块页面、指板组件与样式 |
 | [src/i18n](../src/i18n/) | i18next 配置与 zh/en 资源 |
-| [tests](../tests/) | 生产预览上的移动/桌面 Chromium E2E |
-| [public](../public/) | 原创 PWA 与 Apple 主屏幕图标 |
+| [tests](../tests/) | 生产预览上的移动/桌面 Chromium E2E（含伪造麦克风流） |
+| [public](../public/) | 原创 PWA 与 Apple 主屏幕图标、第三方许可说明 |
 
 ## 当前文件 / Current Files
 
@@ -29,22 +30,23 @@
 | [AGENTS.md](../AGENTS.md) | 所有 AI 工具的阅读顺序、阶段边界、命令与协作约定 |
 | [CLAUDE.md](../CLAUDE.md) | 单行指向 AGENTS 的兼容入口 |
 | [.gitignore](../.gitignore) | Node/Vite、系统、编辑器和敏感/本地数据忽略规则 |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | 推送 `yizu-degi-phase-one-fretboard` 时测试、构建并部署 GitHub Pages |
 | [docs/VISION.md](VISION.md) | 产品定位、竞品差距假设与功能愿景 |
 | [docs/RESEARCH.md](RESEARCH.md) | 技术约束、外部参考、许可证与待核实项 |
-| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 已实现分层、PWA 缓存策略与后续音频信号链 |
+| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 已实现分层、AudioContext 协调、PWA 缓存策略与后续信号链 |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase 0–4 范围、各模块状态与验收 |
 | [docs/decisions/ADR-0001-web-first.md](decisions/ADR-0001-web-first.md) | Web 优先、后续可选原生音频壳的决定 |
-| [docs/decisions/ADR-0002-tech-stack.md](decisions/ADR-0002-tech-stack.md) | 技术栈、已装版本、alphaTab/字体许可义务 |
+| [docs/decisions/ADR-0002-tech-stack.md](decisions/ADR-0002-tech-stack.md) | 技术栈、已装版本、alphaTab（MPL-2.0）/Bravura（OFL）许可义务 |
 | [docs/CONTENT_GUIDE.md](CONTENT_GUIDE.md) | 已实现内容 JSON 格式与校验、草案与版权规则 |
 | [docs/FILE_INDEX.md](FILE_INDEX.md) | 本索引 |
 | [docs/HANDOFF.md](HANDOFF.md) | 当前实现、验证结果、未验收项、合并风险与接力清单 |
-| [package.json](../package.json) | Node/npm 范围、命令与直接依赖（含 tonal、alphaTab） |
+| [package.json](../package.json) | Node/npm 范围、命令与直接依赖（tonal、alphaTab、pitchy、Dexie 等） |
 | [package-lock.json](../package-lock.json) | npm 可复现的精确依赖树 |
 | [tsconfig.json](../tsconfig.json) | strict TypeScript 配置 |
 | [vite.config.ts](../vite.config.ts) | React、Vitest、子路径与 PWA 预缓存（含 woff2、排除 alphaTab worker） |
 | [playwright.config.ts](../playwright.config.ts) | 移动/桌面 Chromium 与 4173 生产预览测试配置 |
 | [index.html](../index.html) | Web 入口、viewport、主题与 Apple 图标 |
-| [src/main.tsx](../src/main.tsx) | React/i18n/CSS 初始化 |
+| [src/main.tsx](../src/main.tsx) | React/i18n/CSS 初始化（practice.css 在 styles.css 之后） |
 | [src/theory/fretboard.ts](../src/theory/fretboard.ts) | 标准调弦 MIDI、音名/等音与位置纯函数 |
 | [src/theory/fretboard.test.ts](../src/theory/fretboard.test.ts) | 空弦/十二品/跨弦/等音与边界测试 |
 | [src/theory/neck.ts](../src/theory/neck.ts) | 根音列表、指板音级映射、MIDI→频率等共享工具 |
@@ -64,8 +66,15 @@
 | [src/audio/schedule.ts](../src/audio/schedule.ts) | 进行/和弦/音程/乐句的纯播放计划 |
 | [src/audio/schedule.test.ts](../src/audio/schedule.test.ts) | 播放计划时间与音高测试 |
 | [src/audio/synth.ts](../src/audio/synth.ts) | 用户手势启动的 Web Audio 合成器（共享单例） |
-| [src/practice/session.ts](../src/practice/session.ts) | 找音首次作答计数与非重复下一题 |
-| [src/practice/session.test.ts](../src/practice/session.test.ts) | 找音判分与换题测试 |
+| [src/audio/pitch.ts](../src/audio/pitch.ts) | 频率/MIDI/音分换算、调音读数、电平与 pitchy 分析帧 |
+| [src/audio/tracker.ts](../src/audio/tracker.ts) | 噪声门、clarity 阈值与稳定一段时间才判定的纯函数状态机 |
+| [src/audio/pitch.test.ts](../src/audio/pitch.test.ts) | 合成正弦/谐波识别、调音偏差与稳定器测试 |
+| [src/audio/microphone.ts](../src/audio/microphone.ts) | 手势内启动 AudioContext、干声约束、释放与错误分类 |
+| [src/audio/microphone.test.ts](../src/audio/microphone.test.ts) | 麦克风错误分类测试 |
+| [src/audio/metronome.ts](../src/audio/metronome.ts) | 节拍器 look-ahead 调度、拍号/重音、点按测速与拍点屏蔽纯函数 |
+| [src/audio/metronome.test.ts](../src/audio/metronome.test.ts) | 调度、BPM 夹取、测速与屏蔽窗口测试 |
+| [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根，逐根须覆盖全部 6 弦否则拒绝）、练习范围、点击与听音判分、严格八度、跳过与历史 |
+| [src/practice/session.test.ts](../src/practice/session.test.ts) | 正误判分、听音/八度/错弦、范围与逐弦覆盖测试 |
 | [src/practice/random.ts](../src/practice/random.ts) | 校验过的可注入随机选择工具 |
 | [src/practice/scaleQuiz.ts](../src/practice/scaleQuiz.ts) | 把位内音阶找音测验与判分 |
 | [src/practice/scaleQuiz.test.ts](../src/practice/scaleQuiz.test.ts) | 音阶测验判分测试 |
@@ -73,12 +82,18 @@
 | [src/practice/chordQuiz.test.ts](../src/practice/chordQuiz.test.ts) | 和弦测验判分测试 |
 | [src/practice/ear.ts](../src/practice/ear.ts) | 练耳音程/和弦性质/进行出题与计分 |
 | [src/practice/ear.test.ts](../src/practice/ear.test.ts) | 练耳出题与计分测试 |
-| [src/i18n/index.ts](../src/i18n/index.ts) | zh/en i18next 初始化（合并 modules 资源） |
+| [src/practice/drill.ts](../src/practice/drill.ts) | 跟拍练习：每 N 拍出题、M 拍内作答、超时与反应时间 |
+| [src/practice/drill.test.ts](../src/practice/drill.test.ts) | 跟拍窗口与统计汇总测试 |
+| [src/practice/stats.ts](../src/practice/stats.ts) | 正确率、平均反应时间、最慢/最常错音汇总纯函数 |
+| [src/storage/db.ts](../src/storage/db.ts) | Dexie 数据库：保存、读取与清除练习记录 |
+| [src/i18n/index.ts](../src/i18n/index.ts) | zh/en i18next 初始化，合并模块与练习工具资源 |
 | [src/i18n/zh.json](../src/i18n/zh.json) | 中文基础界面资源 |
 | [src/i18n/en.json](../src/i18n/en.json) | 英文基础界面资源 |
 | [src/i18n/zh.modules.json](../src/i18n/zh.modules.json) | 中文模块资源（导航、音阶、和弦、调、练耳、乐句） |
 | [src/i18n/en.modules.json](../src/i18n/en.modules.json) | 英文模块资源 |
-| [src/ui/App.tsx](../src/ui/App.tsx) | 应用外壳：语言、导航、找音页与离线更新反馈 |
+| [src/i18n/practice.zh.json](../src/i18n/practice.zh.json) | 节拍器/跟拍/设置/统计的中文资源 |
+| [src/i18n/practice.en.json](../src/i18n/practice.en.json) | 节拍器/跟拍/设置/统计的英文资源 |
+| [src/ui/App.tsx](../src/ui/App.tsx) | 应用外壳：语言、模块导航；指板页的监听/点击模式、调音→练习、反馈与离线更新；离开指板页释放麦克风并停止节拍器 |
 | [src/ui/Nav.tsx](../src/ui/Nav.tsx) | hash 路由模块导航 |
 | [src/ui/ModuleView.tsx](../src/ui/ModuleView.tsx) | 按路由选择模块页面 |
 | [src/ui/Fretboard.tsx](../src/ui/Fretboard.tsx) | 带非颜色符号标记的通用指板图 |
@@ -88,13 +103,25 @@
 | [src/ui/EarView.tsx](../src/ui/EarView.tsx) | 练耳页 |
 | [src/ui/PhrasesView.tsx](../src/ui/PhrasesView.tsx) | 原创乐句页（Tab、播放、降级文本 Tab） |
 | [src/ui/AlphaTabScore.tsx](../src/ui/AlphaTabScore.tsx) | 懒加载 alphaTab 仅显示六线谱 |
-| [src/ui/usePlayback.ts](../src/ui/usePlayback.ts) | 播放状态与当前小节/音高亮 hook |
+| [src/ui/usePlayback.ts](../src/ui/usePlayback.ts) | 模块播放状态与当前小节/音高亮；切后台或卸载时停止 |
 | [src/ui/styles.css](../src/ui/styles.css) | 外壳与找音页移动优先样式 |
 | [src/ui/modules.css](../src/ui/modules.css) | 导航、指板图与各模块样式 |
-| [tests/practice.spec.ts](../tests/practice.spec.ts) | 找音键盘/语言/正误、布局与离线流程 |
+| [src/ui/useMetronome.ts](../src/ui/useMetronome.ts) | 节拍器 Hook：AudioContext 预排程、视觉拍点、切后台停止 |
+| [src/ui/useDrill.ts](../src/ui/useDrill.ts) | 跟拍练习 Hook：按拍出题、超时与记录 |
+| [src/ui/MetronomePanel.tsx](../src/ui/MetronomePanel.tsx) | 节拍器面板：大拍点、BPM、测速、拍号、重音与音量 |
+| [src/ui/PracticeSettings.tsx](../src/ui/PracticeSettings.tsx) | 题型、弦、品位、音范围与跟拍设置 |
+| [src/ui/StatsPanel.tsx](../src/ui/StatsPanel.tsx) | 本地练习统计页 |
+| [src/ui/practice.css](../src/ui/practice.css) | 新工具样式、反馈动画、减少动效与深色模式（须在 styles.css 之后导入） |
+| [src/ui/useMicrophone.ts](../src/ui/useMicrophone.ts) | 麦克风生命周期 Hook：分析循环、电平、切后台释放；停止/卸载会作废尚未返回的权限请求 |
+| [src/ui/MicPanel.tsx](../src/ui/MicPanel.tsx) | 麦克风开关、输入电平与状态/错误提示 |
+| [src/ui/TunerPanel.tsx](../src/ui/TunerPanel.tsx) | 标准调弦调音器：音名、最近空弦、音分指针与已调准标记 |
+| [tests/practice.spec.ts](../tests/practice.spec.ts) | 点击模式：键盘/语言/正误、布局及 manifest/缓存离线流程 |
 | [tests/modules.spec.ts](../tests/modules.spec.ts) | 五个理论模块的关键流程与无横向溢出 |
+| [tests/listening.spec.ts](../tests/listening.spec.ts) | 伪造麦克风流：调音器、听音判分/自动下一题、噪声/后台/断开/拒绝权限 |
+| [tests/tools.spec.ts](../tests/tools.spec.ts) | 节拍器、跟拍超时/反应时间、六弦逐根、范围与统计持久化流程 |
 | [public/icon-192.png](../public/icon-192.png) | 原创 192 px PWA 图标 |
 | [public/icon-512.png](../public/icon-512.png) | 原创 512 px PWA/maskable 图标 |
 | [public/apple-touch-icon.png](../public/apple-touch-icon.png) | 原创 180 px Apple 主屏幕图标 |
+| [public/third-party-notices.txt](../public/third-party-notices.txt) | 构建中第三方组件许可说明：alphaTab MPL-2.0、Bravura OFL 1.1 全文；页脚链接 |
 
 计划中的目录（storage、scripts 等）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

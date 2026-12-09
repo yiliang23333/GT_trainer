@@ -277,5 +277,6 @@
     "loadingScore": "正在加载六线谱渲染器…",
     "fallback": "此处无法加载六线谱渲染器，已改为显示纯文本六线谱。",
     "textTab": "纯文本六线谱（最上面是高音 e 弦）"
-  }
+  },
+  "thirdPartyNotices": "第三方组件许可（alphaTab MPL-2.0、Bravura 字体 OFL-1.1）"
 }
