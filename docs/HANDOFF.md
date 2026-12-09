@@ -4,6 +4,8 @@
 
 ## 0. 最新一轮：统一 UI 工作台 + 发布（已推送并部署）
 
+**后续同步（README 链接）**：README 顶部加入 Web App 链接与 iPhone「添加到主屏幕」说明，状态段更新为 Phase 1–3 最小可用。该提交普通快进推送到两个功能分支，并把 `main` 从 Phase 0（8e0a446）**快进**到同一提交，`main` 现已与部署分支同步（GitHub 首页 README 显示链接）。部署仍只由 `yizu-degi-phase-one-fretboard` 触发，pages.yml 未改；无强推、无 PR。
+
 本轮把 Phase 1–3 整合版（Studio、FILE_INDEX 工具、Phase 2 听我练）做了一次完整的视觉与布局整理，并发布：
 
 - **发布状态**：本轮提交以普通快进方式推送到个人仓库 `yiliang23333/GT_trainer` 的两个分支——开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard`（Pages 工作流从后者部署到 <https://yiliang23333.github.io/GT_trainer/>）。无强推，未改 main 与仓库设置，未开 PR。确切 SHA、CI/Pages 运行结果见交付消息（本文件不写自身提交 SHA）。
@@ -197,13 +199,13 @@ npm run dev
 
 ## 4. Git 与交付 / Delivery
 
-- 远程 main 保持 Phase 0 不动，没有建 PR。
+- 远程 main 已快进到与部署分支相同的提交（仅为让 GitHub 首页显示最新 README）；没有建 PR。部署仍由 `yizu-degi-phase-one-fretboard` 触发。
 - 本分支推送后由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 部署。
 - 作者使用个人 noreply 邮箱，只在 git 命令中临时指定。
 - 本文件不写自己所在提交的 SHA，最终 SHA 见交付消息。
 - Phase 2「听我练」、Studio、FILE_INDEX 工具与统一 UI 已随最新一轮一起推送并部署（见 §0）。
-- 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
-- 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
+- 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`（main 当前同一提交）。
+- 若以后改由 main 部署，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main（本轮未改）。
 - 理论模块分支已通过一次 merge 提交并入本分支（无强推）；`yizu-degi-phase-one-theory-modules` 不再需要单独维护。
 - 本机 4173 端口若被占用，可临时复制 playwright.config.ts 改端口运行，副本不要提交，并加入 `.git/info/exclude`。
 - 开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard` 已指向同一提交；后续以部署分支为准。 `.github/workflows/ci.yml` 推送后会在每个分支运行，不影响 Pages 部署工作流。

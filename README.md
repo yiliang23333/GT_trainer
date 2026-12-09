@@ -1,10 +1,21 @@
 # GT Trainer — 吉他练习工作台 / Guitar Practice Studio
 
+> **🎸 打开 Web App / Open the web app：<https://yiliang23333.github.io/GT_trainer/>**
+>
+> iPhone：用 Safari 打开 → 分享 → 添加到主屏幕。 / On iPhone: open in Safari → Share → Add to Home Screen.
+
 把「音乐理论 → 指板可视化 → 真实弹奏反馈 → 风格应用 → 音色、Loop 与录音」连接成一个可定制的电吉他练习闭环，而不只是跟歌打分。
 
 ## 当前状态 / Status
 
-**Phase 1 主体已实现并部署在 <https://yiliang23333.github.io/GT_trainer/>（分支 `yizu-degi-phase-one-fretboard`）：** 指板找音默认“听弹奏”——先用麦克风调音器调准（标准 EADGBE），再弹出单音由 pitchy 识别判分，无麦克风时可点击指板作答；节拍器（视觉拍点 + 提示音）、跟拍练习、题型/范围和本地统计；顶部导航切换音阶与指型（CAGED/3NPS、风格推荐、把位测验）、和弦构建、调内和弦与常见进行（Web Audio 合成播放）、练耳（音程/和弦性质/进行）和原创风格乐句（alphaTab 六线谱 + 纯文本降级）。中英切换、PWA 离线壳。真实 iPhone 麦克风/真吉他/Intel Mac 未验收，见 [HANDOFF](docs/HANDOFF.md)。
+**Phase 1–3 的最小可用版本已部署到上面的 Web App**（Pages 由分支 `yizu-degi-phase-one-fretboard` 部署，`main` 已同步到同一提交）：
+
+- **练习**：指板找音（先调音，再听弹奏判分；可点击作答）、节拍器与跟拍、题型/范围、本地统计；「听我练」音阶逐音、节奏早晚估算、11 个开放和弦扫弦识别（实验性）。
+- **学习**：音阶与指型（CAGED/3NPS）、和弦构建、调内和弦与进行、练耳、原创风格乐句（alphaTab 六线谱）。
+- **录音室 Studio**：主动开启输入、电平、Amp/Drive 旁通、监听（默认关）、录音回放与 WAV 导出、Looper 叠录；全部在本机内存，不上传。
+- 统一的浅色/深色界面，按练习/学习/录音分组导航；中英双语，PWA 离线。
+
+真实 iPhone 麦克风/真吉他、Intel Mac 与声卡尚未验收，节奏和叠录延迟未校准，见 [HANDOFF](docs/HANDOFF.md)。
 
 - **Web 优先（PWA）**：先覆盖手机练习与桌面扩展功能；iPhone 通过 Safari「添加到主屏幕」使用，暂不走 TestFlight。
 - **听辨有两个方向**：App 听你弹（单音、和弦、节奏反馈）；App 放音、你辨认（练耳）。
@@ -33,7 +44,7 @@ npm run test:e2e
 npm run preview
 ```
 
-端到端测试自动启动生产预览的 4173 端口，执行前必须先构建且该端口空闲。`preview` 默认地址为 <http://127.0.0.1:4173/GT_trainer/>。开发服务器不启用离线缓存；生产预览首次在线访问显示“离线练习已就绪”后可断网重新加载。更新需用户确认重新加载；重新加载会重置题目、计数与语言，切换语言本身不会重置。本轮无持久化、无音频权限、无云端数据。
+端到端测试自动启动生产预览的 4173 端口，执行前必须先构建且该端口空闲。`preview` 默认地址为 <http://127.0.0.1:4173/GT_trainer/>。开发服务器不启用离线缓存；生产预览首次在线访问显示“离线练习已就绪”后可断网重新加载。更新需用户确认重新加载；重新加载会重置题目、计数与语言，切换语言本身不会重置。练习统计保存在本机 IndexedDB；麦克风/输入只在用户点击后开启；Studio 录音只在内存中，不上传。
 
 手机指板可横向滚动；所有弦/八度上的同音名均接受。Tab / Shift+Tab 移动焦点，Enter / 空格作答，反馈后焦点到下一题；下一题回到第一个位置。音名采用升号标准拼写，等音关系有说明。
 
