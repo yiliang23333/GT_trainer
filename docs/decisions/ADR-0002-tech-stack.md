@@ -1,0 +1,55 @@
+# ADR-0002：技术栈与复用边界 / Technology Stack
+
+- 日期 / Date：2026-12-09
+- 状态 / Status：已接受（选型）；依赖未安装、版本未锁定
+- 相关：[ADR-0001](ADR-0001-web-first.md)、[ARCHITECTURE](../ARCHITECTURE.md)、[RESEARCH](../RESEARCH.md)
+
+## 背景 / Context
+
+需要兼顾移动 PWA、桌面声卡、指板/理论、谱例、练耳和真实弹奏反馈，同时可交给另一台设备上的 MiniMax Code 开发。代码、理论和内容不能紧耦合到某个 UI 或平台，以免后续原生音频迁移必须重做全部内容。
+
+Phase 0 只形成文档；选型不代表此时初始化项目。
+
+## 决定 / Decision
+
+| 领域 | 选择与职责 |
+|---|---|
+| UI / 类型 / 构建 | React + TypeScript strict + Vite |
+| PWA / 发布 | vite-plugin-pwa + GitHub Pages |
+| 理论 | tonal；用纯函数边界封装领域规则 |
+| 谱面 / Tab | alphaTab；以适配器连接 JSON 教学内容与谱面格式 |
+| 音频 | Web Audio + AudioWorklet；必要时 Tone.js 辅助调度/音源 |
+| 单音 | pitchy；已选 McLeod 路线 |
+| 多音 / 和弦 | `@spotify/basic-pitch` 的转录结果，外加领域和弦推断与评分 |
+| 存储 | IndexedDB + Dexie |
+| i18n | i18next；zh/en |
+| 测试 | Vitest（理论/内容/判分等）+ Playwright（关键 Web 流程） |
+
+采用 content / theory / audio / practice / UI / i18n / storage 的职责分层。JSON 内容格式带版本与稳定 ID；理论层不依赖 DOM、React、设备或数据库。单音/和弦识别读取干声，效果处理在独立湿声路径。
+
+NAM / nam-web 留在 Phase 3 音色评估中，不是脚手架必须加入的组件；具体版本、TFJS 后端、模型缓存和体积需要 spike 与许可证核实。
+
+## 备选方案 / Alternatives
+
+| 备选 | 考量 | 当前处理 |
+|---|---|---|
+| 自写所有理论规则与谱面渲染 | 可完全定制，但重复基础工作、维护成本高 | 用 tonal/alphaTab，保留领域边界与测试 |
+| YIN 单音算法 | 与 McLeod 一样是研究候选，实际表现取决于实现与输入 | 先 pitchy；若实测需要再比较，不预设谁更准确 |
+| 色度模板和弦匹配 | 可能更轻，但不同转位、音色、噪声与多解要处理 | 保留为验证备选，不宣称优于 Basic Pitch |
+| 单一音频框架包办全部处理 | 上手方便，但可能隐藏延迟、生命周期和性能控制 | Web Audio/AudioWorklet 为基础，Tone.js 按需 |
+| 原生优先 | 深度音频能力更强，但与当前平台决定和分发条件不符 | 按 ADR-0001 暂缓 |
+
+## 后果 / Consequences
+
+正面：类型约束与单元测试利于理论正确性；内容可独立维护；浏览器生态便于跨系统开发与 AI 交接；未来原生可复用内容和理论语义。
+
+代价与验证：
+
+- Basic Pitch 是多音转录基础，不是直接输出教学判分的实时和弦 SDK。准确率、窗口延迟、启动时间和手机内存必须实测。
+- alphaTab 为 MPL-2.0、pitchy 为 0BSD；不能把整套依赖统称为 MIT。确认具体发行包与传递依赖，并满足修改/分发义务。
+- IndexedDB 不提供跨设备同步；浏览器清理数据可能丢失记录。备份/导出随实际功能设计。
+- Playwright 的浏览器覆盖不能替代真实 iPhone Safari 或目标声卡测试。
+- GitHub Pages 是静态站点，要处理项目子路径与 PWA 缓存升级，不能在前端存密钥。
+- 不预设依赖版本与 Node 支持版本；Phase 1 初始化时核实、锁定并记录，更新 AGENTS/HANDOFF。
+
+任何换栈或改变“识别走干声”等关键边界的决定都需更新 ADR；不要为单次生成方便而破坏模块隔离。

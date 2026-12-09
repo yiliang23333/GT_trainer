@@ -1,0 +1,105 @@
+# AI 协作入口 / Agent Guide
+
+## 一句话目标 / Goal
+
+构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
+
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 0：只维护文档与 `.gitignore`，不创建应用代码、package.json、脚本或脚手架。** 后续实现需有明确的阶段开发任务；本文不是开始写代码的授权。
+
+## 先读顺序 / Read First
+
+1. [AGENTS.md](AGENTS.md)：本文件，协作边界与约定。
+2. [docs/HANDOFF.md](docs/HANDOFF.md)：最新进度、阻塞与交接。
+3. [docs/ROADMAP.md](docs/ROADMAP.md)：本次工作的阶段、范围和验收。
+4. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：分层、接口边界和音频路线。
+5. 相关 ADR：[Web 优先](docs/decisions/ADR-0001-web-first.md)、[技术栈](docs/decisions/ADR-0002-tech-stack.md)。
+
+涉及教学内容时再读 [CONTENT GUIDE](docs/CONTENT_GUIDE.md)，涉及音频/依赖时再读 [RESEARCH](docs/RESEARCH.md)；通过 [FILE INDEX](docs/FILE_INDEX.md) 找文件。已有决定与新任务冲突时，应记录问题并取得确认，不静默换栈或扩大范围。
+
+## 已选技术栈 / Selected Stack
+
+以下均为**计划中，尚未安装或实现**，依赖版本在 Phase 1 核实并锁定。
+
+| 职责 | 选择 |
+|---|---|
+| UI / 类型 / 构建 | React + TypeScript（strict）+ Vite |
+| 安装与离线体验 | `vite-plugin-pwa`，iPhone Safari 添加到主屏幕 |
+| 静态托管 | GitHub Pages |
+| 音乐理论 | `tonal`，包在纯理论层内使用 |
+| 五线谱 / Tab | `alphaTab`，内容与渲染适配器分离 |
+| 音频 | Web Audio + AudioWorklet；确有需要时再引入 Tone.js |
+| 单音识别 | `pitchy`（McLeod）；YIN 是研究中的算法备选 |
+| 和弦识别基础 | `@spotify/basic-pitch`；音符转录后还需和弦推断 |
+| 本地存储 | IndexedDB + Dexie |
+| 国际化 | `i18next`，`zh` / `en` |
+| 测试 | Vitest + Playwright |
+
+NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic Pitch 的实时性、设备算力和准确率必须实测，不把转录模型视作开箱即用的和弦判分器。
+
+## 目录约定 / Planned Layout
+
+下面是**计划中，尚未创建**的结构，不是当前文件清单：
+
+```text
+src\
+  content\        JSON 教学内容、原创乐句与元数据
+  theory\         音程、音阶、和弦、调内关系的纯函数
+  audio\          输入、识别、效果、节拍器与录音适配
+  practice\       练习会话、判分、进度与统计
+  ui\             页面与复用组件
+  i18n\           zh/en 资源与语言配置
+  storage\        Dexie 数据访问与版本迁移
+tests\            跨模块与端到端测试
+public\           经授权的静态资源、PWA 图标等
+scripts\          FILE_INDEX 生成与检查（Phase 1）
+docs\             当前已有的设计、研究与交接文档
+```
+
+不要提前创建空目录或占位实现。源码细分目录在实际开发时按需要建立；理论层不可依赖 React、DOM、音频设备或数据库。
+
+## 预期命令 / Planned Commands
+
+**仅在 Phase 1 脚手架与相应 scripts 建立后生效；现在执行会失败。** 这是拟定的命令契约，不是现成脚本。
+
+| 目的 | Phase 1 预期命令 |
+|---|---|
+| 首次安装 | `npm install` |
+| 按已提交的 lockfile 复现 | `npm ci` |
+| 本地开发 | `npm run dev` |
+| 单元测试（非 watch） | `npm run test` |
+| 端到端测试 | `npm run test:e2e` |
+| 类型检查与生产构建 | `npm run build` |
+| 本地预览构建 | `npm run preview` |
+| 生成文件索引 | `npm run docs:index` |
+| 检查索引同步 | `npm run docs:check` |
+
+Phase 1 应记录 Node/npm 支持版本，提交 lockfile，并使上述命令与真实 scripts 一致。当前不假定 Node 版本、包版本或浏览器音频测试结果。
+
+## 编码与内容约定 / Conventions
+
+- TypeScript 开启 strict；使用明确类型和边界验证，不以 `any` 或静默默认值掩盖无效数据。
+- 理论引擎用可测试的纯函数；内容用 JSON；理论、内容、UI 相互解耦，为未来原生端复用语义与数据保留边界。
+- 所有用户可见 UI 文案走 i18n，不在组件硬编码中文/英文；内容中的说明使用翻译键。音名、和弦符号与级数按领域规则显示，不简单当作普通文案翻译。
+- **识别只接收干声**：在音箱模拟、过载、混响等效果之前分支；不要用湿声评分。
+- AudioWorklet 保持实时处理路径轻量；模型推理与 UI 更新不得阻塞音频回调。Worker/推理后端的可行性通过 spike 决定，不臆定实现。
+- 识别结果携带时间、置信度与状态；无输入、低置信度、拒绝授权和设备断开应明确显示，不伪装成答错或成功。
+- 麦克风/声卡输入由用户主动开启；默认不把录音上传服务器。监听默认关闭，避免扬声器回授；提供明显的启停和音量控制。
+- 测试覆盖理论关系、内容校验、练习判分与关键用户流程。音频性能记录真实设备、浏览器、样本和测量方法，不用桌面自动化结果替代 iPhone 实测。
+- 尊重已有改动；只修改本次任务相关文件。依赖和模型的许可证应分别核实并保留要求的 notices。
+
+## 每次工作结束 / Required Handoff
+
+**每次工作结束必须更新 [docs/HANDOFF.md](docs/HANDOFF.md) 和 [docs/FILE_INDEX.md](docs/FILE_INDEX.md)。** 没有新增文件时，也要确认索引仍准确；Phase 1 的自动生成不能代替交接说明。
+
+HANDOFF 记录：做了什么、未做什么、可复现的检查及结果、尚未解决的问题、下一步，以及当前 Git/推送状态。未运行的检查写“未运行”，待核实的事实写“待核实/TODO”。不要把本地完成等同于已经推送或部署。
+
+涉及架构决定时更新相关 ADR；涉及命令/目录时同步本文件。提交和推送只在用户明确要求时执行，不因本交接规则自动提交。个人公开仓库不要使用公司作者邮箱。
+
+## 禁止事项 / Do Not
+
+- 不提交密钥、Token、密码、私钥、含凭据的 URL 或本地录音/个人练习数据。
+- 不内置受版权保护的歌曲谱、录音、伴奏或 Guitar Playback 课程内容；不能因为网上可下载就重新分发。
+- 不抓取、复制或改写付费课程充当项目内容。可以使用原创“某风格”乐句/进行，引用歌曲名及和弦进行事实并链接原课程/视频。
+- 用户本地导入 Guitar Pro / MusicXML 是未来能力，不代表允许把导入文件上传、分享或提交仓库。
+- 代码许可证不覆盖音箱模型、soundfont、谱例、采样、字体等资源；TONE3000 模型免费也不自动允许内置分发。
+- 不在 Phase 0 添加 LICENSE；项目许可仍由用户决定。无 LICENSE 不代表公共领域。
