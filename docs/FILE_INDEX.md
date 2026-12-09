@@ -1,8 +1,8 @@
 ﻿# 文件索引 / File Index
 
-更新：2026-12-09（整合 Phase 2「听我练」与 Studio、FILE_INDEX 自动检查）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-10（统一 UI 工作台：设计令牌/深色主题、分组导航、Icon 组件；已推送并部署）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **117 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **118 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -145,5 +145,6 @@
 | [src/ui/useStudio.ts](../src/ui/useStudio.ts) | Studio 状态 Hook：录音、循环/叠录/撤销、音量；切后台/离页释放设备并停止声音 |
 | [tests/studio.spec.ts](../tests/studio.spec.ts) | 伪造输入流：非空录音、回放、WAV 导出、Amp 旁通差异、循环叠录、离页/后台释放 |
 | [tests/integration.spec.ts](../tests/integration.spec.ts) | 跨模块：调音 → 听我练音阶 → Studio 录音/循环 → 返回练习；检查音轨释放、Studio 音频上下文关闭、统计保留与页脚说明随模块切换 |
+| [src/ui/Icon.tsx](../src/ui/Icon.tsx) | 轻量描边 SVG 图标（导航、品牌、播放、锁、耳机、警示等），aria-hidden，颜色继承 currentColor |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

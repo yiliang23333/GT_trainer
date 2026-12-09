@@ -6,7 +6,7 @@
 - `src/content`：`styles.json`、`progressions.json`、`phrases.json` 与 `index.ts` 校验器；加载时校验失败直接抛 `ContentError`，不静默默认。
 - `src/practice`：找音会话、音阶把位测验、和弦构建测验、练耳出题/计分，随机数注入（`random.ts`）便于测试。
 - `src/audio`：**仅输出**。`schedule.ts` 把和弦/进行/音符/乐句转换成纯数据播放计划（可单测）；`synth.ts` 用 Web Audio（三角波 + 低通 + 包络）在用户手势后 `resume` 播放。无麦克风、无 AudioWorklet、无识别。
-- `src/ui`：`App.tsx` 保留找音页并通过 `Nav.tsx`（hash 导航，兼容 `/GT_trainer/` 子路径与离线）切到 `ModuleView.tsx` 的各模块页；`usePlayback.ts` 管理播放状态与高亮；`AlphaTabScore.tsx` 按需动态加载 alphaTab（仅渲染，`useWorkers=false`、播放器关闭，Bravura 字体通过 Vite `?url` 打包），失败时显示纯文本 Tab。
+- `src/ui`：`App.tsx` 保留找音页并通过 `Nav.tsx`（hash 导航，兼容 `/GT_trainer/` 子路径与离线）切到 `ModuleView.tsx` 的各模块页；`usePlayback.ts` 管理播放状态与高亮；`AlphaTabScore.tsx` 按需动态加载 alphaTab（仅渲染，`useWorkers=false`、播放器关闭，Bravura 字体通过 Vite `?url` 打包），失败时显示纯文本 Tab。视觉层：`styles.css` 的 `:root` 设计令牌（颜色/阴影/圆角/字体，`prefers-color-scheme: dark` 深炭色主题），其余 CSS 只引用变量；`App.tsx` 外壳为 `.shell` = `.sidebar`（品牌/语言/`Nav.tsx` 分组导航：练习/学习/录音）+ `main`，≥1024px 为左侧竖栏，手机为图标网格；`Icon.tsx` 提供 aria-hidden 描边 SVG 图标。
 - `src/i18n`：原 `zh.json`/`en.json` 加上模块文案 `*.modules.json`，在 `index.ts` 合并；单测保证两种语言键一致。
 
 后续职责边界保持不变。

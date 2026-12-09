@@ -39,7 +39,7 @@ npm run preview
 
 Pages 子路径、manifest 和离线壳已在本地生产预览验证。`npm run docs:index` 重新生成 [FILE_INDEX](docs/FILE_INDEX.md) 文件表，`npm run docs:check` 检查同步（CI 运行）。
 
-**Studio（本地集成候选，尚未部署）**：`#/studio`（如 <http://127.0.0.1:5173/GT_trainer/#/studio>）可开启浏览器输入（内置麦克风或声卡），看电平，开关 Amp/Drive，录音、回放、导出 WAV，录循环并叠录。监听默认关闭，请戴耳机再开；所有音频只在本机，关闭页面即丢失。真实声卡、Intel Mac、iPhone 未测。
+**Studio（已部署）**：`#/studio`（如 <http://127.0.0.1:5173/GT_trainer/#/studio>）可开启浏览器输入（内置麦克风或声卡），看电平，开关 Amp/Drive，录音、回放、导出 WAV，录循环并叠录。监听默认关闭，请戴耳机再开；所有音频只在本机，关闭页面即丢失。真实声卡、Intel Mac、iPhone 未测。
 
 ## 文档导航 / Documentation
 

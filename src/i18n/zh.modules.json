@@ -7,7 +7,9 @@
     "keys": "调内和弦与进行",
     "ear": "练耳",
     "phrases": "风格乐句",
-    "studio": "录音室"
+    "studio": "录音室",
+    "group": { "practice": "练习", "learn": "学习", "record": "录音" },
+    "short": { "fretboard": "找音", "scales": "音阶", "chords": "和弦", "keys": "调内", "ear": "练耳", "phrases": "乐句", "studio": "录音室" }
   },
   "common": {
     "root": "根音",

@@ -1,8 +1,31 @@
 # 项目交接 / Handoff
 
-更新：2026-12-09（集成候选：Phase 2 最小「听我练」+ Phase 3 最小 Studio + FILE_INDEX 工具/CI，本地提交）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-10（统一 UI 工作台；Phase 1–3 整合版已推送并部署到 Pages）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：Studio、索引工具与 Phase 2 集成（本地提交，未推送/未部署）
+## 0. 最新一轮：统一 UI 工作台 + 发布（已推送并部署）
+
+本轮把 Phase 1–3 整合版（Studio、FILE_INDEX 工具、Phase 2 听我练）做了一次完整的视觉与布局整理，并发布：
+
+- **发布状态**：本轮提交以普通快进方式推送到个人仓库 `yiliang23333/GT_trainer` 的两个分支——开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard`（Pages 工作流从后者部署到 <https://yiliang23333.github.io/GT_trainer/>）。无强推，未改 main 与仓库设置，未开 PR。确切 SHA、CI/Pages 运行结果见交付消息（本文件不写自身提交 SHA）。
+- **另一设备接力**：`git fetch origin` → `git checkout yizu-degi-phase-one-fretboard`（与开发分支同一提交，以部署分支为准）→ `npm ci`。
+- **设计令牌与主题**：`src/ui/styles.css` 的 `:root` 定义颜色（暖白底、墨绿品牌色、金色强调、木纹指板）、阴影、圆角与字体；`prefers-color-scheme: dark` 切换为深炭色主题。`practice.css`、`modules.css`、`studio.css`、`playalong.css` 的硬编码颜色全部改为变量；alphaTab 谱面保留白底以保证可读。统一 `.primary`（主操作）、`.secondary`（次操作）、`.link`、`.panel`、`.badge`、`.callout`；可点控件至少 44px；`:focus-visible` 描边；`prefers-reduced-motion` 关闭脉冲/过渡。
+- **壳与导航**：`App.tsx` 改为 `.shell` → `.sidebar`（品牌 + 语言 + 导航）+ `main`。`Nav.tsx` 按「练习：指板、练耳 / 学习：音阶、和弦、调内、乐句 / 录音：录音室」分组（`role="group"`，组标题可读屏）；手机为 7 列图标 + 短名网格，320px 也无横向滚动；≥1024px 为左侧固定分组竖栏。hash 深链接、返回键、`aria-current` 与按钮可访问名称（全名）不变。新增 `src/ui/Icon.tsx`（轻量描边 SVG，aria-hidden），替换表情图标。
+- **练习视图**：目标音卡片居中放大（`.question`），调音器指针/音名放大；听我练与统计入口为带图标的次操作按钮（testid 不变）。
+- **Studio**：隐私说明为带锁图标的提示框；输入/音色/监听三块为 `.studio-grid` 面板，录音与循环为 `.transport` 面板；面板 `data-state`（on/playing/live）以边框、圆点和文字共同表示状态（录音中脉冲，减少动效时静止）。耳机警示、主动开麦与内存录音/导出提示保持可见；按钮文字与 testid 不变。
+
+本轮验证（Windows，Node 24.24.0，Playwright Chromium）：
+
+| 检查 | 结果 |
+|---|---|
+| `npm run test` | 18 个文件 104 项通过 |
+| `npm run build` | 通过（仅 alphaTab >500 kB chunk 警告） |
+| `npm run docs:check` | 同步（118 个文件） |
+| E2E（移动 iPhone 13 + 桌面 Chromium，本机 4273 端口副本配置） | 58 项全部通过；新增「分组导航列出全部模块、深链接与返回、320px 不溢出、切换语言保持当前页」×2；原有调音 → 听我练 → Studio 录音/循环 → 返回的设备释放/统计集成测试通过 |
+| 视觉检查 | 浅色/深色，320/390px 手机、768px 平板、1440px 桌面：页面级 `scrollWidth - clientWidth = 0`；宽指板/谱面只在自身容器滚动 |
+| 截图 | 会话目录 `files\screens\before-*.png` / `after-*.png`（同视口、同状态对照），未入库 |
+| 真实设备 | **未运行**：真 iPhone Safari、Intel Mac、真实声卡。所有音频 E2E 均为伪造/合成输入，不是真机音频验收 |
+
+## 0.1 上一轮：Studio、索引工具与 Phase 2 集成（已随本轮发布）
 
 基线：`origin/yizu-degi-phase-one-fretboard` = `2ad8d0780cd052519ecdc9a29848ffba0deb9df3`（已部署版本）。本轮在会话分支上做本地提交，作为网页集成候选，**不替换已上线版本**；未改 main、Pages 工作流或远端设置。
 
@@ -178,18 +201,18 @@ npm run dev
 - 本分支推送后由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 部署。
 - 作者使用个人 noreply 邮箱，只在 git 命令中临时指定。
 - 本文件不写自己所在提交的 SHA，最终 SHA 见交付消息。
-- Phase 2「听我练」为本地提交，未推送、未部署；由整合会话统一合并发行，发行后再更新上方 Pages 说明。
+- Phase 2「听我练」、Studio、FILE_INDEX 工具与统一 UI 已随最新一轮一起推送并部署（见 §0）。
 - 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
 - 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
 - 理论模块分支已通过一次 merge 提交并入本分支（无强推）；`yizu-degi-phase-one-theory-modules` 不再需要单独维护。
 - 本机 4173 端口若被占用，可临时复制 playwright.config.ts 改端口运行，副本不要提交，并加入 `.git/info/exclude`。
-- 最新一轮（Studio、索引工具）为会话分支上的本地提交，未推送、未部署；部署前由协调方决定合入 `yizu-degi-phase-one-fretboard`。新增 `.github/workflows/ci.yml` 推送后会在每个分支运行，不影响 Pages 部署工作流。
+- 开发分支 `yizu-degi-phase-one-theory-modules` 与部署分支 `yizu-degi-phase-one-fretboard` 已指向同一提交；后续以部署分支为准。 `.github/workflows/ci.yml` 推送后会在每个分支运行，不影响 Pages 部署工作流。
 
 ## 5. 下一任务与接力 / Next Handoff
 
 ### iPhone 验收步骤
 
-1. Safari 打开 <https://yiliang23333.github.io/GT_trainer/>。如之前装过主屏幕版本，按提示“重新加载”获取新版本。
+1. Safari 打开 <https://yiliang23333.github.io/GT_trainer/>。如之前打开/安装过：页脚出现“有新版本”时点“重新加载”；若仍是旧界面，完全关闭标签页或主屏幕 App 后重开（必要时下拉刷新两次）。新界面标志：顶部分组图标导航（指板/练耳/音阶/和弦/调内/乐句/录音室）。添加到主屏幕：Safari 分享按钮 →「添加到主屏幕」→「添加」。
 2. 点“开启麦克风”，然后允许权限。逐根弹空弦，看音名、弦号和音分是否合理，把吉他调准。
 3. 点“调好了，开始练习”。每次弹一个单音并让它响住，看判定、“听到 …”行和自动下一题是否稳定；故意弹错，确认会判错。
 4. 切到其他 App 再回来，应提示“已停止并释放麦克风”，状态栏的麦克风指示应消失。
@@ -198,10 +221,10 @@ npm run dev
 7. 节拍器：开启后用耳朵和视觉拍点检查是否稳定，尤其是锁屏后会停止并提示；改 BPM、拍号和点按测速。
 8. 跟拍练习：在练习设置中开启，开着节拍器弹题，确认点击音不会被判成弹奏，以及反应时间和超时的显示。若有误判，记录 BPM 和音量。
 9. 题型：分别试指定弦、六弦逐根、0–5 / 9–12 品和只自然音；然后打开“练习统计”，查看正确率和易错音，刷新后数据应仍在。
-10. 系统切换为深色模式，检查可读性。
+10. 系统切换为深色模式，检查深炭色主题可读性；320/390px 下导航一屏可见全部 7 个模块。
 11. 顶部导航进入“调内和弦与进行”“练耳”“乐句”，关闭静音开关后点播放：应能听到合成音，当前小节/音高亮；在指板页开着麦克风时切到其他模块，状态栏麦克风指示应消失。
 12. “乐句”页应显示 alphaTab 六线谱；若在 iPhone 上加载失败，应显示纯文本 Tab 而不是空白。
-13. 听我练：指板页点「🎸 听我练」→ 选 A 小调五声，逐音弹，记录误判；开节拍器并勾选节奏判断，记下早/晚读数与实际感觉的偏差（作为延迟校准依据）；和弦页依次扫 C/G/Am/E7 等，记录不确定/误认的和弦与是否用了效果。
+13. 听我练：指板页点「听我练：音阶/和弦」→ 选 A 小调五声，逐音弹，记录误判；开节拍器并勾选节奏判断，记下早/晚读数与实际感觉的偏差（作为延迟校准依据）；和弦页依次扫 C/G/Am/E7 等，记录不确定/误认的和弦与是否用了效果。
 
 未验证：
 - iPhone 扬声器和麦克风同时工作时（节拍器与麦克风两个 AudioContext）的路由与音量；模块合成器在麦克风刚释放后的音量/路由是否恢复。

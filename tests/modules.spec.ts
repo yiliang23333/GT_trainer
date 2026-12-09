@@ -8,6 +8,24 @@ async function openModule(page: Page, name: RegExp) {
 
 const noHorizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
+test('grouped navigation lists every module, follows deep links and back, and fits narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/studio');
+  const nav = page.getByRole('navigation', { name: '练习模块' });
+  await expect(nav.getByRole('group')).toHaveText([/练习/, /学习/, /录音/]);
+  for (const name of ['指板找音', '练耳', '音阶与指型', '和弦', '调内和弦与进行', '风格乐句', '录音室']) {
+    await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole('button', { name: '录音室' })).toHaveAttribute('aria-current', 'page');
+  expect(await noHorizontalOverflow(page)).toBe(true);
+  await nav.getByRole('button', { name: '和弦', exact: true }).click();
+  await expect(page).toHaveURL(/#\/chords$/);
+  await page.goBack();
+  await expect(nav.getByRole('button', { name: '录音室' })).toHaveAttribute('aria-current', 'page');
+  await page.getByLabel('界面语言').selectOption('en');
+  await expect(page.getByRole('navigation', { name: 'Practice modules' }).getByRole('button', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
+});
+
 test('scales: shows notes, switches shapes, and grades the position quiz', async ({ page }) => {
   await openModule(page, /Scales & shapes/);
   await expect(page).toHaveURL(/#\/scales$/);

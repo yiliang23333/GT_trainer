@@ -8,6 +8,7 @@ import { DEFAULT_DRILL, type DrillConfig } from '../practice/drill';
 import { answersSince, toAttempt } from '../practice/stats';
 import { saveAttempts } from '../storage/db';
 import { midiAt, noteAt, STRINGS, type Position } from '../theory/fretboard';
+import { Icon } from './Icon';
 import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
 import { PlayAlongPanel } from './PlayAlongPanel';
@@ -166,25 +167,28 @@ export function App() {
     : session.string ? t('titleOnString', { string: session.string }) : t('title');
 
   return (
-    <main>
-      <header>
-        <strong>{t('brand')}</strong>
-        <label>{t('language')}
-          <select value={i18n.language} onChange={event => { void i18n.changeLanguage(event.target.value); }}>
-            <option value="zh">{t('zh')}</option>
-            <option value="en">{t('en')}</option>
-          </select>
-        </label>
-      </header>
-      <ModuleNav view={view} onChange={setView} />
+    <div className="shell">
+      <div className="sidebar">
+        <header className="topbar">
+          <span className="brand"><span className="brand-mark"><Icon name="brand" /></span>{t('brand')}</span>
+          <span className="lang"><label><span className="lang-text">{t('language')}</span>
+            <select value={i18n.language} onChange={event => { void i18n.changeLanguage(event.target.value); }}>
+              <option value="zh">{t('zh')}</option>
+              <option value="en">{t('en')}</option>
+            </select>
+          </label></span>
+        </header>
+        <ModuleNav view={view} onChange={setView} />
+      </div>
+      <main>
       {view !== 'fretboard' ? <ModuleView view={view} /> : <>
       {!showPlay && <div className="mode-switch" role="group" aria-label={t('mode.label')}>
         <button aria-pressed={mode === 'listen'} onClick={() => chooseMode('listen')}>{t('mode.listen')}</button>
         <button aria-pressed={mode === 'tap'} onClick={() => chooseMode('tap')}>{t('mode.tap')}</button>
       </div>}
       {!showStats && !showPlay && <p className="practice-links">
-        <button className="link stats-link" data-testid="open-stats" onClick={() => setShowStats(true)}>📊 {t('stats.open')}</button>
-        <button className="link stats-link" data-testid="open-play" onClick={() => setShowPlay(true)}>🎸 {t('play.open')}</button>
+        <button className="secondary" data-testid="open-play" onClick={() => setShowPlay(true)}><Icon name="play" />{t('play.open')}</button>
+        <button className="secondary" data-testid="open-stats" onClick={() => setShowStats(true)}><Icon name="stats" />{t('stats.open')}</button>
       </p>}
 
       {showPlay ? <PlayAlongPanel mic={mic} metronome={metronome} onBack={() => setShowPlay(false)} onTune={() => { setShowPlay(false); setMode('listen'); setStage('tuner'); }} /> : showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
@@ -301,7 +305,8 @@ export function App() {
         }}>{t('reload')}</button></div>}
         {pwaError && <p role="alert">{t('pwaError')}</p>}
       </footer>
-    </main>
+      </main>
+    </div>
   );
 }
 

@@ -1,4 +1,6 @@
-.practice-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
+.practice-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.practice-links .secondary { flex: 1 1 140px; padding: 0 10px; font-size: .86rem; }
+.playalong .question .sweep { justify-content: flex-start; }
 .play-steps { flex-wrap: wrap; }
 .play-steps li { min-width: 36px; height: 36px; padding: 0 4px; font-size: .9rem; }
 .play-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }

@@ -7,7 +7,9 @@
     "keys": "Keys & progressions",
     "ear": "Ear training",
     "phrases": "Style phrases",
-    "studio": "Studio"
+    "studio": "Studio",
+    "group": { "practice": "Practice", "learn": "Learn", "record": "Record" },
+    "short": { "fretboard": "Notes", "scales": "Scales", "chords": "Chords", "keys": "Keys", "ear": "Ear", "phrases": "Phrases", "studio": "Studio" }
   },
   "common": {
     "root": "Root",

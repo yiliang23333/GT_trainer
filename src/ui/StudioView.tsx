@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { formatSeconds, DB_FLOOR } from '../audio/studioDsp';
 import type { ChannelMode } from '../audio/studio';
 import { useStudio, type InputStatus, type Level } from './useStudio';
+import { Icon } from './Icon';
 import './studio.css';
 
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -28,7 +29,7 @@ function Meter({ level, label }: { level: Level; label: string }) {
       </div>
       <p className="meter-text" data-testid="studio-level" data-peak={Math.round(level.peakDb)}>
         {t('studio.levelText', { peak: Math.round(level.peakDb) })}
-        {level.clip && <strong className="clip" role="status"> ⚠ {t('studio.clip')}</strong>}
+        {level.clip && <strong className="clip" role="status"> <Icon name="alert" />{t('studio.clip')}</strong>}
       </p>
     </div>
   );
@@ -50,9 +51,10 @@ export function StudioView() {
       <p className="eyebrow">{t('studio.eyebrow')}</p>
       <h1>{t('studio.title')}</h1>
       <p className="hint">{t('studio.intro')}</p>
-      <p className="hint privacy">🔒 {t('studio.privacy')}</p>
+      <p className="callout privacy"><Icon name="lock" />{t('studio.privacy')}</p>
 
-      <section aria-labelledby="studio-input">
+      <div className="studio-grid">
+      <section className="panel" data-state={inputOn ? 'on' : 'idle'} aria-labelledby="studio-input">
         <h2 id="studio-input">{t('studio.input.title')}</h2>
         <p className="status-line" data-testid="studio-input-status" role="status">{t(`studio.input.status.${studio.input}`)}</p>
         {!unsupported && <div className="btn-row">
@@ -82,7 +84,7 @@ export function StudioView() {
         </>}
       </section>
 
-      <section aria-labelledby="studio-amp">
+      <section className="panel" data-state={studio.amp.enabled ? 'on' : 'idle'} aria-labelledby="studio-amp">
         <h2 id="studio-amp">{t('studio.amp.title')}</h2>
         <div className="btn-row">
           <button type="button" className="btn" aria-pressed={studio.amp.enabled} data-testid="amp-toggle" onClick={() => studio.setAmp({ ...studio.amp, enabled: !studio.amp.enabled })}>
@@ -99,9 +101,9 @@ export function StudioView() {
         <p className="hint">{t('studio.amp.hint')}</p>
       </section>
 
-      <section aria-labelledby="studio-monitor">
+      <section className="panel" data-state={studio.monitor ? 'on' : 'idle'} aria-labelledby="studio-monitor">
         <h2 id="studio-monitor">{t('studio.monitor.title')}</h2>
-        <p className="warning" role="note">🎧 {t('studio.monitor.warning')}</p>
+        <p className="warning" role="note"><Icon name="headphones" />{t('studio.monitor.warning')}</p>
         <div className="btn-row">
           <button type="button" className="btn" aria-pressed={studio.monitor} data-testid="monitor-toggle" disabled={!inputOn} onClick={() => studio.setMonitor(!studio.monitor)}>
             {t(studio.monitor ? 'studio.monitor.on' : 'studio.monitor.off')}
@@ -110,7 +112,10 @@ export function StudioView() {
         <Slider id="monitor-volume" label={t('studio.monitor.volume')} value={studio.monitorVolume} min={0} max={1} step={0.05} display={pct(studio.monitorVolume)} onChange={studio.setMonitorVolume} />
       </section>
 
-      <section aria-labelledby="studio-recorder">
+      </div>
+
+      <div className="studio-grid transport">
+      <section className="panel" data-state={studio.recording !== 'idle' ? 'live' : studio.takePlaying ? 'playing' : 'idle'} aria-labelledby="studio-recorder">
         <h2 id="studio-recorder">{t('studio.recorder.title')}</h2>
         {!inputOn && <p className="hint">{t('studio.needInput')}</p>}
         <div className="btn-row">
@@ -134,10 +139,10 @@ export function StudioView() {
         </div>}
       </section>
 
-      <section aria-labelledby="studio-looper">
+      <section className="panel" data-state={busyLoop ? 'live' : studio.loop.state === 'playing' ? 'playing' : 'idle'} aria-labelledby="studio-looper">
         <h2 id="studio-looper">{t('studio.looper.title')}</h2>
         <p className="hint">{t('studio.looper.hint')}</p>
-        <p className="status-line" data-testid="loop-state" data-state={studio.loop.state} data-layers={studio.loop.layers} data-seconds={studio.loop.seconds.toFixed(2)} role="status">
+        <p className="status-line badge" data-testid="loop-state" data-state={studio.loop.state} data-layers={studio.loop.layers} data-seconds={studio.loop.seconds.toFixed(2)} role="status">
           {t(`studio.looper.state.${studio.loop.state}`)}
           {studio.loop.layers > 0 && ` · ${t('studio.looper.info', { time: formatSeconds(studio.loop.seconds), count: studio.loop.layers })}`}
         </p>
@@ -154,9 +159,10 @@ export function StudioView() {
         </div>
         <Slider id="loop-volume" label={t('studio.looper.volume')} value={studio.loopVolume} min={0} max={1} step={0.05} display={pct(studio.loopVolume)} onChange={studio.setLoopVolume} />
       </section>
+      </div>
 
       {studio.notice && <p className="notice" role="alert" data-testid="studio-notice">{t(`studio.notice.${studio.notice}`)}</p>}
-      <p className="hint">{t('studio.limits')}</p>
+      <p className="callout">{t('studio.limits')}</p>
     </div>
   );
 }
