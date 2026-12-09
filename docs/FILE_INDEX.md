@@ -100,7 +100,7 @@
 | [src/i18n/practice.zh.json](../src/i18n/practice.zh.json) | 节拍器/跟拍/设置/统计的中文资源 |
 | [src/i18n/practice.en.json](../src/i18n/practice.en.json) | 节拍器/跟拍/设置/统计的英文资源 |
 | [src/ui/App.tsx](../src/ui/App.tsx) | 应用外壳：语言、模块导航、今日短练状态/保存、偏好持久化与存储失败提示；指板页的监听/点击模式、调音→练习、反馈与离线更新；离开指板页释放麦克风并停止节拍器 |
-| [src/ui/Nav.tsx](../src/ui/Nav.tsx) | hash 路由模块导航：空 hash 为今日，`#/fretboard` 指板；录音室有未保存音频时应用内切换先确认 |
+| [src/ui/Nav.tsx](../src/ui/Nav.tsx) | hash 路由模块导航：空 hash 为今日，`#/fretboard` 指板；录音室有未保存音频时应用内切换与浏览器后退/前进先确认，取消则恢复 `#/studio` |
 | [src/ui/ModuleView.tsx](../src/ui/ModuleView.tsx) | 按路由选择模块页面 |
 | [src/ui/Fretboard.tsx](../src/ui/Fretboard.tsx) | 带非颜色符号标记的通用指板图 |
 | [src/ui/ScalesView.tsx](../src/ui/ScalesView.tsx) | 音阶与指型页与测验 |
@@ -153,7 +153,7 @@
 | [src/ui/GoalBar.tsx](../src/ui/GoalBar.tsx) | 短练进度条与完成结果（分数、平均反应、错音、保存状态、回到今日/再练/重试） |
 | [src/ui/RecordingLibrary.tsx](../src/ui/RecordingLibrary.tsx) | 本机录音库列表：真实波形、逐条加载播放、导出 WAV、改名、确认删除与错误重试 |
 | [src/ui/TodayView.tsx](../src/ui/TodayView.tsx) | 今日首页（空 hash）：主短练入口/继续、薄弱音复练、音阶与练耳短练、快捷入口、最近完成 |
-| [src/ui/studioGuard.ts](../src/ui/studioGuard.ts) | 录音室未保存音频的离开确认标记（应用内切换确认；浏览器后退无法阻止） |
+| [src/ui/studioGuard.ts](../src/ui/studioGuard.ts) | 录音室未保存音频的离开确认标记（应用内切换与浏览器后退/前进确认；关页/刷新无法阻止） |
 | [src/ui/today.css](../src/ui/today.css) | 今日首页、短练进度条、焦点徽标与存储提示横幅样式 |
 | [tests/today.spec.ts](../tests/today.spec.ts) | E2E：今日入口与旧深链接、10 题短练完成只记一次、偏好跨刷新、Dexie v1 数据升级与薄弱音复练 |
 

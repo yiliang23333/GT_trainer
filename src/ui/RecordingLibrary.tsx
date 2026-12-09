@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { decodeWav, formatSeconds } from '../audio/studioDsp';
 import { deleteRecording, LIBRARY_EVENT, listRecordings, loadRecordingAudio, renameRecording, storageProblem, type RecordingMeta, type StorageProblem } from '../storage/db';
 import { Icon } from './Icon';
 
 interface Player {
-  prepare: () => void;
-  playClip: (id: number, samples: Float32Array, sampleRate: number) => void;
+  /** Unlocks audio inside the tap; the returned token goes stale once the Studio releases audio. */
+  prepare: () => number;
+  /** Returns false (and stays silent) for a stale token or an unmounted Studio. */
+  playClip: (id: number, samples: Float32Array, sampleRate: number, token: number) => boolean;
   stopClip: () => void;
   clipPlaying: number | null;
 }
@@ -37,6 +39,7 @@ export function RecordingLibrary({ player }: { player: Player }) {
   const [editing, setEditing] = useState<{ id: number; name: string } | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [usage, setUsage] = useState<{ used: number; quota: number } | null>(null);
+  const alive = useRef(true);
 
   const refresh = useCallback(() => {
     listRecordings().then(list => {
@@ -52,9 +55,10 @@ export function RecordingLibrary({ player }: { player: Player }) {
   }, []);
 
   useEffect(() => {
+    alive.current = true;
     refresh();
     window.addEventListener(LIBRARY_EVENT, refresh);
-    return () => window.removeEventListener(LIBRARY_EVENT, refresh);
+    return () => { alive.current = false; window.removeEventListener(LIBRARY_EVENT, refresh); };
   }, [refresh]);
 
   const fail = (id: number, action: NonNullable<Failure>['action'], error: unknown) => {
@@ -64,13 +68,15 @@ export function RecordingLibrary({ player }: { player: Player }) {
 
   const play = (item: RecordingMeta) => {
     if (player.clipPlaying === item.id) return player.stopClip();
-    player.prepare(); // unlocks audio inside the tap, before the asynchronous load
+    const token = player.prepare();
     setBusy({ id: item.id, action: 'play' });
     setFailure(null);
     loadRecordingAudio(item.id).then(wav => {
+      if (!alive.current) return;
       const { samples, sampleRate } = decodeWav(wav);
-      player.playClip(item.id, samples, sampleRate);
-    }).catch((error: unknown) => fail(item.id, 'play', error)).finally(() => setBusy(null));
+      player.playClip(item.id, samples, sampleRate, token);
+    }).catch((error: unknown) => { if (alive.current) fail(item.id, 'play', error); })
+      .finally(() => { if (alive.current) setBusy(null); });
   };
 
   const exportWav = (item: RecordingMeta) => {

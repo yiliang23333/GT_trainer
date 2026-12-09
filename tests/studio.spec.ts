@@ -213,3 +213,96 @@ test('a failed library write never shows saved, keeps WAV export and can be retr
   await expect(status).toHaveAttribute('data-state', 'saved');
   await expect(page.getByTestId('library-item')).toHaveCount(1);
 });
+test('browser Back from a Studio with an unsaved loop asks first; cancelling keeps the loop, confirming leaves', async ({ page }) => {
+  // Build real history: Studio → Ear → Studio, so Back has an in-app entry to go to.
+  await page.getByRole('navigation').getByRole('button', { name: '练耳' }).click();
+  await expect(page).toHaveURL(/#\/ear$/);
+  await page.getByRole('navigation').getByRole('button', { name: '录音室' }).click();
+  await expect(page).toHaveURL(/#\/studio$/);
+  await openInput(page);
+  const state = page.getByTestId('loop-state');
+  await page.getByRole('button', { name: '● 录循环' }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: '⟲ 闭合循环' }).click();
+  await expect(state).toHaveAttribute('data-state', 'playing');
+
+  const prompts: string[] = [];
+  page.once('dialog', dialog => { prompts.push(dialog.message()); void dialog.dismiss(); });
+  await page.goBack();
+  await expect.poll(() => prompts.length).toBe(1);
+  expect(prompts[0]).toContain('未保存');
+  await expect(page).toHaveURL(/#\/studio$/);
+  await expect(state).toHaveAttribute('data-state', 'playing');
+  await expect(state).toHaveAttribute('data-layers', '1');
+  await page.getByRole('button', { name: '■ 停止循环' }).click();
+  await expect(state).toHaveAttribute('data-state', 'stopped');
+  await page.getByRole('button', { name: '▶ 播放循环' }).click();
+  await expect(state).toHaveAttribute('data-state', 'playing');
+  expect(await page.evaluate(() => window.studioMic.track?.readyState)).toBe('live');
+
+  page.once('dialog', dialog => { prompts.push(dialog.message()); void dialog.accept(); });
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/ear$/);
+  await expect(page.getByTestId('loop-state')).toHaveCount(0);
+  expect(prompts).toHaveLength(2);
+  expect(await page.evaluate(() => window.studioMic.track?.readyState)).toBe('ended');
+});
+
+declare global {
+  interface Window {
+    audioProbe: { contexts: number; starts: number };
+    releaseAudioRead: () => void;
+  }
+}
+
+test('a library load that finishes after leaving the Studio stays silent; normal playback still works', async ({ page }) => {
+  await openInput(page);
+  await recordTake(page, 700);
+  await expect(page.getByTestId('take-save')).toHaveAttribute('data-state', 'saved');
+
+  await page.addInitScript(() => {
+    window.audioProbe = { contexts: 0, starts: 0 };
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      constructor(options?: AudioContextOptions) { super(options); window.audioProbe.contexts++; }
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...args: Parameters<AudioBufferSourceNode['start']>) {
+      window.audioProbe.starts++;
+      return start.apply(this, args);
+    };
+  });
+  await page.reload();
+  const item = page.getByTestId('library-item');
+  await expect(item).toHaveCount(1);
+
+  // Hold a readwrite transaction on the audio store so the app's read really waits until we release it.
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('gt-trainer');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const store = db.transaction('recordingAudio', 'readwrite').objectStore('recordingAudio');
+      let held = true;
+      window.releaseAudioRead = () => { held = false; };
+      const spin = () => { if (held) store.get(-1).onsuccess = spin; else db.close(); };
+      spin();
+      resolve();
+    };
+  }));
+
+  await item.getByTestId('library-play').click();
+  await expect(item.getByTestId('library-play')).toBeDisabled();
+  expect(await page.evaluate(() => window.audioProbe.contexts)).toBe(1);
+  await page.getByRole('navigation').getByRole('button', { name: '和弦', exact: true }).click();
+  await expect(page).toHaveURL(/#\/chords$/);
+  const before = await page.evaluate(() => ({ ...window.audioProbe }));
+  await page.evaluate(() => window.releaseAudioRead());
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => ({ ...window.audioProbe }))).toEqual(before);
+
+  await page.getByRole('navigation').getByRole('button', { name: '录音室' }).click();
+  await page.getByTestId('library-item').getByTestId('library-play').click();
+  await expect(page.getByTestId('library-playing')).toBeVisible();
+  expect(await page.evaluate(() => window.audioProbe.starts)).toBeGreaterThan(before.starts);
+});

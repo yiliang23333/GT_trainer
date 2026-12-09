@@ -181,8 +181,12 @@ export function useStudio() {
     setTakePlaying(true);
   }, [ensureEngine, stopTakePlayback, stopClip]);
 
-  /** Library playback (on the take bus). Call prepare in the tap first: the audio loads asynchronously. */
-  const playClip = useCallback((id: number, samples: Float32Array, sampleRate: number) => {
+  /**
+   * Library playback (on the take bus). Call prepare in the tap first and pass its token: the audio loads
+   * asynchronously, and a load that resolves after a release (module left, app hidden) must not reopen audio.
+   */
+  const playClip = useCallback((id: number, samples: Float32Array, sampleRate: number, token: number) => {
+    if (!mounted.current || token !== generation.current) return false;
     stopClip();
     stopTakePlayback();
     const studio = ensureEngine();
@@ -191,6 +195,7 @@ export function useStudio() {
     });
     clipNode.current = node;
     setClipPlaying(id);
+    return true;
   }, [ensureEngine, stopClip, stopTakePlayback]);
 
   const discardTake = useCallback(() => {
@@ -470,7 +475,7 @@ export function useStudio() {
     recording, elapsed, take, takePlaying, startTake, stopTake, playTake, stopTakePlayback, discardTake,
     takeSave, saveTake: () => { if (takeRef.current) persistTake(takeRef.current); }, unsavedTake,
     loopSave, saveLoop, unsavedLoop,
-    prepare: () => { ensureEngine(); }, playClip, stopClip, clipPlaying,
+    prepare: () => { ensureEngine(); return generation.current; }, playClip, stopClip, clipPlaying,
     takeVolume, setTakeVolume: (volume: number) => { setTakeVolumeState(volume); engine.current?.setTakeVolume(volume); },
     loop: loopView, recordLoop, closeLoop, startOverdub, stopOverdub, stopLoop, playLoop, undoLayer, clearLoop,
     loopVolume, setLoopVolume: (volume: number) => { setLoopVolumeState(volume); engine.current?.setLoopVolume(volume); }

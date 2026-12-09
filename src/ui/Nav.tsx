@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { Icon } from './Icon';
@@ -17,18 +17,30 @@ const parse = (hash: string): View => {
  * Hash-based module switch: works under the /GT_trainer/ project path and offline without a router.
  * An empty or unknown hash opens Today; the note-finding practice lives at #/fretboard.
  */
+const hashFor = (view: View) => view === 'today' ? '' : `/${view}`;
+const mayLeave = (from: View, to: View) =>
+  from !== 'studio' || to === 'studio' || !studioHasUnsaved() || window.confirm(i18next.t('library.leaveConfirm'));
+
 export function useHashView(): [View, (view: View) => void] {
   const [view, setView] = useState<View>(() => parse(window.location.hash));
+  // Updated synchronously so the hashchange caused by our own switch is recognised as a no-op.
+  const current = useRef(view);
   useEffect(() => {
-    const onChange = () => setView(parse(window.location.hash));
+    const onChange = () => {
+      const next = parse(window.location.hash);
+      if (next === current.current) return;
+      // Browser Back/Forward already moved the URL: if the user cancels, put Studio back in the address bar.
+      if (!mayLeave(current.current, next)) { window.location.hash = hashFor(current.current); return; }
+      current.current = next;
+      setView(next);
+    };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
   return [view, next => {
-    if (next === view) return;
-    // In-app switches can ask first; browser Back can't, which is why takes save automatically.
-    if (view === 'studio' && studioHasUnsaved() && !window.confirm(i18next.t('library.leaveConfirm'))) return;
-    window.location.hash = next === 'today' ? '' : `/${next}`;
+    if (next === current.current || !mayLeave(current.current, next)) return;
+    current.current = next;
+    window.location.hash = hashFor(next);
     setView(next);
     window.scrollTo({ top: 0 });
   }];
