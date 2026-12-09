@@ -86,7 +86,7 @@
     "done": "Tuned — start practice"
   },
   "footer": "Tap mode needs no microphone. Listening mode analyses the dry signal on this device only: nothing is recorded or uploaded. Enharmonic notes: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb.",
-  "footerStudio": "The Studio uses an input device only after you tap “Open input”. You start every recording and loop yourself; they stay in this device’s memory only, are never uploaded, and are lost when you close the page, so export what you want to keep.",
+  "footerStudio": "The Studio uses an input device only after you tap “Open input”. You start every recording and loop yourself. Finished takes are saved to this device’s library automatically; a loop is saved when you save a mix snapshot. Nothing is uploaded. The browser may clear site data, so export important recordings as WAV.",
   "footerTheory": "This page plays synthesised examples only; it does not use the microphone or record anything. Enharmonic notes: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb.",
   "offlineReady": "Offline practice is ready.",
   "updateReady": "An update is ready. Reloading resets this session.",

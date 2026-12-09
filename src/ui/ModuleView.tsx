@@ -6,13 +6,13 @@ import { PhrasesView } from './PhrasesView';
 import { ScalesView } from './ScalesView';
 import { StudioView } from './StudioView';
 
-/** Renders every module except the original note-finding practice, which stays in App.tsx. */
-export function ModuleView({ view }: { view: Exclude<View, 'fretboard'> }) {
+/** Renders every module except Today and the note-finding practice, which App.tsx renders itself. */
+export function ModuleView({ view, onEarAnswer }: { view: Exclude<View, 'fretboard' | 'today'>; onEarAnswer?: (correct: boolean, answer: string) => void }) {
   switch (view) {
     case 'scales': return <ScalesView />;
     case 'chords': return <ChordsView />;
     case 'keys': return <KeysView />;
-    case 'ear': return <EarView />;
+    case 'ear': return <EarView onAnswer={onEarAnswer} />;
     case 'phrases': return <PhrasesView />;
     case 'studio': return <StudioView />;
   }

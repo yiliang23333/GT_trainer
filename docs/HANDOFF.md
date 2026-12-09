@@ -1,8 +1,32 @@
 # 项目交接 / Handoff
 
-更新：2026-12-10（统一 UI 工作台；Phase 1–3 整合版已推送并部署到 Pages）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化：本地候选，线上仍为 564190b）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：统一 UI 工作台 + 发布（已推送并部署）
+## 0. 最新一轮：今日首页、本机录音库与偏好（本地候选，未推送）
+
+基线：`564190be19e9ddfb9f587a08e51c1fd49e5ce753`（main 与两个功能分支一致，已部署）。本轮只在会话分支本地提交，等待协调方审阅后再普通快进发布；线上仍是基线版本。**当前行为以本节为准**，下方 0.1 起为历史记录（其中“录音只在内存/关闭即丢失”“空 hash 打开指板”已被本节取代）。
+
+- **导航变化**：空 hash（`/GT_trainer/`）现在打开「今日 / Today」；指板找音改为 `#/fretboard`（导航“找音”）。其余深链接 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`、返回键与离线壳不变；未知 hash 也回到今日。
+- **今日首页与短练**（`src/practice/goals.ts`、`src/ui/TodayView.tsx`、`src/ui/GoalBar.tsx`）：一个主操作「开始 10 题指板短练」，另有薄弱音复练（10 题）、听我练一遍音阶（1 遍）、练耳 5 题，以及调音/自由练习/录音室/统计快捷入口与最近完成列表。开始短练会真的进入对应模块并应用设置（指板短练保留当前可用题型/范围，否则回到全范围混合），进度条显示 n / 目标，可「结束短练」，完成后显示分数、平均反应、错音与保存状态，提供回到今日/再练一组。完成记录按目标 id 写入 Dexie `practiceLog`，同一组只记一次（切语言、离开再回来、重试都不重复）；刷新会放弃未完成的短练，但已作答的题仍计入统计。今日汇总只统计今天真实作答与完成组数，不计挂机时间。
+- **薄弱音**：只用最近 60 道指板题（排除音阶步骤和和弦），至少 10 道才给结论；错误率 ≥50% 且在当前可练范围内可达的音最多取 3 个，作为焦点音（`Session.focus`）出题；数据不足或没有明显弱项时如实说明，不假装个性化。
+- **本机录音库**（Dexie v2：`recordings` 元数据 + `recordingAudio` WAV 分表，`src/storage/db.ts`、`src/ui/RecordingLibrary.tsx`、`src/ui/useStudio.ts`）：录完的非静音录音自动保存（静音录音需手动「保存到录音库」）；循环只在点击「保存到录音库」时保存**当前混音快照**（不是可继续编辑的分层工程）。只有写入事务完成后才显示「已保存」；失败显示原因（空间不足/存储不可用/写入出错）与重试，当前音频仍可回放与导出 WAV。未保存的录音被新录音替换、丢弃，或未保存的循环被清除前需二次确认；在录音室有未保存/正在录的音频时，应用内切换模块会 `confirm`（浏览器后退与 iOS 回收页面无法阻止，所以录音采用自动保存）。录音库显示名称/类型/时长、由真实样本计算的 48 点波形，支持逐条加载播放（不整库解码）、导出 WAV、改名、确认删除；可显示 `navigator.storage.estimate` 用量。不自动清理旧录音。恢复页面不会自动开麦、监听或播放。
+- **数据迁移**：Dexie v1→v2 只新增表，旧 `attempts` 原样保留（E2E 用原始 IndexedDB v1 数据验证）。「清除统计」只清练习记录与短练日志，不删录音。
+- **偏好**（`src/storage/prefs.ts`，localStorage `gt-trainer.prefs.v1`）：语言、指板作答方式（听/点）、题型、范围、严格八度，逐项校验，无效值回默认；**不保存**麦克风/监听/Studio 输入状态。写入失败（如隐私模式）显示提示但仍可练习。存储写入失败（统计/日志/录音）统一通过 `STORAGE_ERROR_EVENT` 显示横幅，不再只写 console。
+- **说明文案**：页脚与录音室提示改为“完成的录音自动存入本机录音库；只在本机、不上传；浏览器清理网站数据可能删除，重要内容请导出 WAV”。
+
+本轮验证（Windows，Node 24.24.0，Playwright Chromium，本机 4273 端口副本配置）：
+
+| 检查 | 结果 |
+|---|---|
+| `npm run test` | 20 个文件 115 项通过（新增 goals、prefs、焦点出题、decodeWav/waveformPeaks） |
+| `npm run build` | 通过（仅 alphaTab >500 kB chunk 警告） |
+| `npm run docs:check` | 同步（见 FILE_INDEX 文件数） |
+| E2E 移动（iPhone 13 视口）+ 桌面 Chromium | 70 项全部通过。新增 `tests/today.spec.ts`（空 hash→今日、旧深链接/返回；10 题短练含中途回今日再继续→结果→切语言/刷新后最近完成仍只 1 条；偏好跨刷新且不调用 getUserMedia；原始 v1 IndexedDB 数据升级后统计与薄弱音复练 F#）与 `tests/studio.spec.ts` 新增 2 项（录完自动保存→切模块→刷新→库中播放/停止→改名→导出非零 WAV→删除取消/确认；`recordingAudio` 写入抛 QuotaExceededError 时显示错误而非已保存、导出仍可用、替换需确认、恢复后重试成功），循环离开时取消确认保持播放、确认后释放输入 |
+| 视觉 | 320/390/768/1440、浅/深色、中/英：页面级横向溢出 0；截图在会话目录 `files\screens\r2-*.png`，未入库 |
+| 真实设备 | **未运行**：物理 iPhone Safari（含 IndexedDB 配额/回收、主屏幕 PWA 存储隔离）、Intel Mac、真实声卡。音频 E2E 均为伪造振荡器输入 |
+
+风险/限制：iOS 可能在存储压力或长期未用时清除网站数据（已在界面提示导出）；主屏幕 PWA 与 Safari 标签页的存储可能互相独立；录音以 16 位单声道 WAV 存储，3 分钟约 17 MB；`beforeunload` 提示在 iOS 不可靠，未依赖它保存。
+## 0.1 上一轮：统一 UI 工作台 + 发布（已推送并部署）
 
 **后续同步（README 链接）**：README 顶部加入 Web App 链接与 iPhone「添加到主屏幕」说明，状态段更新为 Phase 1–3 最小可用。该提交普通快进推送到两个功能分支，并把 `main` 从 Phase 0（8e0a446）**快进**到同一提交，`main` 现已与部署分支同步（GitHub 首页 README 显示链接）。部署仍只由 `yizu-degi-phase-one-fretboard` 触发，pages.yml 未改；无强推、无 PR。
 
@@ -27,7 +51,7 @@
 | 截图 | 会话目录 `files\screens\before-*.png` / `after-*.png`（同视口、同状态对照），未入库 |
 | 真实设备 | **未运行**：真 iPhone Safari、Intel Mac、真实声卡。所有音频 E2E 均为伪造/合成输入，不是真机音频验收 |
 
-## 0.1 上一轮：Studio、索引工具与 Phase 2 集成（已随本轮发布）
+## 0.2 更早：Studio、索引工具与 Phase 2 集成（已发布）
 
 基线：`origin/yizu-degi-phase-one-fretboard` = `2ad8d0780cd052519ecdc9a29848ffba0deb9df3`（已部署版本）。本轮在会话分支上做本地提交，作为网页集成候选，**不替换已上线版本**；未改 main、Pages 工作流或远端设置。
 
@@ -64,7 +88,7 @@ Phase 2 集成（本轮已完成，本地）：在本分支合并 `31a25ea`（Ph
 
 集成验证：`npm run test` 18 个文件 104 项通过；`npm run build` 通过（仅 chunk 警告）；`npm run docs:check` 同步（117 个文件）；E2E 56 项全部通过（移动 + 桌面 Chromium，含 integration 1×2、playalong 4×2、studio 4×2）。全部 E2E 使用伪造/合成输入，**不是真机音频验收**；听我练的和弦只支持指定 11 个开放和弦，节奏未做设备延迟校准，界面保留实验性/估算提示。
 
-## 1. 当前状态 / Current State（已部署版本）
+## 1. 已部署版本的功能说明 / Deployed Features（564190b；本轮变化见第 0 节）
 
 **Phase 1 主体已实现并合并到同一部署分支：** 指板找音（“听弹奏”监听、调音器、节拍器、跟拍、题型/范围、本地统计）与理论模块（音阶与指型、和弦构建、调内和弦与进行、练耳、原创风格乐句），通过顶部导航切换。整个 Phase 1 尚未完成（索引工具/CI、真机验收）。 远程 main 原为 Phase 0（`8e0a446a50fa55dfad5defea4f3cf42acb280904`），现已快进到与部署分支相同的最新提交。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
 

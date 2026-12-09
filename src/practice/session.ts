@@ -35,6 +35,8 @@ export interface Session {
   midi: number;
   sweep: Sweep | null;
   strictOctave: boolean;
+  /** Weak-note review: questions only ask these notes (null = any note in range). */
+  focus: NoteName[] | null;
   answered: number;
   correct: number;
   timeouts: number;
@@ -48,7 +50,7 @@ const HISTORY = 8;
 export function startSession(): Session {
   return {
     type: 'mixed', range: FULL_RANGE, question: 0, target: 'E', string: null, midi: midiAt({ string: 6, fret: 0 }), sweep: null,
-    strictOctave: false, answered: 0, correct: 0, timeouts: 0, answer: null, history: []
+    strictOctave: false, focus: null, answered: 0, correct: 0, timeouts: 0, answer: null, history: []
   };
 }
 
@@ -74,8 +76,9 @@ export function sweepNotes(range: PracticeRange): NoteName[] {
   return NOTE_NAMES.filter(note => STRINGS.every(string => positions.some(item => item.string === string && noteAt(item) === note)));
 }
 
-export function canPractice(type: QuestionType, range: PracticeRange): boolean {
-  return type === 'sweep' ? sweepNotes(range).length > 0 : rangePositions(range).length > 0;
+export function canPractice(type: QuestionType, range: PracticeRange, focus: readonly NoteName[] | null = null): boolean {
+  const allowed = (note: NoteName) => !focus || focus.includes(note);
+  return type === 'sweep' ? sweepNotes(range).some(allowed) : rangePositions(range).some(position => allowed(noteAt(position)));
 }
 
 function inRange(range: PracticeRange, position: Position): boolean {
@@ -142,9 +145,10 @@ export function setStrictOctave(session: Session, strictOctave: boolean): Sessio
 }
 
 /** Applies new practice settings and asks a fresh question without scoring the current one. */
-export function configure(session: Session, type: QuestionType, range: PracticeRange, random: number): Session {
-  if (!canPractice(type, range)) throw new RangeError(type === 'sweep' ? 'Sweep needs a note on all six strings' : 'Practice range has no positions');
-  return pickQuestion({ ...session, type, range: { ...range, strings: [...range.strings] } }, random);
+export function configure(session: Session, type: QuestionType, range: PracticeRange, random: number, focus: readonly NoteName[] | null = null): Session {
+  if (focus && focus.length === 0) throw new RangeError('Focus needs at least one note');
+  if (!canPractice(type, range, focus)) throw new RangeError(type === 'sweep' ? 'Sweep needs a note on all six strings' : 'Practice range has no positions');
+  return pickQuestion({ ...session, type, range: { ...range, strings: [...range.strings] }, focus: focus ? [...focus] : null }, random);
 }
 
 /** Moves to the next sweep step, or a new question once the current one is answered. */
@@ -165,12 +169,14 @@ export function skipQuestion(session: Session, random: number): Session {
 
 function pickQuestion(session: Session, random: number): Session {
   if (!Number.isFinite(random) || random < 0 || random >= 1) throw new RangeError('Random value must be in [0, 1)');
+  const allowed = (note: NoteName) => !session.focus || session.focus.includes(note);
   const positions = rangePositions(session.range);
-  const fresh = positions.filter(position => noteAt(position) !== session.target);
-  const candidates = fresh.length > 0 ? fresh : positions;
+  const asked = positions.filter(position => allowed(noteAt(position)));
+  const fresh = asked.filter(position => noteAt(position) !== session.target);
+  const candidates = fresh.length > 0 ? fresh : asked;
   const base = { ...session, question: session.question + 1, answer: null };
   if (session.type === 'sweep') {
-    const all = sweepNotes(session.range);
+    const all = sweepNotes(session.range).filter(allowed);
     const others = all.filter(note => note !== session.target);
     const notes = others.length > 0 ? others : all;
     const target = notes[Math.floor(random * notes.length)];

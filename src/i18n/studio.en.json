@@ -3,7 +3,7 @@
     "eyebrow": "Studio · on-device recording",
     "title": "Record & loop",
     "intro": "Pick an input your browser can use (built-in mic or audio interface), watch the level, add some amp/drive, record a take, play it back and export WAV — or record a loop and overdub on it.",
-    "privacy": "Input, effects and recordings stay on this device and are never uploaded. Leaving this page or switching apps releases the input and stops all sound; recordings are kept until the page is closed.",
+    "privacy": "Input, effects and recordings stay on this device and are never uploaded. Leaving this page or switching apps releases the input and stops all sound. Finished takes are saved to the local library below.",
     "levelText": "Peak {{peak}} dBFS",
     "clip": "Clipping! Turn down the input gain or interface gain",
     "latency": "Estimated latency about {{ms}} ms (browser-reported; overdubs are aligned with it; not yet calibrated on real devices)",
@@ -96,6 +96,53 @@
       "loopShort": "The loop was too short (under 0.25 s) and was discarded.",
       "rateChanged": "The audio device sample rate changed, so this loop cannot be overdubbed. Export or clear it and record again.",
       "released": "The page was hidden or left: input released and sound stopped. Recordings are kept."
+    }
+  },
+  "library": {
+    "title": "Library on this device",
+    "note": "Stored only in this browser on this device and never uploaded. Clearing site data or browser storage cleanup may delete it, so export important recordings as WAV. A saved loop is a snapshot of the current mix, not an editable layered project.",
+    "usage": "This site uses about {{used}} MB of a browser quota of about {{quota}} MB",
+    "loading": "Loading library…",
+    "empty": "No saved recordings yet. A finished take is saved here automatically.",
+    "kind": {
+      "take": "Take",
+      "loop": "Loop mix"
+    },
+    "defaultName": {
+      "take": "Take {{date}}",
+      "loop": "Loop {{date}}"
+    },
+    "play": "Play",
+    "stop": "Stop",
+    "playing": "Playing",
+    "export": "Export WAV",
+    "rename": "Rename",
+    "nameLabel": "Recording name",
+    "saveName": "Save name",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete this recording? This can't be undone.",
+    "retry": "Retry",
+    "saveNow": "Save to library",
+    "save": {
+      "unsaved": "Not saved to the library.",
+      "saving": "Saving on this device…",
+      "saved": "Saved to the library on this device",
+      "error": "Saving failed ({{problem}}). You can still play and export this audio as WAV."
+    },
+    "confirm": {
+      "newTake": "The current take isn't saved. A new recording will replace it.",
+      "discard": "The current take isn't saved and can't be recovered after discarding.",
+      "clearLoop": "This loop has no saved snapshot and can't be recovered after clearing.",
+      "yes": "Continue anyway"
+    },
+    "leaveConfirm": "The Studio has audio that is unsaved or still recording; leaving will lose it. Leave anyway?",
+    "error": {
+      "list": "Can't read the library ({{problem}}).",
+      "play": "Can't play this recording ({{problem}}).",
+      "export": "Can't export this recording ({{problem}}).",
+      "rename": "Renaming failed ({{problem}}).",
+      "delete": "Deleting failed ({{problem}}); the recording is still there."
     }
   }
 }

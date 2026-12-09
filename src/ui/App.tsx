@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { createTracker, rearmTracker, trackFrame, type Signal } from '../audio/tracker';
 import { noteOfMidi } from '../audio/pitch';
-import { answerHeard, answerQuestion, configure, nextQuestion, octaveOf, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, type Answer, type PracticeRange, type QuestionType } from '../practice/session';
+import { answerHeard, answerQuestion, canPractice, configure, FULL_RANGE, nextQuestion, octaveOf, rangePositions, setStrictOctave, skipQuestion, solutionsFor, startSession, type Answer, type PracticeRange, type QuestionType, type Session } from '../practice/session';
 import { DEFAULT_DRILL, type DrillConfig } from '../practice/drill';
 import { answersSince, toAttempt } from '../practice/stats';
-import { saveAttempts } from '../storage/db';
-import { midiAt, noteAt, STRINGS, type Position } from '../theory/fretboard';
+import { finishScaleGoal, recordGoal, startGoal, toCompletion, type Goal, type GoalKind } from '../practice/goals';
+import { reportStorageError, saveAttempts, saveCompletion, STORAGE_ERROR_EVENT, type StorageProblem } from '../storage/db';
+import { loadPrefs, savePrefs, type Prefs } from '../storage/prefs';
+import { midiAt, noteAt, STRINGS, type NoteName, type Position } from '../theory/fretboard';
+import { GoalBar, type GoalSave } from './GoalBar';
 import { Icon } from './Icon';
 import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
@@ -16,6 +19,7 @@ import { ModuleView } from './ModuleView';
 import { ModuleNav, useHashView } from './Nav';
 import { PracticeSettings } from './PracticeSettings';
 import { StatsPanel } from './StatsPanel';
+import { TodayView, type TodayLink } from './TodayView';
 import { TunerPanel } from './TunerPanel';
 import { useDrill } from './useDrill';
 import { useMetronome } from './useMetronome';
@@ -28,13 +32,28 @@ const AUTO_NEXT_MS = { correct: 1600, wrong: 3200 };
 
 interface Live { signal: Signal; midi: number | null; quiet: boolean }
 
+/** Restores the stored fretboard setup; parsePrefs already guarantees the range can ask the type. */
+function initialSession(prefs: Prefs): Session {
+  const { type, range, strictOctave } = prefs.fretboard;
+  const fresh = startSession();
+  // Default settings keep the fixed first question; only restored custom settings re-pick it.
+  const same = type === fresh.type && JSON.stringify(range) === JSON.stringify(fresh.range);
+  return setStrictOctave(same ? fresh : configure(fresh, type, range, Math.random()), strictOctave);
+}
+
 const newRunId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const [session, setSession] = useState(startSession);
+  const [stored] = useState(loadPrefs);
+  const [session, setSession] = useState(() => initialSession(stored.prefs));
   const [view, setView] = useHashView();
-  const [mode, setMode] = useState<Mode>('listen');
+  const [mode, setMode] = useState<Mode>(stored.prefs.fretboard.mode);
+  const [prefsFailed, setPrefsFailed] = useState(!stored.ok);
+  const [storageIssue, setStorageIssue] = useState<{ area: string; problem: StorageProblem } | null>(null);
+  const [goal, setGoal] = useState<Goal | null>(null);
+  const [goalSave, setGoalSave] = useState<GoalSave>('idle');
+  const savedGoals = useRef(new Set<string>());
   const [stage, setStage] = useState<'tuner' | 'practice'>('tuner');
   const [showStats, setShowStats] = useState(false);
   const [showPlay, setShowPlay] = useState(false);
@@ -64,6 +83,29 @@ export function App() {
   const answer = session.answer;
 
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
+  // Only non-sensitive settings are kept; microphone and monitoring always start off.
+  useEffect(() => {
+    const lang = i18n.language === 'en' ? 'en' : 'zh';
+    if (!savePrefs({ lang, fretboard: { mode, type: session.type, range: session.range, strictOctave: session.strictOctave } })) setPrefsFailed(true);
+  }, [i18n.language, mode, session.type, session.range, session.strictOctave]);
+  useEffect(() => {
+    const onIssue = (event: Event) => setStorageIssue((event as CustomEvent<{ area: string; problem: StorageProblem }>).detail);
+    window.addEventListener(STORAGE_ERROR_EVENT, onIssue);
+    return () => window.removeEventListener(STORAGE_ERROR_EVENT, onIssue);
+  }, []);
+  // A finished short practice is stored once; its id keys the record, so a retry can't double-count.
+  const persistGoal = (finished: Goal) => {
+    setGoalSave('saving');
+    saveCompletion(toCompletion(finished, Date.now())).then(() => setGoalSave('saved'), (error: unknown) => {
+      console.error('Saving practice log failed', error);
+      setGoalSave('error');
+    });
+  };
+  useEffect(() => {
+    if (!goal?.result || savedGoals.current.has(goal.id)) return;
+    savedGoals.current.add(goal.id);
+    persistGoal(goal);
+  }, [goal]);
   useEffect(() => { if (answer && mode === 'tap') nextButton.current?.focus(); }, [answer, mode]);
   useEffect(() => { if (!answer) tracker.current = rearmTracker(tracker.current); }, [answer]);
   useEffect(() => { questionStart.current = performance.now(); }, [session.question]);
@@ -75,7 +117,10 @@ export function App() {
     const last = fresh[fresh.length - 1];
     if (!last) return;
     const time = Date.now();
-    saveAttempts(fresh.map(item => toAttempt(item, { runId: runId.current, time, input: mode, timed: drill.active }))).catch((error: unknown) => console.error('Saving stats failed', error));
+    saveAttempts(fresh.map(item => toAttempt(item, { runId: runId.current, time, input: mode, timed: drill.active }))).catch((error: unknown) => reportStorageError('stats', error));
+    setGoal(current => current && (current.kind === 'fretboard' || current.kind === 'weak')
+      ? fresh.reduce((next, item) => recordGoal(next, { correct: item.correct, note: item.asked.target, reactionMs: item.reactionMs }), current)
+      : current);
     if (cues && last.kind !== 'timeout') metronome.cue(last.correct ? 'correct' : 'wrong');
   }, [session.answered]);
 
@@ -134,8 +179,53 @@ export function App() {
   };
   const changeSettings = (type: QuestionType, range: PracticeRange) => {
     runId.current = newRunId();
-    setSession(current => configure(current, type, range, Math.random()));
+    setSession(current => configure(current, type, range, Math.random(), current.focus && canPractice(type, range, current.focus) ? current.focus : null));
   };
+  const clearFocus = () => setSession(current => configure(current, current.type, current.range, Math.random()));
+  const startShort = (kind: GoalKind, focus?: NoteName[]) => {
+    const next = startGoal(kind, newRunId(), Date.now(), focus ?? null);
+    setGoal(next);
+    setGoalSave('idle');
+    setShowStats(false);
+    if (kind === 'ear') return setView('ear');
+    setShowPlay(kind === 'scale');
+    if (kind !== 'scale') {
+      runId.current = newRunId();
+      setStage('practice');
+      setSession(current => {
+        const keep = next.focus ?? null;
+        const range = canPractice(current.type, current.range, keep) ? current.range : FULL_RANGE;
+        const type = canPractice(current.type, range, keep) ? current.type : 'mixed';
+        return configure(current, type, range, Math.random(), keep);
+      });
+    }
+    setView('fretboard');
+  };
+  const exitGoal = () => {
+    if (goal?.kind === 'weak') clearFocus();
+    setGoal(null);
+  };
+  const resumeGoal = () => {
+    if (!goal) return;
+    setShowStats(false);
+    if (goal.kind === 'ear') return setView('ear');
+    setShowPlay(goal.kind === 'scale');
+    if (goal.kind !== 'scale') setStage('practice');
+    setView('fretboard');
+  };
+  const openFromToday = (link: TodayLink) => {
+    if (link === 'studio') return setView('studio');
+    setShowPlay(false);
+    setShowStats(link === 'stats');
+    if (link === 'tuner') {
+      setMode('listen');
+      setStage('tuner');
+    } else if (link === 'free') {
+      setStage('practice');
+    }
+    setView('fretboard');
+  };
+  const goalBar = goal && <GoalBar goal={goal} save={goalSave} onExit={exitGoal} onRetry={() => persistGoal(goal)} onToday={() => setView('today')} onAgain={() => startShort(goal.kind, goal.focus ?? undefined)} />;
   const changeDrill = (enabled: boolean, config: DrillConfig) => {
     if (enabled !== drillOn) runId.current = newRunId();
     setDrillOn(enabled);
@@ -181,7 +271,20 @@ export function App() {
         <ModuleNav view={view} onChange={setView} />
       </div>
       <main>
-      {view !== 'fretboard' ? <ModuleView view={view} /> : <>
+      {storageIssue && <div className="notice-banner" role="alert" data-testid="storage-issue">
+        <p><Icon name="alert" />{t(storageIssue.area === "recording" ? "storage.issueRecording" : "storage.issue", { problem: t(`storage.problem.${storageIssue.problem}`) })}</p>
+        <button type="button" className="link" onClick={() => setStorageIssue(null)}>{t("storage.dismiss")}</button>
+      </div>}
+      {prefsFailed && <div className="notice-banner" role="status" data-testid="prefs-issue">
+        <p><Icon name="alert" />{t("storage.prefs")}</p>
+        <button type="button" className="link" onClick={() => setPrefsFailed(false)}>{t("storage.dismiss")}</button>
+      </div>}
+      {view === 'today' ? <TodayView goal={goal} reachable={[...new Set(rangePositions(session.range).map(noteAt))]} onStart={startShort} onResume={resumeGoal} onOpen={openFromToday} />
+      : view !== 'fretboard' ? <>
+        {view === 'ear' && goal?.kind === 'ear' && goalBar}
+        <ModuleView view={view} onEarAnswer={goal?.kind === 'ear' ? (correct, note) => setGoal(current => current && recordGoal(current, { correct, note, reactionMs: null })) : undefined} />
+      </> : <>
+      {goal && (goal.kind === 'scale' ? showPlay : !showPlay && !showStats) && goalBar}
       {!showPlay && <div className="mode-switch" role="group" aria-label={t('mode.label')}>
         <button aria-pressed={mode === 'listen'} onClick={() => chooseMode('listen')}>{t('mode.listen')}</button>
         <button aria-pressed={mode === 'tap'} onClick={() => chooseMode('tap')}>{t('mode.tap')}</button>
@@ -191,7 +294,7 @@ export function App() {
         <button className="secondary" data-testid="open-stats" onClick={() => setShowStats(true)}><Icon name="stats" />{t('stats.open')}</button>
       </p>}
 
-      {showPlay ? <PlayAlongPanel mic={mic} metronome={metronome} onBack={() => setShowPlay(false)} onTune={() => { setShowPlay(false); setMode('listen'); setStage('tuner'); }} /> : showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
+      {showPlay ? <PlayAlongPanel key={goal?.kind === 'scale' ? goal.id : 'free'} mic={mic} metronome={metronome} onScaleDone={(steps, firstTry, missed) => setGoal(current => current && finishScaleGoal(current, steps, firstTry, missed))} onBack={() => setShowPlay(false)} onTune={() => { setShowPlay(false); setMode('listen'); setStage('tuner'); }} /> : showStats ? <StatsPanel onBack={() => setShowStats(false)} /> : mode === 'listen' && stage === 'tuner' ? <TunerPanel mic={mic} onDone={() => setStage('practice')} /> : <>
         <section className="question" aria-labelledby="question-title">
           <p className="eyebrow">{t('eyebrow')}</p>
           <h1 id="question-title">{title} <span data-testid="target" key={session.question} className="target-pop">{session.target}{session.strictOctave && <sub data-testid="target-octave">{octaveOf(session.midi)}</sub>}</span></h1>
@@ -210,6 +313,7 @@ export function App() {
           </p>}
           <p>{t(mode === 'listen' ? 'listen.instruction' : 'instruction')}</p>
           {mode === 'listen' && session.string && <p className="hint">{t('listen.stringCaveat')}</p>}
+          {session.focus && <p className="focus-badge" data-testid="focus-badge"><Icon name="target" />{t('goal.focusOn', { notes: session.focus.join(' · ') })} <button type="button" className="link inline" onClick={clearFocus}>{t('goal.focusClear')}</button></p>}
           <p className="progress" data-testid="progress">{t('progress', { answered: session.answered, correct: session.correct })}</p>
           <label className="strict">
             <input type="checkbox" checked={session.strictOctave} onChange={event => setSession(current => setStrictOctave(current, event.target.checked))} />
@@ -294,7 +398,7 @@ export function App() {
       </>}
       </>}
       <footer>
-        <p data-testid="footer-note">{t(view === 'fretboard' ? 'footer' : view === 'studio' ? 'footerStudio' : 'footerTheory')}</p>
+        <p data-testid="footer-note">{t(view === 'fretboard' || view === 'today' ? 'footer' : view === 'studio' ? 'footerStudio' : 'footerTheory')}</p>
         <p><a href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('thirdPartyNotices')}</a></p>
         {offlineReady && <p role="status">{t('offlineReady')}</p>}
         {needRefresh && <div role="status"><p>{t('updateReady')}</p><button onClick={() => {

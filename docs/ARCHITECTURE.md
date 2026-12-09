@@ -21,7 +21,7 @@
 | Practice / 练习 | 出题、会话状态、计时、判分、进度与统计 | 消费理论结果和带时间/置信度的识别事件；不直接操作 DOM |
 | UI / 界面 | 指板、谱面、练习控制、设备状态、反馈 | React；alphaTab 通过适配器消费内容，不成为理论数据源 |
 | i18n / 国际化 | zh/en 界面与内容说明翻译 | UI 文案走翻译键；领域音名/级数由理论规则负责 |
-| Storage / 存储 | 设置、练习记录、用户导入元数据、后续录音 | Dexie/IndexedDB，显式版本迁移；不等于云同步或永久备份 |
+| Storage / 存储 | 设置、练习记录、用户导入元数据、后续录音 | Dexie/IndexedDB，显式版本迁移（v1 `attempts` → v2 新增 `practiceLog`、`recordings` 元数据与 `recordingAudio` WAV 分表，旧数据保留）；偏好在 localStorage（逐项校验）；写入失败通过 `STORAGE_ERROR_EVENT` 可见；不等于云同步或永久备份 |
 
 理论引擎与 JSON 内容可独立测试和复用；未来原生端不承诺直接执行所有 Web UI/音频代码。需要适配器或桥接实现平台功能。
 
@@ -88,6 +88,7 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 录音回放 → 录音音量 → destination；循环(AudioBufferSourceNode loop) → 循环音量 → destination
 ```
 
+- 录音完成后（非静音）自动以 16 位单声道 WAV 写入 `recordingAudio`，元数据与 48 点真实波形峰值写入 `recordings`；只有事务完成才标记已保存。循环保存当前混音快照。库内播放逐条读取解码，经同一引擎的录音总线输出；离页/后台释放时一并停止。应用内切换模块前由 `studioGuard` 确认未保存音频（不依赖 beforeunload 保存）。
 - 录音记录效果后的声音（旁通即干声）；叠录按 baseLatency + outputLatency + 音轨 latency 估计对齐，未在真实设备校准。
 - `visibilitychange`(hidden)/`pagehide`/离开模块：先 flush 采集保存已录内容，再停止所有声源、停止音轨并 close 上下文；监听复位为关闭。
 - 不支持时明确提示：非安全上下文、无 getUserMedia/AudioContext、无 AudioWorklet、权限拒绝、无设备、设备占用/断开。WAV 用 Blob URL 下载；iOS 下载行为待真机核实。

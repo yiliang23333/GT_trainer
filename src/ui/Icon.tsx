@@ -1,6 +1,7 @@
 /** Small, consistent stroke icons (decorative only; meaning always comes from adjacent text). */
 const PATHS = {
   brand: 'M14 3l7 7-3 1-4 4M14 3l-1 3 5 5M13 11l-6.5 6.5a2.1 2.1 0 1 1-3-3L10 8',
+  today: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
   fretboard: 'M3 6h18M3 10h18M3 14h18M3 18h18M8 4v16M14 4v16',
   scales: 'M4 19h4v-4h4v-4h4V7h4',
   chords: 'M6 7a2 2 0 1 0 0 .01M12 12a2 2 0 1 0 0 .01M18 17a2 2 0 1 0 0 .01M4 4v16M20 4v16',
@@ -14,6 +15,9 @@ const PATHS = {
   headphones: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z',
   alert: 'M12 4l9 16H3zM12 10v4M12 17v.01',
   settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  check: 'M5 12.5l4.5 4.5L19 7',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 12v.01',
+  library: 'M5 4v16M10 4v16M14.5 4.5l5 15M4 20h16',
 } as const;
 
 export type IconName = keyof typeof PATHS;

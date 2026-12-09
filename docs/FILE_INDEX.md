@@ -1,8 +1,8 @@
-﻿# 文件索引 / File Index
+# 文件索引 / File Index
 
-更新：2026-12-10（统一 UI 工作台：设计令牌/深色主题、分组导航、Icon 组件；已推送并部署）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化；本地候选）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **118 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **128 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -79,7 +79,7 @@
 | [src/audio/chroma.ts](../src/audio/chroma.ts) | FFT 色度、平均与和弦模板余弦匹配 |
 | [src/practice/playalong.ts](../src/practice/playalong.ts) | 听我练：音阶逐音序列与判定、节奏早/在/晚估算、扫弦和弦集合与判定状态机 |
 | [src/practice/playalong.test.ts](../src/practice/playalong.test.ts) | 合成信号的音阶、起音、节奏与和弦（含 A7/D7/E7）测试 |
-| [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根，逐根须覆盖全部 6 弦否则拒绝）、练习范围、点击与听音判分、严格八度、跳过与历史 |
+| [src/practice/session.ts](../src/practice/session.ts) | 出题（混合/任意/指定弦/六弦逐根，逐根须覆盖全部 6 弦否则拒绝）、练习范围、可选焦点音（薄弱音复练）、点击与听音判分、严格八度、跳过与历史 |
 | [src/practice/session.test.ts](../src/practice/session.test.ts) | 正误判分、听音/八度/错弦、范围与逐弦覆盖测试 |
 | [src/practice/random.ts](../src/practice/random.ts) | 校验过的可注入随机选择工具 |
 | [src/practice/scaleQuiz.ts](../src/practice/scaleQuiz.ts) | 把位内音阶找音测验与判分 |
@@ -91,7 +91,7 @@
 | [src/practice/drill.ts](../src/practice/drill.ts) | 跟拍练习：每 N 拍出题、M 拍内作答、超时与反应时间 |
 | [src/practice/drill.test.ts](../src/practice/drill.test.ts) | 跟拍窗口与统计汇总测试 |
 | [src/practice/stats.ts](../src/practice/stats.ts) | 正确率、平均反应时间、最慢/最常错音汇总纯函数 |
-| [src/storage/db.ts](../src/storage/db.ts) | Dexie 数据库：保存、读取与清除练习记录 |
+| [src/storage/db.ts](../src/storage/db.ts) | Dexie 数据库（v2 兼容升级保留 v1 attempts）：练习记录、短练完成日志、本机录音库（元数据与音频分表、单条读取）、存储错误分类/事件；清除统计不删录音 |
 | [src/i18n/index.ts](../src/i18n/index.ts) | zh/en i18next 初始化，合并模块与练习工具资源 |
 | [src/i18n/zh.json](../src/i18n/zh.json) | 中文基础界面资源 |
 | [src/i18n/en.json](../src/i18n/en.json) | 英文基础界面资源 |
@@ -99,8 +99,8 @@
 | [src/i18n/en.modules.json](../src/i18n/en.modules.json) | 英文模块资源 |
 | [src/i18n/practice.zh.json](../src/i18n/practice.zh.json) | 节拍器/跟拍/设置/统计的中文资源 |
 | [src/i18n/practice.en.json](../src/i18n/practice.en.json) | 节拍器/跟拍/设置/统计的英文资源 |
-| [src/ui/App.tsx](../src/ui/App.tsx) | 应用外壳：语言、模块导航；指板页的监听/点击模式、调音→练习、反馈与离线更新；离开指板页释放麦克风并停止节拍器 |
-| [src/ui/Nav.tsx](../src/ui/Nav.tsx) | hash 路由模块导航 |
+| [src/ui/App.tsx](../src/ui/App.tsx) | 应用外壳：语言、模块导航、今日短练状态/保存、偏好持久化与存储失败提示；指板页的监听/点击模式、调音→练习、反馈与离线更新；离开指板页释放麦克风并停止节拍器 |
+| [src/ui/Nav.tsx](../src/ui/Nav.tsx) | hash 路由模块导航：空 hash 为今日，`#/fretboard` 指板；录音室有未保存音频时应用内切换先确认 |
 | [src/ui/ModuleView.tsx](../src/ui/ModuleView.tsx) | 按路由选择模块页面 |
 | [src/ui/Fretboard.tsx](../src/ui/Fretboard.tsx) | 带非颜色符号标记的通用指板图 |
 | [src/ui/ScalesView.tsx](../src/ui/ScalesView.tsx) | 音阶与指型页与测验 |
@@ -140,11 +140,21 @@
 | [src/audio/studioDsp.ts](../src/audio/studioDsp.ts) | Studio 纯函数：电平/dB、Drive/Tone 映射、WAV 编码、循环相位、叠录与混音 |
 | [src/i18n/studio.en.json](../src/i18n/studio.en.json) | Studio 英文资源 |
 | [src/i18n/studio.zh.json](../src/i18n/studio.zh.json) | Studio 中文资源 |
-| [src/ui/StudioView.tsx](../src/ui/StudioView.tsx) | Studio 页（`#/studio`）：输入、电平、Amp、监听、录音/导出与 Looper |
+| [src/ui/StudioView.tsx](../src/ui/StudioView.tsx) | Studio 页（`#/studio`）：输入、电平、Amp、监听、录音/导出与 Looper、保存状态/替换确认与本机录音库 |
 | [src/ui/studio.css](../src/ui/studio.css) | Studio 滑块、电平表与警示样式 |
-| [src/ui/useStudio.ts](../src/ui/useStudio.ts) | Studio 状态 Hook：录音、循环/叠录/撤销、音量；切后台/离页释放设备并停止声音 |
-| [tests/studio.spec.ts](../tests/studio.spec.ts) | 伪造输入流：非空录音、回放、WAV 导出、Amp 旁通差异、循环叠录、离页/后台释放 |
+| [src/ui/useStudio.ts](../src/ui/useStudio.ts) | Studio 状态 Hook：录音（完成后自动存库）、循环/叠录/撤销与混音快照保存、库内回放、音量；切后台/离页释放设备并停止声音 |
+| [tests/studio.spec.ts](../tests/studio.spec.ts) | 伪造输入流：非空录音、回放、WAV 导出、Amp 旁通差异、循环叠录、离页确认与释放、录音库保存→切模块→刷新→播放/改名/导出/删除、写入失败不报已保存与重试 |
 | [tests/integration.spec.ts](../tests/integration.spec.ts) | 跨模块：调音 → 听我练音阶 → Studio 录音/循环 → 返回练习；检查音轨释放、Studio 音频上下文关闭、统计保留与页脚说明随模块切换 |
 | [src/ui/Icon.tsx](../src/ui/Icon.tsx) | 轻量描边 SVG 图标（导航、品牌、播放、锁、耳机、警示等），aria-hidden，颜色继承 currentColor |
+| [src/practice/goals.test.ts](../src/practice/goals.test.ts) | 短练目标单测：计数/完成、音阶完成、薄弱音（排除和弦/音阶）与今日汇总 |
+| [src/practice/goals.ts](../src/practice/goals.ts) | 今日短练纯逻辑：目标（指板 10/薄弱音 10/音阶 1/练耳 5）、结果、完成记录与薄弱音/今日进度计算 |
+| [src/storage/prefs.test.ts](../src/storage/prefs.test.ts) | 偏好解析/降级与存储错误分类单测 |
+| [src/storage/prefs.ts](../src/storage/prefs.ts) | localStorage 非敏感偏好（语言、指板模式/题型/范围/严格八度）逐项校验；不保存麦克风/监听状态 |
+| [src/ui/GoalBar.tsx](../src/ui/GoalBar.tsx) | 短练进度条与完成结果（分数、平均反应、错音、保存状态、回到今日/再练/重试） |
+| [src/ui/RecordingLibrary.tsx](../src/ui/RecordingLibrary.tsx) | 本机录音库列表：真实波形、逐条加载播放、导出 WAV、改名、确认删除与错误重试 |
+| [src/ui/TodayView.tsx](../src/ui/TodayView.tsx) | 今日首页（空 hash）：主短练入口/继续、薄弱音复练、音阶与练耳短练、快捷入口、最近完成 |
+| [src/ui/studioGuard.ts](../src/ui/studioGuard.ts) | 录音室未保存音频的离开确认标记（应用内切换确认；浏览器后退无法阻止） |
+| [src/ui/today.css](../src/ui/today.css) | 今日首页、短练进度条、焦点徽标与存储提示横幅样式 |
+| [tests/today.spec.ts](../tests/today.spec.ts) | E2E：今日入口与旧深链接、10 题短练完成只记一次、偏好跨刷新、Dexie v1 数据升级与薄弱音复练 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

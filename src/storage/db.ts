@@ -1,13 +1,39 @@
 import Dexie, { type Table } from 'dexie';
+import type { Completion } from '../practice/goals';
 import type { Attempt } from '../practice/stats';
 
 export interface StoredAttempt extends Attempt { id?: number }
+export type RecordingKind = 'take' | 'loop';
+/** Library listing data only; the audio lives in `recordingAudio` and is read one item at a time. */
+export interface RecordingMeta {
+  id: number;
+  name: string;
+  kind: RecordingKind;
+  createdAt: number;
+  seconds: number;
+  sampleRate: number;
+  peakDb: number;
+  /** Small waveform computed from the real samples when saved. */
+  peaks: number[];
+  bytes: number;
+}
+interface RecordingAudio { id: number; wav: ArrayBuffer }
 
 class TrainerDb extends Dexie {
   attempts!: Table<StoredAttempt, number>;
+  recordings!: Table<RecordingMeta, number>;
+  recordingAudio!: Table<RecordingAudio, number>;
+  practiceLog!: Table<Completion, string>;
   constructor() {
     super('gt-trainer');
     this.version(1).stores({ attempts: '++id, runId, time' });
+    // v2 only adds tables; existing attempts are kept as they are.
+    this.version(2).stores({
+      attempts: '++id, runId, time',
+      recordings: '++id, createdAt',
+      recordingAudio: 'id',
+      practiceLog: 'id, completedAt'
+    });
   }
 }
 
@@ -17,7 +43,30 @@ function open(): TrainerDb {
   return db;
 }
 
-/** Only judged answers are stored, on this device. Audio is never stored. */
+export type StorageProblem = 'quota' | 'unavailable' | 'failed';
+
+/** Maps IndexedDB/Dexie failures to what the user can act on. */
+export function storageProblem(error: unknown): StorageProblem {
+  const names = new Set<string>();
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth++) {
+    const item = current as { name?: unknown; inner?: unknown };
+    if (typeof item.name === 'string') names.add(item.name);
+    current = item.inner;
+  }
+  if (names.has('QuotaExceededError')) return 'quota';
+  if (['MissingAPIError', 'OpenFailedError', 'DatabaseClosedError', 'InvalidStateError', 'SecurityError', 'UnknownError', 'VersionError'].some(name => names.has(name))) return 'unavailable';
+  return 'failed';
+}
+
+/** Every store failure is announced so the UI can show it; practice itself keeps working. */
+export const STORAGE_ERROR_EVENT = 'gt-storage-error';
+export function reportStorageError(area: 'stats' | 'log' | 'recording', error: unknown): void {
+  console.error(`Saving ${area} failed`, error);
+  window.dispatchEvent(new CustomEvent(STORAGE_ERROR_EVENT, { detail: { area, problem: storageProblem(error) } }));
+}
+
+/** Only judged answers are stored, on this device. */
 export async function saveAttempts(attempts: readonly Attempt[]): Promise<void> {
   if (attempts.length > 0) await open().attempts.bulkAdd(attempts.map(attempt => ({ ...attempt })));
 }
@@ -28,6 +77,61 @@ export async function loadAttempts(limit = 5000): Promise<Attempt[]> {
   return rows.reverse().map(({ id: _id, ...attempt }) => attempt);
 }
 
+/** Clears practice answers and completed short practices; recordings are never touched here. */
 export async function clearAttempts(): Promise<void> {
-  await open().attempts.clear();
+  const store = open();
+  await store.transaction('rw', store.attempts, store.practiceLog, async () => {
+    await store.attempts.clear();
+    await store.practiceLog.clear();
+  });
+}
+
+/** Keyed by the goal id, so saving the same completion twice cannot count it twice. */
+export async function saveCompletion(completion: Completion): Promise<void> {
+  await open().practiceLog.put({ ...completion });
+}
+
+export async function loadCompletions(limit = 50): Promise<Completion[]> {
+  return open().practiceLog.orderBy('completedAt').reverse().limit(limit).toArray();
+}
+
+// ---- recording library ----
+export const LIBRARY_EVENT = 'gt-library-changed';
+const changed = () => window.dispatchEvent(new Event(LIBRARY_EVENT));
+
+/** Writes metadata and audio in one transaction; resolves only after both are stored. */
+export async function saveRecording(meta: Omit<RecordingMeta, 'id'>, wav: ArrayBuffer): Promise<number> {
+  const store = open();
+  const id = await store.transaction('rw', store.recordings, store.recordingAudio, async () => {
+    const created = await store.recordings.add(meta as RecordingMeta);
+    await store.recordingAudio.add({ id: created, wav });
+    return created;
+  });
+  changed();
+  return id;
+}
+
+export async function listRecordings(): Promise<RecordingMeta[]> {
+  return open().recordings.orderBy('createdAt').reverse().toArray();
+}
+
+export async function loadRecordingAudio(id: number): Promise<ArrayBuffer> {
+  const row = await open().recordingAudio.get(id);
+  if (!row) throw new Error('Recording audio missing');
+  return row.wav;
+}
+
+export async function renameRecording(id: number, name: string): Promise<void> {
+  const updated = await open().recordings.update(id, { name });
+  if (updated !== 1) throw new Error('Recording missing');
+  changed();
+}
+
+export async function deleteRecording(id: number): Promise<void> {
+  const store = open();
+  await store.transaction('rw', store.recordings, store.recordingAudio, async () => {
+    await store.recordings.delete(id);
+    await store.recordingAudio.delete(id);
+  });
+  changed();
 }

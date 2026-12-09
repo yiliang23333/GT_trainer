@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { captureRange, DEFAULT_AMP, StudioEngine, studioError, studioSupportProblem, type AmpSettings, type CaptureRange, type ChannelMode, type InputInfo, type StudioError } from '../audio/studio';
-import { concatChunks, encodeWav, loopPhase, MAX_TAKE_SECONDS, measure, MIN_LOOP_SECONDS, mixLayers, overdubInto, toDb } from '../audio/studioDsp';
+import { concatChunks, encodeWav, loopPhase, MAX_TAKE_SECONDS, measure, MIN_LOOP_SECONDS, mixLayers, overdubInto, toDb, waveformPeaks } from '../audio/studioDsp';
+import { reportStorageError, saveRecording, storageProblem, type RecordingKind, type StorageProblem } from '../storage/db';
+import { setStudioUnsaved } from './studioGuard';
 
 export type InputStatus = 'off' | 'starting' | 'on' | 'paused' | 'ended' | StudioError;
 export type LoopState = 'empty' | 'recording' | 'playing' | 'overdub' | 'stopped';
@@ -9,6 +11,8 @@ export interface Take { seconds: number; peakDb: number; rmsDb: number; url: str
 export interface LoopView { state: LoopState; seconds: number; layers: number; url: string | null }
 export interface Level { peakDb: number; rmsDb: number; clip: boolean }
 export interface Device { deviceId: string; label: string }
+/** Library state of the current take or loop mix: only saved means the write really finished. */
+export interface SaveStatus { state: 'unsaved' | 'saving' | 'saved' | 'error'; problem?: StorageProblem }
 
 interface LoopData { layers: Float32Array[]; length: number; sampleRate: number; startFrame: number; node: AudioBufferSourceNode | null; url: string | null }
 interface Active { range: CaptureRange; finish: () => void }
@@ -16,8 +20,15 @@ interface Active { range: CaptureRange; finish: () => void }
 const SILENT_DB = -70;
 const wavUrl = (data: Float32Array, sampleRate: number) => URL.createObjectURL(new Blob([encodeWav(data, sampleRate)], { type: 'audio/wav' }));
 
+/** Stores audio in the local library; the name stays empty until the user renames it. */
+function storeAudio(kind: RecordingKind, data: Float32Array, sampleRate: number): Promise<number> {
+  const wav = encodeWav(data, sampleRate);
+  return saveRecording({ name: '', kind, createdAt: Date.now(), seconds: data.length / sampleRate, sampleRate, peakDb: toDb(measure(data).peak), peaks: waveformPeaks(data), bytes: wav.byteLength }, wav);
+}
+
 /**
- * Owns the Studio audio engine. Everything stays in memory on this device; nothing is uploaded.
+ * Owns the Studio audio engine. Audio stays on this device and is never uploaded: finished takes are
+ * saved to the local library automatically, a loop mix only when the user saves a snapshot.
  * Hiding the page or leaving the module releases the input, stops every sound and closes the
  * AudioContext; recorded audio is kept and can be played again after a new tap.
  */
@@ -42,6 +53,12 @@ export function useStudio() {
   const [take, setTake] = useState<Take | null>(null);
   const [takePlaying, setTakePlaying] = useState(false);
   const [loopView, setLoopView] = useState<LoopView>({ state: 'empty', seconds: 0, layers: 0, url: null });
+  const [takeSave, setTakeSave] = useState<SaveStatus>({ state: 'unsaved' });
+  const [loopSave, setLoopSave] = useState<SaveStatus>({ state: 'unsaved' });
+  const [clipPlaying, setClipPlaying] = useState<number | null>(null);
+  const clipNode = useRef<AudioBufferSourceNode | null>(null);
+  const loopVersion = useRef(0);
+  const mounted = useRef(true);
   const takeRef = useRef<Take | null>(null);
   const takeNode = useRef<AudioBufferSourceNode | null>(null);
   const takeCapture = useRef<Active | null>(null);
@@ -83,6 +100,18 @@ export function useStudio() {
   }, []);
 
   // ---- take recorder ----
+  /** A failure after the take was replaced or the module closed still reaches the app-wide notice. */
+  const persistTake = useCallback((target: Take) => {
+    setTakeSave({ state: 'saving' });
+    storeAudio('take', target.data, target.sampleRate).then(() => {
+      if (takeRef.current === target) setTakeSave({ state: 'saved' });
+    }, (error: unknown) => {
+      if (!mounted.current || takeRef.current !== target) { reportStorageError('recording', error); return; }
+      console.error('Saving take failed', error);
+      setTakeSave({ state: 'error', problem: storageProblem(error) });
+    });
+  }, []);
+
   const finishTake = useCallback((chunks: Float32Array[], sampleRate: number) => {
     takeCapture.current = null;
     setRecording('idle');
@@ -93,8 +122,10 @@ export function useStudio() {
     const next: Take = { seconds: data.length / sampleRate, peakDb: toDb(peak), rmsDb: toDb(rms), url: wavUrl(data, sampleRate), sampleRate, data };
     takeRef.current = next;
     setTake(next);
-    if (next.peakDb < SILENT_DB) setNotice('takeSilent');
-  }, []);
+    // A silent take is kept on screen but only saved if the user asks for it.
+    if (next.peakDb < SILENT_DB) { setNotice('takeSilent'); setTakeSave({ state: 'unsaved' }); }
+    else persistTake(next);
+  }, [persistTake]);
 
   const startTake = useCallback(() => {
     const current = engine.current;
@@ -130,17 +161,37 @@ export function useStudio() {
     setTakePlaying(false);
   }, []);
 
+  const stopClip = useCallback(() => {
+    const node = clipNode.current;
+    clipNode.current = null;
+    if (node) { node.onended = null; try { node.stop(); } catch { /* not started */ } }
+    setClipPlaying(null);
+  }, []);
+
   const playTake = useCallback(() => {
     const current = takeRef.current;
     if (!current) return;
     stopTakePlayback();
+    stopClip();
     const studio = ensureEngine();
     const node = studio.play(studio.buffer(current.data, current.sampleRate), 'take', studio.context.currentTime + 0.02, 0, () => {
       if (takeNode.current === node) { takeNode.current = null; setTakePlaying(false); }
     });
     takeNode.current = node;
     setTakePlaying(true);
-  }, [ensureEngine, stopTakePlayback]);
+  }, [ensureEngine, stopTakePlayback, stopClip]);
+
+  /** Library playback (on the take bus). Call prepare in the tap first: the audio loads asynchronously. */
+  const playClip = useCallback((id: number, samples: Float32Array, sampleRate: number) => {
+    stopClip();
+    stopTakePlayback();
+    const studio = ensureEngine();
+    const node = studio.play(studio.buffer(samples, sampleRate), 'take', studio.context.currentTime + 0.02, 0, () => {
+      if (clipNode.current === node) { clipNode.current = null; setClipPlaying(null); }
+    });
+    clipNode.current = node;
+    setClipPlaying(id);
+  }, [ensureEngine, stopClip, stopTakePlayback]);
 
   const discardTake = useCallback(() => {
     stopTakePlayback();
@@ -174,6 +225,23 @@ export function useStudio() {
     if (!data) return;
     if (data.url) URL.revokeObjectURL(data.url);
     data.url = wavUrl(mixLayers(data.layers, data.length), data.sampleRate);
+    loopVersion.current++;
+    setLoopSave({ state: 'unsaved' });
+  }, []);
+
+  /** Saves the current mix as one recording; the layers themselves are not a saved project. */
+  const saveLoop = useCallback(() => {
+    const data = loop.current;
+    if (!data || loopState.current === 'recording' || loopState.current === 'overdub') return;
+    const version = loopVersion.current;
+    setLoopSave({ state: 'saving' });
+    storeAudio('loop', mixLayers(data.layers, data.length), data.sampleRate).then(() => {
+      if (loop.current === data && loopVersion.current === version) setLoopSave({ state: 'saved' });
+    }, (error: unknown) => {
+      if (!mounted.current || loop.current !== data) { reportStorageError('recording', error); return; }
+      console.error('Saving loop failed', error);
+      setLoopSave({ state: 'error', problem: storageProblem(error) });
+    });
   }, []);
 
   const recordLoop = useCallback(() => {
@@ -333,6 +401,7 @@ export function useStudio() {
     generation.current++;
     flushCaptures();
     stopTakePlayback();
+    stopClip();
     stopLoopNode();
     if (loop.current && loopState.current === 'playing') publishLoop('stopped');
     const studio = engine.current;
@@ -342,9 +411,10 @@ export function useStudio() {
     setLevel({ peakDb: -90, rmsDb: -90, clip: false });
     setInput(current => (current === 'on' || current === 'starting') ? (reason ?? 'off') : current);
     if (reason && studio) setNotice('released');
-  }, [flushCaptures, publishLoop, stopLoopNode, stopTakePlayback]);
+  }, [flushCaptures, publishLoop, stopClip, stopLoopNode, stopTakePlayback]);
 
   useEffect(() => {
+    mounted.current = true;
     const onHidden = () => { if (document.visibilityState === 'hidden' && engine.current) release('paused'); };
     const onPageHide = () => { if (engine.current) release('paused'); };
     document.addEventListener('visibilitychange', onHidden);
@@ -355,6 +425,7 @@ export function useStudio() {
       window.removeEventListener('pagehide', onPageHide);
       navigator.mediaDevices?.removeEventListener?.('devicechange', refreshDevices);
       release(null);
+      mounted.current = false;
       if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
       if (loop.current?.url) URL.revokeObjectURL(loop.current.url);
     };
@@ -381,6 +452,12 @@ export function useStudio() {
     return () => cancelAnimationFrame(request);
   }, [input]);
 
+  const unsavedTake = take !== null && (takeSave.state === 'unsaved' || takeSave.state === 'error');
+  const unsavedLoop = loopView.state !== 'empty' && (loopSave.state === 'unsaved' || loopSave.state === 'error');
+  const unsaved = unsavedTake || unsavedLoop || recording !== 'idle' || loopView.state === 'recording' || loopView.state === 'overdub';
+  useEffect(() => { setStudioUnsaved(unsaved); }, [unsaved]);
+  useEffect(() => () => setStudioUnsaved(false), []);
+
   return {
     input, info, devices, latency, level, notice,
     openInput, closeInput,
@@ -391,6 +468,9 @@ export function useStudio() {
     setMonitor: (on: boolean) => { setMonitorState(on); engine.current?.setMonitor(on, monitorVolume); },
     setMonitorVolume: (volume: number) => { setMonitorVolumeState(volume); engine.current?.setMonitor(monitor, volume); },
     recording, elapsed, take, takePlaying, startTake, stopTake, playTake, stopTakePlayback, discardTake,
+    takeSave, saveTake: () => { if (takeRef.current) persistTake(takeRef.current); }, unsavedTake,
+    loopSave, saveLoop, unsavedLoop,
+    prepare: () => { ensureEngine(); }, playClip, stopClip, clipPlaying,
     takeVolume, setTakeVolume: (volume: number) => { setTakeVolumeState(volume); engine.current?.setTakeVolume(volume); },
     loop: loopView, recordLoop, closeLoop, startOverdub, stopOverdub, stopLoop, playLoop, undoLayer, clearLoop,
     loopVolume, setLoopVolume: (volume: number) => { setLoopVolumeState(volume); engine.current?.setLoopVolume(volume); }

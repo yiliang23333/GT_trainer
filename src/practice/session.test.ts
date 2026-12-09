@@ -76,6 +76,17 @@ it('limits questions to the chosen strings, frets and natural notes', () => {
   expect(() => configure(startSession(), 'mixed', { strings: [], minFret: 0, maxFret: 12, naturalsOnly: false }, 0)).toThrow(RangeError);
 });
 
+it('only asks focus notes during a weak-note review and rejects unreachable focus', () => {
+  let session = configure(startSession(), 'mixed', FULL_RANGE, 0.5, ['F#', 'C']);
+  for (let index = 0; index < 30; index++) {
+    expect(['F#', 'C']).toContain(session.target);
+    session = nextQuestion(answerQuestion(session, solutionsFor(session)[0]!), index / 30);
+  }
+  expect(configure(session, 'mixed', FULL_RANGE, 0).focus).toBeNull();
+  expect(() => configure(startSession(), 'mixed', { ...FULL_RANGE, naturalsOnly: true }, 0, ['F#'])).toThrow(RangeError);
+  expect(() => configure(startSession(), 'mixed', FULL_RANGE, 0, [])).toThrow(RangeError);
+});
+
 it('sweeps one note over every string low to high, judged by exact MIDI', () => {
   let session = configure(startSession(), 'sweep', FULL_RANGE, 0);
   const target = session.target;

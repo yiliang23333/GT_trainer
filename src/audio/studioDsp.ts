@@ -86,6 +86,35 @@ export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffe
   return buffer;
 }
 
+/** Reads back a WAV written by `encodeWav` (16-bit PCM mono); anything else is rejected, not guessed. */
+export function decodeWav(buffer: ArrayBuffer): { samples: Float32Array; sampleRate: number } {
+  const view = new DataView(buffer);
+  const text = (offset: number) => String.fromCharCode(view.getUint8(offset), view.getUint8(offset + 1), view.getUint8(offset + 2), view.getUint8(offset + 3));
+  if (buffer.byteLength < 44 || text(0) !== 'RIFF' || text(8) !== 'WAVE' || text(12) !== 'fmt ' || text(36) !== 'data') throw new RangeError('Not a GT Trainer WAV');
+  if (view.getUint16(20, true) !== 1 || view.getUint16(22, true) !== 1 || view.getUint16(34, true) !== 16) throw new RangeError('Only 16-bit PCM mono WAV is supported');
+  const sampleRate = view.getUint32(24, true);
+  const count = Math.min(view.getUint32(40, true), buffer.byteLength - 44) >> 1;
+  const samples = new Float32Array(count);
+  for (let index = 0; index < count; index++) {
+    const value = view.getInt16(44 + index * 2, true);
+    samples[index] = value < 0 ? value / 0x8000 : value / 0x7fff;
+  }
+  return { samples, sampleRate };
+}
+
+/** Peak magnitude per bucket (0–1), for a small waveform drawn from the real recording. */
+export function waveformPeaks(samples: Float32Array, buckets = 48): number[] {
+  if (!Number.isInteger(buckets) || buckets < 1) throw new RangeError('Buckets must be a positive integer');
+  if (samples.length === 0) return [];
+  const size = samples.length / buckets;
+  return Array.from({ length: buckets }, (_, bucket) => {
+    let peak = 0;
+    const end = Math.min(samples.length, Math.round((bucket + 1) * size));
+    for (let index = Math.round(bucket * size); index < end; index++) peak = Math.max(peak, Math.abs(samples[index] ?? 0));
+    return Math.round(Math.min(1, peak) * 1000) / 1000;
+  });
+}
+
 /**
  * Loop sample that was sounding when the player produced input captured at `frame`:
  * the capture is late by the round-trip (output + input) latency.

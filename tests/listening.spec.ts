@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => {
       return destination.stream;
     };
   });
-  await page.goto('./');
+  await page.goto('./#/fretboard');
 });
 
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

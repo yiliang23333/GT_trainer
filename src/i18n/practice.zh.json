@@ -70,7 +70,7 @@
     "open": "练习统计",
     "title": "练习统计",
     "back": "返回练习",
-    "local": "记录只保存在本机浏览器（IndexedDB），不含录音，不会上传。",
+    "local": "记录只保存在本机浏览器（IndexedDB），不会上传。清除统计也会清除短练记录，但不会删除录音库。",
     "loading": "读取中……",
     "loadError": "无法读取本地统计。",
     "empty": "还没有记录。完成几道题后再来看看。",
@@ -91,10 +91,13 @@
     "misses": "失误",
     "averageCol": "平均反应",
     "clear": "清除统计",
-    "confirmClear": "确认清除全部统计",
+    "confirmClear": "确认清除统计与短练记录",
     "cancel": "取消",
     "timing": "听我练节奏（估算）：早 {{early}} · 在拍 {{on}} · 晚 {{late}}",
-    "kind": { "scale": "音阶", "chord": "和弦" }
+    "kind": {
+      "scale": "音阶",
+      "chord": "和弦"
+    }
   },
   "play": {
     "open": "听我练：音阶/和弦",
@@ -103,7 +106,10 @@
     "intro": "开麦后弹出提示的音或扫弦和弦，App 听到后逐个判断。建议先调准音。",
     "tune": "去调音器",
     "tabLabel": "练习内容",
-    "tab": { "scale": "音阶逐音", "chord": "扫弦和弦" },
+    "tab": {
+      "scale": "音阶逐音",
+      "chord": "扫弦和弦"
+    },
     "noMic": "麦克风未开启时不会判分。无法使用麦克风时，可回到指板练习用“点击作答”模式。",
     "signal": {
       "silent": "没有听到声音",
@@ -118,7 +124,13 @@
     "scaleTitle": "音阶逐音",
     "root": "主音",
     "scale": "音阶",
-    "scales": { "major": "大调", "naturalMinor": "自然小调", "majorPentatonic": "大调五声", "minorPentatonic": "小调五声", "blues": "布鲁斯音阶" },
+    "scales": {
+      "major": "大调",
+      "naturalMinor": "自然小调",
+      "majorPentatonic": "大调五声",
+      "minorPentatonic": "小调五声",
+      "blues": "布鲁斯音阶"
+    },
     "steps": "音阶进度",
     "playNote": "弹：",
     "position": "参考位置：{{position}}（第 {{step}}/{{total}} 个音）",
@@ -156,5 +168,75 @@
       "节奏早/晚只是估算：没有做输入/输出延迟校准，结果受设备影响。",
       "以上只在合成信号和桌面浏览器中测试，尚未在 iPhone 和真吉他上验证。"
     ]
+  },
+  "goal": {
+    "kind": {
+      "fretboard": "指板找音 10 题",
+      "weak": "薄弱音复练",
+      "scale": "听我练：一遍音阶",
+      "ear": "练耳 5 题"
+    },
+    "running": "正在进行：{{name}}",
+    "count": "{{done}} / {{target}}",
+    "scaleHint": "弹完整条音阶即完成（需开启麦克风）",
+    "exit": "结束短练",
+    "focus": "只考这些音：{{notes}}",
+    "focusOn": "重点音：{{notes}}",
+    "focusClear": "取消重点",
+    "doneTitle": "完成：{{name}}",
+    "score": "答对 {{correct}} / {{total}}（{{percent}}%）",
+    "average": "答对时平均反应 {{ms}} 毫秒",
+    "missed": "这次没答对：{{notes}}",
+    "noMisses": "这次没有错。",
+    "save": {
+      "idle": "",
+      "saving": "正在保存到本机……",
+      "saved": "已保存到本机练习记录。",
+      "error": "没能保存这次结果（本机存储不可用或已满）。结果仍显示在这里，可以重试。"
+    },
+    "toToday": "回到今日",
+    "again": "再练一组",
+    "retry": "重试保存"
+  },
+  "today": {
+    "eyebrow": "今日",
+    "title": "今天练什么？",
+    "mainText": "一组 {{count}} 题的指板找音，点击或弹奏作答，几分钟就能完成。",
+    "start": "开始 {{count}} 题指板短练",
+    "resumeText": "{{name}} 进行中：{{done}} / {{target}}",
+    "resume": "继续短练",
+    "loading": "读取本机记录……",
+    "loadError": "无法读取本机记录，仍可直接练习。",
+    "retry": "重试",
+    "progress": "今天：完成 {{completions}} 组短练 · 作答 {{answers}} 次 · 答对 {{correct}} 次",
+    "emptyToday": "今天还没有练习记录。",
+    "shortTitle": "短练",
+    "weakNeed": "还需要再答 {{need}} 道指板题才能找出薄弱音（当前 {{have}} 道）。",
+    "weakNone": "最近 {{checked}} 道指板题里没有明显的薄弱音。",
+    "weakNotes": "最近 {{checked}} 道里较常错：{{notes}}",
+    "weakStart": "复练这些音 {{count}} 题",
+    "scaleText": "按指板位置弹一遍音阶，App 逐音判断。需要开启麦克风，结果是实验性的。",
+    "scaleStart": "开始一遍音阶",
+    "earText": "App 播放，你选答案；答满 {{count}} 题完成。",
+    "earStart": "开始练耳 {{count}} 题",
+    "quickTitle": "常用",
+    "tuner": "调音器",
+    "free": "自由练习",
+    "studio": "录音室与录音库",
+    "recentTitle": "最近完成",
+    "recentScore": "{{correct}} / {{total}}",
+    "recentEmpty": "还没有完成的短练。完成一组后会显示在这里。",
+    "localNote": "进度只保存在本机浏览器，不上传。中途刷新页面会放弃未完成的短练，已作答的题仍计入统计。"
+  },
+  "storage": {
+    "issue": "本机保存失败（{{problem}}）。可以继续练习，但刚才的记录可能没有保存。",
+    "problem": {
+      "quota": "存储空间不足",
+      "unavailable": "浏览器存储不可用",
+      "failed": "写入出错"
+    },
+    "prefs": "无法在本机保存偏好设置（例如隐私模式）。可以继续使用，刷新后会恢复默认。",
+    "dismiss": "知道了",
+    "issueRecording": "录音未能保存到本机（{{problem}}）。其他功能仍可使用。"
   }
 }

@@ -19,7 +19,7 @@ const settings = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#/fretboard');
   await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
 });
 

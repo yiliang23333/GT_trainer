@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { concatChunks, driveCurve, driveGain, encodeWav, formatSeconds, loopPhase, measure, mixLayers, overdubInto, toDb, toneCutoff } from './studioDsp';
+import { concatChunks, decodeWav, driveCurve, driveGain, encodeWav, formatSeconds, loopPhase, measure, mixLayers, overdubInto, toDb, toneCutoff, waveformPeaks } from './studioDsp';
 
 describe('studio DSP', () => {
+  it('reads back its own WAV for library playback and rejects other formats', () => {
+    const source = new Float32Array([0, 0.5, -0.5, 1, -1]);
+    const { samples, sampleRate } = decodeWav(encodeWav(source, 44100));
+    expect(sampleRate).toBe(44100);
+    expect(samples.length).toBe(5);
+    source.forEach((value, index) => expect(samples[index]).toBeCloseTo(value, 3));
+    expect(() => decodeWav(new ArrayBuffer(10))).toThrow(RangeError);
+  });
+
+  it('builds waveform peaks per bucket from real samples', () => {
+    const samples = new Float32Array(100);
+    samples[10] = -0.8;
+    samples[90] = 0.3;
+    const peaks = waveformPeaks(samples, 4);
+    expect(peaks).toEqual([0.8, 0, 0, 0.3]);
+    expect(waveformPeaks(new Float32Array(), 4)).toEqual([]);
+  });
+
   it('measures peak/RMS and converts to dBFS with a floor', () => {
     const { peak, rms } = measure(new Float32Array([0.5, -1, 0.5, 0]));
     expect(peak).toBe(1);

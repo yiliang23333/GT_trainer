@@ -22,7 +22,8 @@ function firstRandom(): () => number {
 
 const EMPTY_SCORE: EarScore = { answered: 0, correct: 0, streak: 0 };
 
-export function EarView() {
+/** onAnswer lets a running short practice count each first answer. */
+export function EarView({ onAnswer }: { onAnswer?: (correct: boolean, answer: string) => void } = {}) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<EarMode>('interval');
   const [question, setQuestion] = useState<EarQuestion>(() => createEarQuestion('interval', firstRandom()));
@@ -46,6 +47,7 @@ export function EarView() {
     if (picked) return;
     setPicked(option);
     setScores(current => ({ ...current, [mode]: recordAnswer(current[mode], option === question.answer) }));
+    onAnswer?.(option === question.answer, question.answer);
   };
   const info = explain(question);
   const correct = picked === question.answer;

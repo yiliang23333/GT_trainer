@@ -112,7 +112,15 @@ test('records a loop, overdubs a layer, stops, plays and releases the input when
   await expect(state).toHaveAttribute('data-state', 'playing');
   await expect(page.getByTestId('loop-export')).toHaveAttribute('download', /^gt-loop-.*\.wav$/);
 
+  // The loop mix was never saved, so switching modules asks first; cancelling keeps the Studio running.
+  const prompts: string[] = [];
+  page.once('dialog', dialog => { prompts.push(dialog.message()); void dialog.dismiss(); });
   await page.getByRole('navigation').getByRole('button', { name: '练耳' }).click();
+  await expect(state).toHaveAttribute('data-state', 'playing');
+  expect(prompts[0]).toContain('未保存');
+  page.once('dialog', dialog => void dialog.accept());
+  await page.getByRole('navigation').getByRole('button', { name: '练耳' }).click();
+  await expect(page).toHaveURL(/#\/ear$/);
   expect(await page.evaluate(() => window.studioMic.track?.readyState)).toBe('ended');
 });
 
@@ -128,4 +136,80 @@ test('releases the input and stops sound when the page is hidden', async ({ page
   await expect(page.getByTestId('studio-input-status')).toHaveText('页面切到后台或离开，输入已释放；点击重新开启。');
   expect(await page.evaluate(() => window.studioMic.track?.readyState)).toBe('ended');
   await expect(page.getByTestId('monitor-toggle')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('saves a finished take to the library, keeps it across module switch and reload, then plays, renames, exports and deletes', async ({ page }) => {
+  await expect(page.getByTestId('library-empty')).toBeVisible();
+  await openInput(page);
+  await recordTake(page, 900);
+  await expect(page.getByTestId('take-save')).toHaveAttribute('data-state', 'saved');
+  await expect(page.getByTestId('library-item')).toHaveCount(1);
+
+  // A saved take leaves without a prompt; after reload nothing opens the input or plays by itself.
+  await page.getByRole('navigation').getByRole('button', { name: '和弦', exact: true }).click();
+  await expect(page).toHaveURL(/#\/chords$/);
+  await page.reload();
+  await page.getByRole('navigation').getByRole('button', { name: '录音室' }).click();
+  const item = page.getByTestId('library-item');
+  await expect(item).toHaveCount(1);
+  expect(Number(await item.getAttribute('data-seconds'))).toBeGreaterThan(0.6);
+  expect(await page.evaluate(() => window.studioMic.calls)).toBe(0);
+  await expect(page.getByTestId('library-playing')).toHaveCount(0);
+  await expect(page.locator('.library .wave rect')).toHaveCount(48);
+
+  await item.getByTestId('library-play').click();
+  await expect(page.getByTestId('library-playing')).toBeVisible();
+  await item.getByTestId('library-play').click();
+  await expect(page.getByTestId('library-playing')).toHaveCount(0);
+
+  await item.getByRole('button', { name: '改名' }).click();
+  await page.getByLabel('录音名称').fill('Blues 练习 1');
+  await page.getByRole('button', { name: '保存名称' }).click();
+  await expect(item.getByTestId('library-name')).toHaveText('Blues 练习 1');
+
+  const [download] = await Promise.all([page.waitForEvent('download'), item.getByTestId('library-export').click()]);
+  expect(download.suggestedFilename()).toBe('Blues 练习 1.wav');
+  const bytes = await readFile(await download.path());
+  expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+  const samples = new Int16Array(bytes.buffer, bytes.byteOffset + 44, (bytes.length - 44) / 2);
+  expect(Math.max(...samples.slice(0, 20000).map(Math.abs))).toBeGreaterThan(1000);
+
+  await item.getByTestId('library-delete').click();
+  await item.getByRole('button', { name: '取消' }).click();
+  await expect(page.getByTestId('library-item')).toHaveCount(1);
+  await item.getByTestId('library-delete').click();
+  await page.getByTestId('library-confirm-delete').click();
+  await expect(page.getByTestId('library-item')).toHaveCount(0);
+  await expect(page.getByTestId('library-empty')).toBeVisible();
+});
+
+test('a failed library write never shows saved, keeps WAV export and can be retried', async ({ page }) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { failAudio: boolean };
+    w.failAudio = true;
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore['add']>) {
+      if (w.failAudio && this.name === 'recordingAudio') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return add.apply(this, args);
+    };
+  });
+  await openInput(page);
+  await recordTake(page, 700);
+  const status = page.getByTestId('take-save');
+  await expect(status).toHaveAttribute('data-state', 'error');
+  await expect(status).toContainText('存储空间不足');
+  await expect(status).not.toContainText('已保存');
+  await expect(page.getByTestId('library-item')).toHaveCount(0);
+  await expect(page.getByTestId('take-export')).toHaveAttribute('download', /^gt-take-.*\.wav$/);
+
+  // Replacing the unsaved take needs a second, explicit tap.
+  await page.getByRole('button', { name: '● 开始录音' }).click();
+  await expect(page.getByTestId('studio-confirm')).toBeVisible();
+  await page.getByTestId('studio-confirm').getByRole('button', { name: '取消' }).click();
+  await expect(page.getByTestId('rec-elapsed')).toHaveCount(0);
+
+  await page.evaluate(() => { (window as unknown as { failAudio: boolean }).failAudio = false; });
+  await page.getByTestId('take-save-retry').click();
+  await expect(status).toHaveAttribute('data-state', 'saved');
+  await expect(page.getByTestId('library-item')).toHaveCount(1);
 });

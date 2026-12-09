@@ -10,7 +10,7 @@ import {
   type ChordVerdict, type PlayRoot, type PlayScale, type ScaleEvent, type ScaleProgress, type StrumChordId, type StrumState, type Timing
 } from '../practice/playalong';
 import type { Attempt } from '../practice/stats';
-import { saveAttempts } from '../storage/db';
+import { reportStorageError, saveAttempts } from '../storage/db';
 import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
 import type { Metronome } from './useMetronome';
@@ -35,7 +35,11 @@ const pitchName = (midi: number) => `${noteOfMidi(midi)}${Math.floor(midi / 12) 
  * listens. Timing against the metronome uses the attack found in the raw buffer (not the
  * moment the pitch became stable) and is an uncalibrated estimate.
  */
-export function PlayAlongPanel({ mic, metronome, onBack, onTune }: { mic: Mic; metronome: Metronome; onBack: () => void; onTune: () => void }) {
+export function PlayAlongPanel({ mic, metronome, onBack, onTune, onScaleDone }: {
+  mic: Mic; metronome: Metronome; onBack: () => void; onTune: () => void;
+  /** Called once each time a scale run is finished (steps, first-try hits, notes that needed retries). */
+  onScaleDone?: (steps: number, firstTry: number, missed: string[]) => void;
+}) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('scale');
   const [root, setRoot] = useState<PlayRoot>('A');
@@ -57,7 +61,7 @@ export function PlayAlongPanel({ mic, metronome, onBack, onTune }: { mic: Mic; m
 
   const save = (attempt: Omit<Attempt, 'runId' | 'time' | 'input' | 'timed'>) => {
     saveAttempts([{ ...attempt, runId: runId.current, time: Date.now(), input: 'listen', timed: state.current.rhythm && beatRef.current !== null }])
-      .catch((error: unknown) => console.error('Saving stats failed', error));
+      .catch((error: unknown) => reportStorageError('stats', error));
   };
 
   const timingOf = (attack: number | null): TimingResult | null => {
@@ -165,6 +169,12 @@ export function PlayAlongPanel({ mic, metronome, onBack, onTune }: { mic: Mic; m
   const current = progress.run.steps[progress.index];
   const summary = summarizeScale(progress);
   const shape = strumChord(chord).shape;
+  const doneReported = useRef<ScaleProgress | null>(null);
+  useEffect(() => {
+    if (!done || doneReported.current === progress) return;
+    doneReported.current = progress;
+    onScaleDone?.(summary.steps, summary.firstTry, progress.run.steps.filter((_, index) => (progress.results[index]?.misses ?? 0) > 0).map(step => step.note));
+  }, [done, progress]);
 
   return (
     <section className="playalong" aria-labelledby="play-title">

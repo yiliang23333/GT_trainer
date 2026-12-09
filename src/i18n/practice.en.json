@@ -70,7 +70,7 @@
     "open": "Practice stats",
     "title": "Practice stats",
     "back": "Back to practice",
-    "local": "Stored only in this browser (IndexedDB). No recordings, nothing is uploaded.",
+    "local": "Records stay in this browser (IndexedDB) and are never uploaded. Clearing stats also clears short-practice results, but never the recording library.",
     "loading": "Loading…",
     "loadError": "Couldn't read local stats.",
     "empty": "No records yet. Answer a few questions and come back.",
@@ -91,10 +91,13 @@
     "misses": "Misses",
     "averageCol": "Average reaction",
     "clear": "Clear stats",
-    "confirmClear": "Confirm: clear all stats",
+    "confirmClear": "Confirm: clear stats and practice log",
     "cancel": "Cancel",
     "timing": "Play-along timing (estimate): early {{early}} · on {{on}} · late {{late}}",
-    "kind": { "scale": "Scale", "chord": "Chords" }
+    "kind": {
+      "scale": "Scale",
+      "chord": "Chords"
+    }
   },
   "play": {
     "open": "Play along: scales/chords",
@@ -103,7 +106,10 @@
     "intro": "Turn on the microphone, then play the note or strum the chord shown; each one is judged as it is heard. Tune up first.",
     "tune": "Open tuner",
     "tabLabel": "What to practise",
-    "tab": { "scale": "Scale, note by note", "chord": "Strummed chords" },
+    "tab": {
+      "scale": "Scale, note by note",
+      "chord": "Strummed chords"
+    },
     "noMic": "Nothing is judged while the microphone is off. Without a microphone, use Tap to answer in fretboard practice.",
     "signal": {
       "silent": "No sound heard",
@@ -118,7 +124,13 @@
     "scaleTitle": "Scale, note by note",
     "root": "Root",
     "scale": "Scale",
-    "scales": { "major": "Major", "naturalMinor": "Natural minor", "majorPentatonic": "Major pentatonic", "minorPentatonic": "Minor pentatonic", "blues": "Blues scale" },
+    "scales": {
+      "major": "Major",
+      "naturalMinor": "Natural minor",
+      "majorPentatonic": "Major pentatonic",
+      "minorPentatonic": "Minor pentatonic",
+      "blues": "Blues scale"
+    },
     "steps": "Scale progress",
     "playNote": "Play:",
     "position": "Suggested position: {{position}} (note {{step}}/{{total}})",
@@ -156,5 +168,75 @@
       "Early/late is an estimate: no input/output latency calibration, so it depends on the device.",
       "Tested only with synthetic signals in a desktop browser, not yet on an iPhone with a real guitar."
     ]
+  },
+  "goal": {
+    "kind": {
+      "fretboard": "10 fretboard notes",
+      "weak": "Weak-note review",
+      "scale": "Play-along: one scale run",
+      "ear": "5 ear-training questions"
+    },
+    "running": "In progress: {{name}}",
+    "count": "{{done}} / {{target}}",
+    "scaleHint": "Finish the whole scale run to complete it (needs the microphone)",
+    "exit": "End practice",
+    "focus": "Only these notes: {{notes}}",
+    "focusOn": "Focus notes: {{notes}}",
+    "focusClear": "Clear focus",
+    "doneTitle": "Done: {{name}}",
+    "score": "{{correct}} / {{total}} correct ({{percent}}%)",
+    "average": "Average reaction when correct: {{ms}} ms",
+    "missed": "Missed this time: {{notes}}",
+    "noMisses": "No misses this time.",
+    "save": {
+      "idle": "",
+      "saving": "Saving on this device…",
+      "saved": "Saved to the practice log on this device.",
+      "error": "Couldn't save this result (storage unavailable or full). It is still shown here; you can retry."
+    },
+    "toToday": "Back to Today",
+    "again": "Practice another set",
+    "retry": "Retry saving"
+  },
+  "today": {
+    "eyebrow": "Today",
+    "title": "What shall we practise?",
+    "mainText": "A set of {{count}} fretboard notes — tap or play to answer. Takes a few minutes.",
+    "start": "Start {{count}} fretboard notes",
+    "resumeText": "{{name}} in progress: {{done}} / {{target}}",
+    "resume": "Resume practice",
+    "loading": "Reading local records…",
+    "loadError": "Couldn't read local records. You can still practise.",
+    "retry": "Retry",
+    "progress": "Today: {{completions}} practices finished · {{answers}} answers · {{correct}} correct",
+    "emptyToday": "No practice recorded today yet.",
+    "shortTitle": "Short practices",
+    "weakNeed": "Answer {{need}} fretboard questions to find weak notes (you have {{have}}).",
+    "weakNone": "No clear weak notes in your last {{checked}} fretboard answers.",
+    "weakNotes": "Often missed in your last {{checked}}: {{notes}}",
+    "weakStart": "Review these notes ({{count}})",
+    "scaleText": "Play one scale run along the shown positions while the app checks each note. Needs the microphone; experimental.",
+    "scaleStart": "Start a scale run",
+    "earText": "The app plays, you choose; {{count}} answers to finish.",
+    "earStart": "Start {{count}} ear questions",
+    "quickTitle": "Quick access",
+    "tuner": "Tuner",
+    "free": "Free practice",
+    "studio": "Studio & library",
+    "recentTitle": "Recently finished",
+    "recentScore": "{{correct}} / {{total}}",
+    "recentEmpty": "No finished short practices yet. They appear here once you complete one.",
+    "localNote": "Progress is stored only in this browser and never uploaded. Reloading abandons an unfinished practice; answers already given still count in stats."
+  },
+  "storage": {
+    "issue": "Saving on this device failed ({{problem}}). You can keep practising, but the latest records may not be saved.",
+    "problem": {
+      "quota": "storage is full",
+      "unavailable": "browser storage unavailable",
+      "failed": "write error"
+    },
+    "prefs": "Preferences can't be saved on this device (e.g. private browsing). Everything still works; defaults return after reload.",
+    "dismiss": "Dismiss",
+    "issueRecording": "A recording couldn't be saved on this device ({{problem}}). Other features still work."
   }
 }

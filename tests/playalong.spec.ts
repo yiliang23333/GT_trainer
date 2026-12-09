@@ -77,7 +77,7 @@ test.beforeEach(async ({ page }) => {
       observer.observe(parent, { childList: true });
     });
   });
-  await page.goto('./');
+  await page.goto('./#/fretboard');
 });
 
 const pluck = async (page: Page, midis: number[]) => { await page.evaluate(value => window.pluckMic.pluck(value), midis); };
@@ -195,11 +195,11 @@ test('keeps permission errors visible and releases the microphone when leaving t
   await page.evaluate(() => { window.pluckMic.deny = false; });
   await page.getByRole('button', { name: '开启麦克风' }).click();
   await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
-  await page.getByRole('navigation').getByRole('button').nth(1).click();
+  await page.getByRole('navigation').getByRole('button', { name: '练耳' }).click();
   await expect.poll(() => page.evaluate(() => window.pluckMic.track?.readyState)).toBe('ended');
 
   // The tap fallback on the fretboard page is unchanged.
-  await page.getByRole('navigation').getByRole('button').first().click();
+  await page.getByRole('navigation').getByRole('button', { name: '指板找音' }).click();
   await page.getByRole('button', { name: '返回指板练习' }).click();
   await page.getByRole('button', { name: '点击指板（无需麦克风）' }).click();
   await expect(page.getByTestId('position-1-0')).toBeEnabled();

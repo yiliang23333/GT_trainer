@@ -74,7 +74,7 @@ docs\             当前已有的设计、研究与交接文档
 | 重新生成文件索引表 | `npm run docs:index`（然后补写新文件的 TODO 说明） |
 | 检查文件索引同步（CI 同款） | `npm run docs:check` |
 
-`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交，并加入 `.git/info/exclude`，否则 docs:check 会把它算作新文件）。各模块通过 URL hash 访问：`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，Studio 文案放 `src/i18n/studio.*.json`，zh/en 键必须一致；各组顶层键不得重名（浅合并）。`.github/workflows/ci.yml` 在每次推送/PR 运行 docs:check、单测与构建；部署仍只由 pages.yml 负责。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
+`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交，并加入 `.git/info/exclude`，否则 docs:check 会把它算作新文件）。空 hash 打开今日首页（`src/ui/TodayView.tsx`），各模块通过 URL hash 访问：`#/fretboard`、`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，Studio 文案放 `src/i18n/studio.*.json`，zh/en 键必须一致；各组顶层键不得重名（浅合并）。`.github/workflows/ci.yml` 在每次推送/PR 运行 docs:check、单测与构建；部署仍只由 pages.yml 负责。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
 
 ## 编码与内容约定 / Conventions
 

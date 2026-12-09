@@ -60,7 +60,7 @@ test.beforeEach(async ({ page }) => {
       return destination.stream;
     };
   });
-  await page.goto('./');
+  await page.goto('./#/fretboard');
 });
 
 const pluck = async (page: Page, midis: number[]) => { await page.evaluate(value => window.rig.pluck(value), midis); };
@@ -94,7 +94,7 @@ test('tuner → play-along → Studio record/loop → practice: devices released
   // Studio: the practice microphone is released before the Studio opens its own input.
   await page.getByRole('navigation').getByRole('button', { name: '录音室' }).click();
   await expect.poll(() => liveTracks(page)).toBe(0);
-  await expect(footer).toContainText('录音与循环由你手动开始，只保存在本机内存中');
+  await expect(footer).toContainText('完成的录音自动存入本机录音库');
   const beforeStudio = await page.evaluate(() => window.rig.contexts.length);
   await page.getByRole('button', { name: '开启输入' }).click();
   await expect(page.getByTestId('studio-input-status')).toHaveText('输入已开启（未直通到扬声器）。');
@@ -104,6 +104,7 @@ test('tuner → play-along → Studio record/loop → practice: devices released
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: '■ 停止' }).click();
   expect(Number(await page.getByTestId('take').getAttribute('data-peak'))).toBeGreaterThan(-40);
+  await expect(page.getByTestId('take-save')).toHaveAttribute('data-state', 'saved');
   const state = page.getByTestId('loop-state');
   await page.getByRole('button', { name: '● 录循环' }).click();
   await page.waitForTimeout(700);
@@ -111,9 +112,13 @@ test('tuner → play-along → Studio record/loop → practice: devices released
   await expect(state).toHaveAttribute('data-state', 'playing');
   const studioContexts = await page.evaluate(from => window.rig.contexts.slice(from).map(context => context.state), beforeStudio);
   expect(studioContexts).toContain('running');
+  // A loop mix is only kept after an explicit snapshot; saving it lets the module switch go through without a prompt.
+  await page.getByTestId('loop-save-retry').click();
+  await expect(page.getByTestId('loop-save')).toHaveAttribute('data-state', 'saved');
+  await expect(page.getByTestId('library-item')).toHaveCount(2);
 
   // Back to the fretboard: Studio input ended, its audio context closed (loop silenced), stats intact.
-  await page.getByRole('navigation').getByRole('button').first().click();
+  await page.getByRole('navigation').getByRole('button', { name: '指板找音' }).click();
   await expect.poll(() => liveTracks(page)).toBe(0);
   await expect.poll(() => page.evaluate(from => window.rig.contexts.slice(from).every(context => context.state === 'closed'), beforeStudio)).toBe(true);
   await expect(footer).toContainText('监听模式只在本机分析干声');

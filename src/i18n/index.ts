@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { loadPrefs } from '../storage/prefs';
 import en from './en.json';
 import enModules from './en.modules.json';
 import practiceEn from './practice.en.json';
@@ -17,7 +18,7 @@ void i18n.use(initReactI18next).init({
     zh: { translation: { ...zh, ...zhModules, ...practiceZh, ...studioZh } },
     en: { translation: { ...en, ...enModules, ...practiceEn, ...studioEn } }
   },
-  lng: 'zh',
+  lng: loadPrefs().prefs.lang,
   fallbackLng: 'en',
   interpolation: { escapeValue: false }
 });

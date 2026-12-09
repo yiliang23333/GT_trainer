@@ -8,8 +8,22 @@
     "ear": "Ear training",
     "phrases": "Style phrases",
     "studio": "Studio",
-    "group": { "practice": "Practice", "learn": "Learn", "record": "Record" },
-    "short": { "fretboard": "Notes", "scales": "Scales", "chords": "Chords", "keys": "Keys", "ear": "Ear", "phrases": "Phrases", "studio": "Studio" }
+    "group": {
+      "practice": "Practice",
+      "learn": "Learn",
+      "record": "Record"
+    },
+    "short": {
+      "fretboard": "Notes",
+      "scales": "Scales",
+      "chords": "Chords",
+      "keys": "Keys",
+      "ear": "Ear",
+      "phrases": "Phrases",
+      "studio": "Studio",
+      "today": "Today"
+    },
+    "today": "Today"
   },
   "common": {
     "root": "Root",

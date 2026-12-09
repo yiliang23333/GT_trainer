@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function openModule(page: Page, name: RegExp) {
-  await page.goto('./');
+  await page.goto('./#/fretboard');
   await page.getByLabel('界面语言').selectOption('en');
   await page.getByRole('navigation', { name: 'Practice modules' }).getByRole('button', { name }).click();
 }
