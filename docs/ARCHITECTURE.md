@@ -75,6 +75,23 @@ flowchart LR
 - 三者不共享上下文：麦克风只与节拍器同页共存；切到其他模块会先释放麦克风并停止节拍器，因此模块播放时不会同时录音。iOS 上多上下文的路由/音量和上下文数量上限尚待真机验证；若实测有问题，再考虑合并输出上下文，而不是预先改动。
 - 浏览器限制：音频必须由用户手势启动；iPhone 静音开关会让 Web Audio 无声；麦克风需 HTTPS/localhost；iOS Safari 无震动 API，网页无法驱动 Apple Watch，以视觉拍点和提示音替代；切到后台会暂停麦克风、节拍器与播放。
 
+### Studio 信号链 / Studio graph（Phase 3 最小子集，本地候选）
+
+`#/studio` 使用自己的 `StudioEngine`（`src/audio/studio.ts`），在用户点击内同步创建一个 AudioContext，与练习麦克风、节拍器、模块合成器互不共享；指板页的判分仍只用自己的干声输入。
+
+```text
+getUserMedia(无回声消除/降噪/AGC, channelCount ideal 2) → 声道选择(混合/1/2) → 输入增益 → Analyser(电平)
+  ├─ 旁通增益 ─────────────────────────────────────────────┐
+  └─ HPF 90 Hz → Drive 增益 → WaveShaper(tanh, 4x) → 低通(Tone) → Level ─┴→ fx
+fx → 监听增益(默认 0) → destination
+fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) → 主线程拼接 → WAV/循环层
+录音回放 → 录音音量 → destination；循环(AudioBufferSourceNode loop) → 循环音量 → destination
+```
+
+- 录音记录效果后的声音（旁通即干声）；叠录按 baseLatency + outputLatency + 音轨 latency 估计对齐，未在真实设备校准。
+- `visibilitychange`(hidden)/`pagehide`/离开模块：先 flush 采集保存已录内容，再停止所有声源、停止音轨并 close 上下文；监听复位为关闭。
+- 不支持时明确提示：非安全上下文、无 getUserMedia/AudioContext、无 AudioWorklet、权限拒绝、无设备、设备占用/断开。WAV 用 Blob URL 下载；iOS 下载行为待真机核实。
+
 ## 4. 数据与兼容 / Data & Compatibility
 
 内容标识稳定且带 schemaVersion；具体 JSON Schema、运行时校验、存储表和版本迁移仍未实现。练习记录引用内容 ID/版本，避免内容更新后无法解释旧统计。

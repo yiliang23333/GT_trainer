@@ -1,8 +1,38 @@
 # 项目交接 / Handoff
 
-更新：2026-12-09（理论模块与监听/练习工具合并）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)。
+更新：2026-12-10（Phase 3 最小 Studio 与 FILE_INDEX 工具/CI，本地集成候选）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 1. 当前状态 / Current State
+## 0. 最新一轮：Studio 与索引工具（本地提交，未推送/未部署）
+
+基线：`origin/yizu-degi-phase-one-fretboard` = `2ad8d0780cd052519ecdc9a29848ffba0deb9df3`（已部署版本）。本轮在会话分支上做本地提交，作为网页集成候选，**不替换已上线版本**；未改 main、Pages 工作流或远端设置。
+
+- **Studio（`#/studio`，顶部导航“录音室 / Studio”）**——`src/audio/studio.ts`、`src/audio/studioDsp.ts`、`src/ui/useStudio.ts`、`src/ui/StudioView.tsx`、`src/i18n/studio.{zh,en}.json`：
+  - 输入：用户点击“开启输入”后才 `getUserMedia`（无回声消除/降噪/AGC，`channelCount ideal 2`）；可选输入设备（有权限后列出）与声道（混合/第 1/第 2 声道），输入增益，峰值电平表（role=meter、dBFS 文字、削波文字提示），浏览器报告的估计延迟。
+  - Amp/Drive：高通 → Drive 增益 → tanh 波形整形（4x 过采样）→ 低通 Tone → Level；按钮旁通（aria-pressed + 文字“效果：旁通（干声）”）。自写，无外部模型/采样资源。
+  - 监听：默认关闭，显式开启，常驻耳机/啸叫警示；监听音量。
+  - 录音：效果后单声道，AudioWorklet（内联 Blob 模块）按帧号采集；最长 3 分钟；停止后显示时长/峰值/平均电平/采样率；回放/停止、回放音量、导出 16 位 WAV（`gt-take-<时间>.wav`）、删除。几乎无声/无数据/到上限有明确提示，不假装录成。
+  - Looper：录第一遍 → “闭合循环”后立即无缝循环；叠录（每次一层，按估计延迟对齐，结束后重混并在同一相位继续）；停止/播放、撤销上一层、清除、导出循环 WAV、循环音量。
+  - 隐私与生命周期：全部本机处理，不上传、不持久化（关闭页面即丢失）。页面隐藏/`pagehide`/切模块时先保存正在录的内容，再停止所有声音、停止音轨并关闭 AudioContext，监听复位为关闭，并提示“已释放”。
+  - 与练习判分隔离：独立 AudioContext/输入，不改 App.tsx 的练习麦克风、调音器、节拍器；指板页判分仍只用其干声。
+  - 不支持时提示：非 HTTPS/localhost、无 getUserMedia/AudioContext、无 AudioWorklet、拒绝权限、无设备、占用、断开。
+- **FILE_INDEX 工具与 CI**：`scripts/file-index.mjs`；`npm run docs:index` 按 `git ls-files --cached --others --exclude-standard` 重写文件表与文件数（保留说明，新文件追加 TODO）；`npm run docs:check` 在缺失/多余/TODO/文件数不符时退出 1。`.github/workflows/ci.yml` 在任意 push/PR 运行 docs:check、test、build（不部署）。本机临时 Playwright 配置须加入 `.git/info/exclude`，否则会被算作新文件。
+
+本轮验证（Windows，Node 24.24.0，Playwright Chromium）：
+
+| 检查 | 结果 |
+|---|---|
+| `npm run test` | 17 个文件 83 项通过（新增 studioDsp 6 项：电平/dB、Drive/Tone 映射、WAV 头与夹取、循环相位与叠录回绕/混音；file-index 2 项） |
+| `npm run build` | 通过（仅 alphaTab >500 kB chunk 警告） |
+| `npm run docs:check` | `FILE_INDEX: in sync (109 files)`；改动前先检出 12 个未列文件，证明检查有效 |
+| E2E（移动+桌面 Chromium，本机 4273 端口副本配置） | 46 项全部通过，其中 `tests/studio.spec.ts` 4 项 ×2：伪造 220 Hz 振荡器输入 → 监听默认关、电平 > −30 dBFS；录 1.2 s → 时长 > 0.8 s、峰值 > −30 dBFS、回放状态、下载文件为 RIFF/WAVE 且样本非零；Amp 开/旁通两段录音平均电平差 > 1 dB；循环录→闭合（播放中、1 层）→叠录→2 层→音量 30%→停止→撤销→播放→导出链接；切到练耳后音轨 ended；模拟页面隐藏后提示释放、音轨 ended、监听复位 |
+| 移动截图 | 390 px（iPhone 13 视口）`s-01-studio-off.png`、`s-02-studio-take-loop.png`，保存在会话目录，未入库 |
+| 真实设备 | **未运行**：真 iPhone Safari、Intel Mac、真实声卡（多声道选择、增益、往返延迟、叠录对齐）、iOS 上 WAV 下载/分享行为、长时间录音内存 |
+
+已知限制：叠录对齐只用浏览器报告的延迟估计，需在真实声卡上校准；扬声器外放时叠录会把循环再录进去（界面已提示戴耳机）；浏览器监听有可感知延迟；导出为单声道 16 位。
+
+Phase 2 集成：另一会话并行负责；若收到其提交，再在同一版本合并并验证调音 → 弹奏评分 → 录音/循环的切换。本文件写作时尚未收到。
+
+## 1. 当前状态 / Current State（已部署版本）
 
 **Phase 1 主体已实现并合并到同一部署分支：** 指板找音（“听弹奏”监听、调音器、节拍器、跟拍、题型/范围、本地统计）与理论模块（音阶与指型、和弦构建、调内和弦与进行、练耳、原创风格乐句），通过顶部导航切换。整个 Phase 1 尚未完成（索引工具/CI、真机验收）。 Phase 0 文档在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）上。分支 `yizu-degi-phase-one-fretboard` 已推送，并部署到 <https://yiliang23333.github.io/GT_trainer/>。
 
@@ -84,9 +114,9 @@
 
 未做：
 
-- 录音或监听输出、音色；和弦/节奏识别。
-- 阈值的真机调优、AudioWorklet 迁移。
-- FILE_INDEX 自动生成、LICENSE。
+- 音色模型（NAM）；和弦/节奏识别（Studio 的录音/监听/简易 Amp 见第 0 节，为本地候选）。
+- 阈值的真机调优、练习识别迁移到 AudioWorklet。
+- LICENSE。
 
 ## 2. 复现命令 / Reproduction
 
@@ -133,7 +163,8 @@ npm run dev
 - 另一设备接力：先 `git fetch origin`，再 `git checkout yizu-degi-phase-one-fretboard`。
 - 合并到 main 后，需要把 workflow 触发分支和 `github-pages` 环境的分支策略改为 main。
 - 理论模块分支已通过一次 merge 提交并入本分支（无强推）；`yizu-degi-phase-one-theory-modules` 不再需要单独维护。
-- 本机 4173 端口若被占用，可临时复制 playwright.config.ts 改端口运行，副本不要提交。
+- 本机 4173 端口若被占用，可临时复制 playwright.config.ts 改端口运行，副本不要提交，并加入 `.git/info/exclude`。
+- 最新一轮（Studio、索引工具）为会话分支上的本地提交，未推送、未部署；部署前由协调方决定合入 `yizu-degi-phase-one-fretboard`。新增 `.github/workflows/ci.yml` 推送后会在每个分支运行，不影响 Pages 部署工作流。
 
 ## 5. 下一任务与接力 / Next Handoff
 
@@ -163,7 +194,8 @@ npm run dev
 
 - 按真机数据调整 `src/audio/tracker.ts` 中的 DEFAULT_TRACKER 阈值。
 - 必要时把分析迁移到 AudioWorklet。
-- FILE_INDEX 自动生成和 CI。
+- Studio 真机验收：Mac + 声卡选择输入/声道、电平与削波、Amp 旁通听感、录音导出在 DAW 中打开、循环叠录对齐（如偏移需加手动延迟校准）；iPhone Safari 上开启输入、录音回放、WAV 下载/分享、切后台释放。
+- Studio 后续（需明确授权）：量化、波形、A/B、多轨、IndexedDB 保存录音、干/湿双路。
 - 与音阶、和弦会话的结果合并。
 
 ### MiniMax Code 或其他工具接力
