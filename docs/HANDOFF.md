@@ -1,10 +1,10 @@
 # 项目交接 / Handoff
 
-更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化：本地候选，线上仍为 564190b）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化：已发布，代码提交 18c7652）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：今日首页、本机录音库与偏好（本地候选，未推送）
+## 0. 最新一轮：今日首页、本机录音库与偏好（已推送并部署）
 
-基线：`564190be19e9ddfb9f587a08e51c1fd49e5ce753`（main 与两个功能分支一致，已部署）。本轮只在会话分支本地提交，等待协调方审阅后再普通快进发布；线上仍是基线版本。**当前行为以本节为准**，下方 0.1 起为历史记录（其中“录音只在内存/关闭即丢失”“空 hash 打开指板”已被本节取代）。
+基线：`564190be19e9ddfb9f587a08e51c1fd49e5ce753`。经两轮独立审阅修复（浏览器后退保护未保存循环、离开录音室后迟到的库内回放不发声、开关输入不取消库内回放）后，代码提交 `18c765244522319e18c873cac657f0504d6b79a5` 以普通快进（未强推）同步到 `main`、`yizu-degi-phase-one-fretboard`（部署分支）与 `yizu-degi-phase-one-theory-modules`。GitHub Actions：CI 48348952346（main）、48348939695（部署分支）、48348929769（开发分支）与 Deploy GitHub Pages 48348939327 均 success；线上 https://yiliang23333.github.io/GT_trainer/ 返回 200，bundle 内容与本地构建一致（含今日路由），README 的 Web App 链接仍在。随后仅文档提交（本说明）同样快进同步三分支。真机 iPhone、Intel Mac、声卡仍未验收。**当前行为以本节为准**，下方 0.1 起为历史记录（其中“录音只在内存/关闭即丢失”“空 hash 打开指板”已被本节取代）。
 
 - **导航变化**：空 hash（`/GT_trainer/`）现在打开「今日 / Today」；指板找音改为 `#/fretboard`（导航“找音”）。其余深链接 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`、返回键与离线壳不变；未知 hash 也回到今日。
 - **今日首页与短练**（`src/practice/goals.ts`、`src/ui/TodayView.tsx`、`src/ui/GoalBar.tsx`）：一个主操作「开始 10 题指板短练」，另有薄弱音复练（10 题）、听我练一遍音阶（1 遍）、练耳 5 题，以及调音/自由练习/录音室/统计快捷入口与最近完成列表。开始短练会真的进入对应模块并应用设置（指板短练保留当前可用题型/范围，否则回到全范围混合），进度条显示 n / 目标，可「结束短练」，完成后显示分数、平均反应、错音与保存状态，提供回到今日/再练一组。完成记录按目标 id 写入 Dexie `practiceLog`，同一组只记一次（切语言、离开再回来、重试都不重复）；刷新会放弃未完成的短练，但已作答的题仍计入统计。今日汇总只统计今天真实作答与完成组数，不计挂机时间。
