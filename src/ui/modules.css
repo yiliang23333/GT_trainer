@@ -57,4 +57,8 @@ button.cell.pressed { border: 2px solid #176b60; background: #d8ebe6; }
 .group-label { align-self: center; min-width: 100%; font-size: .8rem; color: #4c675e; }
 .voicings { display: grid; gap: 10px; }
 .voicing code { font-size: 1rem; }
-.pitch-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.pitch-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }.btn.small { min-height: 44px; padding: 6px 10px; font-size: .9rem; }
+.bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; list-style: none; margin: 10px 0; }
+.bars li { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid #b4bbae; border-radius: 10px; background: #fffaf0; }
+.bars li small { color: #4c675e; }
+.bars li.current { border: 3px solid #176b60; background: #d8ebe6; font-weight: bold; }

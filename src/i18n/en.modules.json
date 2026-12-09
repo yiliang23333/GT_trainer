@@ -3,7 +3,8 @@
     "label": "Practice modules",
     "fretboard": "Find notes",
     "scales": "Scales & shapes",
-    "chords": "Chords"
+    "chords": "Chords",
+    "keys": "Keys & progressions"
   },
   "common": {
     "root": "Root",
@@ -119,6 +120,32 @@
       "m7": "Minor 7th",
       "M7": "Major 7th",
       "P8": "Octave"
+    },
+    "progressions": {
+      "popAxis": {
+        "name": "I–V–vi–IV",
+        "note": "The pop/rock workhorse. Try starting from vi for a darker version (vi–IV–I–V)."
+      },
+      "dooWop": {
+        "name": "I–vi–IV–V",
+        "note": "1950s ballad loop; the V at the end pulls strongly back to I."
+      },
+      "twoFiveOne": {
+        "name": "ii–V–I",
+        "note": "The core jazz cadence: subdominant → dominant → tonic. Target the 3rds and 7ths as the chords change."
+      },
+      "twelveBar": {
+        "name": "12-bar blues",
+        "note": "Every chord is a dominant 7th — that tension is the blues sound. Bar 12 turns around to V."
+      },
+      "minorDescent": {
+        "name": "i–bVII–bVI–V",
+        "note": "Descending minor-key line; the major V comes from harmonic minor and leads back to i."
+      },
+      "minorVamp": {
+        "name": "i7–IV7 vamp",
+        "note": "Dorian funk vamp: the major IV7 over a minor tonic is the Dorian colour. Keep the rhythm tight."
+      }
     }
   },
   "chords": {
@@ -148,5 +175,34 @@
     "quizRight": "✓ Correct!",
     "quizWrong": "✕ Not quite.",
     "quizExplain": "{{symbol}} = {{tones}} ({{formula}})."
+  },
+  "audio": {
+    "idle": "🔈 Sound plays only after you tap Play (no microphone). On iPhone, switch off silent mode.",
+    "playing": "🔊 Playing… tap Stop to end.",
+    "unsupported": "⚠ This browser has no Web Audio, so playback is unavailable; the theory content still works.",
+    "error": "⚠ Audio could not start. Tap Play again, and check volume / silent mode."
+  },
+  "keys": {
+    "eyebrow": "Diatonic chords & progressions",
+    "title": "{{tonic}} {{mode}}",
+    "tonic": "Key",
+    "modeLabel": "Mode",
+    "mode": {
+      "major": "major",
+      "minor": "minor (natural)"
+    },
+    "tableCaption": "Diatonic chords of {{tonic}} {{mode}}",
+    "degree": "Degree",
+    "triad": "Triad",
+    "seventh": "Seventh",
+    "chordScale": "Scale to use",
+    "playChord": "Play {{symbol}}",
+    "progressionTitle": "Common progressions",
+    "nonDiatonic": "Contains a chord from outside the plain key (dominant 7ths or a borrowed chord) — that colour is the point.",
+    "progressionKey": "Key ({{mode}})",
+    "tempo": "Tempo {{bpm}} BPM",
+    "play": "▶ Play",
+    "restart": "↺ Restart",
+    "stop": "■ Stop"
   }
 }

@@ -4,7 +4,8 @@ import enModules from '../i18n/en.modules.json';
 import zh from '../i18n/zh.json';
 import zhModules from '../i18n/zh.modules.json';
 import { SCALE_IDS } from '../theory/scales';
-import { ContentError, parseStyleGuides, styleGuides } from './index';
+import { ContentError, parseProgressions, parseStyleGuides, progressions, styleGuides } from './index';
+import progressionsJson from './progressions.json';
 import stylesJson from './styles.json';
 
 function flatKeys(value: unknown, prefix = ''): string[] {
@@ -34,5 +35,17 @@ describe('bundled content and translations', () => {
     broken.styles[0]!.scaleIds = ['bebop'];
     expect(() => parseStyleGuides(broken)).toThrow(ContentError);
     expect(() => parseStyleGuides({ ...stylesJson, provenance: { type: 'licensed' } })).toThrow(ContentError);
+  });
+  it('validates progressions, including the non-diatonic flag', () => {
+    expect(progressions.map(item => item.id)).toContain('twelve-bar-blues');
+    for (const item of progressions) {
+      expect(zhKeys.has(item.nameKey) && zhKeys.has(item.noteKey)).toBe(true);
+    }
+    const unflagged = structuredClone(progressionsJson) as { progressions: { nonDiatonic?: boolean; bars: string[] }[] };
+    delete unflagged.progressions[3]!.nonDiatonic;
+    expect(() => parseProgressions(unflagged)).toThrow(/nonDiatonic/);
+    const bad = structuredClone(progressionsJson) as { progressions: { bars: string[] }[] };
+    bad.progressions[0]!.bars = ['IX'];
+    expect(() => parseProgressions(bad)).toThrow(ContentError);
   });
 });

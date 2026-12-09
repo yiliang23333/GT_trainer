@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "progressionSet",
+  "provenance": {
+    "type": "original",
+    "note": "Common-practice progressions are generic harmonic facts; names and notes are written for this app."
+  },
+  "progressions": [
+    {
+      "id": "pop-axis",
+      "nameKey": "content.progressions.popAxis.name",
+      "noteKey": "content.progressions.popAxis.note",
+      "mode": "major",
+      "defaultTonic": "C",
+      "beatsPerBar": 4,
+      "bars": ["I", "V", "vi", "IV"],
+      "styles": ["rock"]
+    },
+    {
+      "id": "doo-wop",
+      "nameKey": "content.progressions.dooWop.name",
+      "noteKey": "content.progressions.dooWop.note",
+      "mode": "major",
+      "defaultTonic": "G",
+      "beatsPerBar": 4,
+      "bars": ["I", "vi", "IV", "V"],
+      "styles": ["rock"]
+    },
+    {
+      "id": "jazz-ii-v-i",
+      "nameKey": "content.progressions.twoFiveOne.name",
+      "noteKey": "content.progressions.twoFiveOne.note",
+      "mode": "major",
+      "defaultTonic": "C",
+      "beatsPerBar": 4,
+      "bars": ["ii7", "V7", "Imaj7", "Imaj7"],
+      "styles": ["jazz"]
+    },
+    {
+      "id": "twelve-bar-blues",
+      "nameKey": "content.progressions.twelveBar.name",
+      "noteKey": "content.progressions.twelveBar.note",
+      "mode": "major",
+      "defaultTonic": "A",
+      "beatsPerBar": 4,
+      "bars": ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"],
+      "styles": ["blues"],
+      "nonDiatonic": true
+    },
+    {
+      "id": "minor-descent",
+      "nameKey": "content.progressions.minorDescent.name",
+      "noteKey": "content.progressions.minorDescent.note",
+      "mode": "minor",
+      "defaultTonic": "A",
+      "beatsPerBar": 4,
+      "bars": ["i", "bVII", "bVI", "V"],
+      "styles": ["rock", "metal"],
+      "nonDiatonic": true
+    },
+    {
+      "id": "minor-vamp",
+      "nameKey": "content.progressions.minorVamp.name",
+      "noteKey": "content.progressions.minorVamp.note",
+      "mode": "minor",
+      "defaultTonic": "E",
+      "beatsPerBar": 4,
+      "bars": ["i7", "i7", "IV7", "IV7"],
+      "styles": ["funk"],
+      "nonDiatonic": true
+    }
+  ]
+}

@@ -58,3 +58,26 @@ test('chords: intervals, chord tones, voicings and the tone quiz', async ({ page
   await expect(page.getByTestId('pc-9')).toHaveClass(/is-wrong/);
   expect(await noHorizontalOverflow(page)).toBe(true);
 });
+test('keys: diatonic table and progression playback without a microphone', async ({ page }) => {
+  await openModule(page, /Keys & progressions/);
+  await page.getByTestId('key-tonic').selectOption('G');
+  const table = page.getByTestId('diatonic-table');
+  await expect(table.locator('tbody th')).toHaveText(['IImaj7', 'iiii7', 'iiiiii7', 'IVIVmaj7', 'VV7', 'vivi7', 'vii°viiø7']);
+  await expect(table).toContainText('F#m7b5');
+  await expect(table).toContainText('A Dorian');
+  await page.getByTestId('key-mode').selectOption('minor');
+  await expect(table.locator('tbody th').first()).toHaveText('ii7');
+
+  await page.getByRole('button', { name: '12-bar blues' }).click();
+  await expect(page.getByTestId('progression-bars').locator('li')).toHaveCount(12);
+  await expect(page.getByTestId('progression-card')).toContainText('outside the plain key');
+  await page.getByTestId('progression-tonic').selectOption('E');
+  await expect(page.getByTestId('progression-bars').locator('li').nth(4)).toContainText('A7');
+  await page.getByTestId('progression-play').click();
+  await expect(page.getByTestId('audio-status')).toContainText('Playing');
+  await expect(page.getByTestId('progression-bars').locator('li[aria-current="step"]')).toHaveCount(1);
+  await page.getByRole('button', { name: '■ Stop' }).click();
+  await expect(page.getByTestId('audio-status')).toContainText('no microphone');
+  expect(await page.evaluate(() => (navigator.permissions ? navigator.permissions.query({ name: 'microphone' as PermissionName }).then(s => s.state) : 'prompt'))).not.toBe('granted');
+  expect(await noHorizontalOverflow(page)).toBe(true);
+});

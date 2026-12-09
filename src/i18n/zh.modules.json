@@ -3,7 +3,8 @@
     "label": "练习模块",
     "fretboard": "指板找音",
     "scales": "音阶与指型",
-    "chords": "和弦"
+    "chords": "和弦",
+    "keys": "调内和弦与进行"
   },
   "common": {
     "root": "根音",
@@ -119,6 +120,32 @@
       "m7": "小七度",
       "M7": "大七度",
       "P8": "纯八度"
+    },
+    "progressions": {
+      "popAxis": {
+        "name": "I–V–vi–IV",
+        "note": "流行/摇滚最常用的进行。从 vi 开始（vi–IV–I–V）会更暗。"
+      },
+      "dooWop": {
+        "name": "I–vi–IV–V",
+        "note": "50 年代抒情循环；最后的 V 强烈地拉回 I。"
+      },
+      "twoFiveOne": {
+        "name": "ii–V–I",
+        "note": "爵士核心终止式：下属 → 属 → 主。换和弦时瞄准三音和七音。"
+      },
+      "twelveBar": {
+        "name": "12 小节布鲁斯",
+        "note": "每个和弦都是属七——这种张力就是布鲁斯的声音。第 12 小节回转到 V。"
+      },
+      "minorDescent": {
+        "name": "i–bVII–bVI–V",
+        "note": "小调下行线；大三和弦 V 来自和声小调，引导回 i。"
+      },
+      "minorVamp": {
+        "name": "i7–IV7 律动",
+        "note": "多利亚放克律动：小调主和弦上的大 IV7 就是多利亚色彩。节奏要紧。"
+      }
     }
   },
   "chords": {
@@ -148,5 +175,34 @@
     "quizRight": "✓ 正确！",
     "quizWrong": "✕ 不对。",
     "quizExplain": "{{symbol}} = {{tones}}（{{formula}}）。"
+  },
+  "audio": {
+    "idle": "🔈 点击播放后才会出声（不使用麦克风）。iPhone 请关闭静音开关。",
+    "playing": "🔊 播放中…点击停止结束。",
+    "unsupported": "⚠ 此浏览器不支持 Web Audio，无法播放；理论内容仍可使用。",
+    "error": "⚠ 音频未能启动。请再次点击播放，并检查音量/静音开关。"
+  },
+  "keys": {
+    "eyebrow": "调内和弦与进行",
+    "title": "{{tonic}} {{mode}}",
+    "tonic": "调",
+    "modeLabel": "调式",
+    "mode": {
+      "major": "大调",
+      "minor": "小调（自然）"
+    },
+    "tableCaption": "{{tonic}} {{mode}} 的调内和弦",
+    "degree": "级数",
+    "triad": "三和弦",
+    "seventh": "七和弦",
+    "chordScale": "可用音阶",
+    "playChord": "播放 {{symbol}}",
+    "progressionTitle": "常见和弦进行",
+    "nonDiatonic": "含有调外和弦（属七或借用和弦）——这正是它的色彩所在。",
+    "progressionKey": "调（{{mode}}）",
+    "tempo": "速度 {{bpm}} BPM",
+    "play": "▶ 播放",
+    "restart": "↺ 重新播放",
+    "stop": "■ 停止"
   }
 }
