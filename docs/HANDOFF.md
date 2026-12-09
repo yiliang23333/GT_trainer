@@ -1,24 +1,24 @@
 # 项目交接 / Handoff
 
-更新：2026-12-09。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)。
+更新：2026-12-09（理论模块轮）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)。
 
 ## 1. 当前状态 / Current State
 
-**Phase 1 第一小步已实现：指板找音；不是整个 Phase 1 完成。** Phase 0 文档已在远程 main（`8e0a446a50fa55dfad5defea4f3cf42acb280904`）；2026-12-09 `git ls-remote origin refs/heads/main` 再次确认。历史 HTTP 403 不再是当前阻塞，无需为此重建仓库或重做登录。
+**Phase 1 的理论与练耳模块已在分支 `yizu-degi-phase-one-theory-modules` 实现并本地提交；未推送、未建 PR、未部署。** 该分支基于 `yizu-degi-phase-one-fretboard` 的 779f929（指板找音纵切）。远程 main 仍只有 Phase 0 文档。
 
-本轮由明确的“继续下一步”任务授权，仅在隔离工作分支 `yizu-degi-phase-one-fretboard` 实现：
+已实现（每个模块一个提交，按顺序）：
 
-- React + strict TypeScript + Vite、准确依赖版本与 lockfile。
-- 标准 EADGBE、1–6 弦、0–12 品（含空弦）。音名统一用升号，等音关系有说明；跨弦/八度同音名全部接受。第一题 E，后续随机出题且不重复上一题。
-- 纯函数理论/指板映射与判分，首次答题计数、正误说明、全部正确位置、下一题。题目/计数仅内存保存。
-- 手机优先、指板区域横向滚动；zh/en 切换不重置题目/进度；键盘 Tab/Shift+Tab、Enter/空格，清晰焦点与 ✓/✕、文字反馈。
-- `/GT_trainer/` 项目子路径、manifest、原创 PNG 图标与生产离线壳。首次缓存成功显示“离线练习已就绪”；更新提示需用户确认重新加载，重新加载会重置题目/计数/语言。
+1. **音阶与指型**（`#/scales`）：13 个根音 × 14 种音阶，音名/级数显示；CAGED 五种与 3NPS 七种指型高亮（非指型音淡显，文字列表可选）；Blues/Rock/Jazz/Funk/Metal 推荐音阶；把位找音测验。同时加入顶部模块导航（hash 路由，兼容 `/GT_trainer/` 与离线）。
+2. **和弦构建**（`#/chords`）：音程计算器；三和弦（大/小/减/增/sus2/sus4）、七和弦（maj7/7/m7/m7b5/dim7）、扩展（9/maj9/m9/11/13）；组成音 + R/3/5/7 级数；根音在 6/5/4 弦的自动按法（开放把位仅当其余音都 ≤4 品）；名→音（多选音级）与音→名测验。
+3. **调内和弦与进行**（`#/keys`）：大/小调 I–vii° 三和弦与七和弦、各和弦可用音阶；6 条原创整理的常见进行（I–V–vi–IV、I–vi–IV–V、ii–V–I、12 小节布鲁斯、i–bVII–bVI–V、i7–IV7），可移调、调速，Web Audio 合成播放并以 ▶/粗边框高亮当前小节。
+4. **练耳**（`#/ear`）：音程（m2–P8）、9 种和弦性质、≤4 小节进行；播放/重播（需用户点击启动 AudioContext）、首答计分与连对、解释、答错后可对比播放正确答案与所选答案。
+5. **原创风格乐句**（`#/phrases`）：6 条原创短乐句（Blues ×2，Rock/Jazz/Funk/Metal 各 1），标明音阶与和弦；alphaTab 1.9.0 懒加载显示六线谱（生产预览 `/GT_trainer/` 下实测 `data-state=ready`），失败时自动显示纯文本 Tab；合成器播放并高亮当前音。
 
-未做：音阶、和弦、练耳、谱例/教学 JSON、音频权限/识别/录音/监听、存储、Pages 发布、FILE_INDEX 自动生成/CI、LICENSE。未装当前未使用的 tonal/alphaTab/音频/存储库；简单半音映射不改变后续 tonal 选型。
+**没有**：麦克风、调音器、弹奏识别（另一会话在 `yizu-degi-phase-one-fretboard` 实现）、持久统计/存储、Pages 部署配置改动、FILE_INDEX 自动生成/CI、LICENSE。
 
 ## 2. 复现命令 / Reproduction
 
-Node **24.x**、npm **11.x**；本轮实际 24.24.0 / 11.21.3。版本范围在 package.json，精确包版本在 package-lock.json。安装 Node 后，在仓库目录：
+Node **24.x**、npm **11.x**（本轮 24.24.0 / 11.21.3，便携版仅在会话目录）。在仓库目录：
 
 ```powershell
 npm ci
@@ -29,45 +29,34 @@ npm run test:e2e
 npm run dev
 ```
 
-开发访问 <http://127.0.0.1:5173/GT_trainer/>；生产验证用 `npm run preview`，访问 <http://127.0.0.1:4173/GT_trainer/>。`test:e2e` 自动启动生产预览，必须先 `build` 且 4173 空闲。开发模式不注册离线缓存。
+开发访问 <http://127.0.0.1:5173/GT_trainer/>，模块用 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`。`test:e2e` 需先 `build` 并占用 4173 端口；本机 4173 被另一会话的预览占用，本轮用未提交的端口 4273 配置副本运行同一套测试（见 AGENTS）。
 
-本轮 shell 原无 Node/npm；从 nodejs.org 取得 Node 24 官方便携包并校验 SHA256，仅解压到会话文件目录、单命令临时加 PATH，未改共享系统配置。Playwright 浏览器也安装到会话目录。本轮临时运行时不是仓库依赖，新设备正常安装 Node 即可，不依赖本机绝对路径。
-
-首次离线检查：先在线打开生产页，等“离线练习已就绪”再断网重新加载并答题。缓存约 297 KiB，只包含当前壳/资源，不包含未来模型/媒体。浏览器可清理缓存，离线不是永久保证；首次未缓存不能断网使用。
+播放说明：浏览器只允许在点击后发声；iPhone 需关闭静音开关（界面已提示）。
 
 ## 3. 本轮验证 / Verification
 
 | 检查 | 真实结果 |
 |---|---|
-| `npm ci` | lockfile 复现通过；Windows 下先停止使用依赖的预览进程，避免原生绑定文件被锁定 |
-| `npm run test` | 6 项通过：全部空弦/十二品、跨弦/八度、等音与无效输入、首次判分及下一题 |
-| `npm run build` | strict 类型检查与 Vite/PWA 生产构建通过 |
-| `npm run test:e2e` | 6 项通过：移动/桌面 Chromium 各 3 项，键盘作答与下一题、切语言保留状态、错误解释、所有 E 位置、manifest/图标/子路径及缓存后离线重载答题 |
-| 移动与桌面布局 | Chromium 实测 320/390/1280 CSS px：页面无横向溢出，指板内部横滚，最小作答目标宽约 50.9 px、高 52 px；无 pageerror |
-| 预览 | 本地生产预览 HTTP 200；Browser 面板实际读取页面成功，390 px 初始/正确反馈截图保存在会话文件，不提交截图；检查结束停止临时服务器 |
-| 文档/索引 | 全部 33 个项目文件逐项对照，内部链接与索引同步；无自动索引脚本 |
-| 真实设备 | **未运行**：iPhone Safari 主屏幕安装/离线/升级，Intel Mac，声卡及音频测量 |
-| Pages / CI | **未运行/未部署**；本地子路径检查不等于线上验收 |
-
-初次 E2E 因缺 Chromium 失败，安装后暴露初次 SW 未接管页面的问题；已用 `clientsClaim` 修复首次接管，保留手动确认更新策略。测试重复点击已答位置使用强制点击验证判分幂等，不把 aria-disabled 的等待超时误报成业务故障。最终命令结果见上表。
-
-安装有传递依赖 `glob@11.1.0` deprecated 提示；未在本轮擅自覆盖依赖树。完整许可证/传递依赖升级检查、PWA 版本升级的跨版本浏览器测试待后续，不宣称全部依赖无风险。
+| `npm run test` | 11 个文件、48 项通过：音阶/指型、和弦/按法、调内和弦/进行、播放计划、练耳、Tab 生成、内容校验（含乐句音阶一致性、完整小节、原创来源）、zh/en 键一致 |
+| `npm run build` | strict 类型检查与 Vite/PWA 构建通过；预缓存 13 项约 1.9 MiB（含 alphaTab 主块约 1.25 MB 与 Bravura woff2；未用的 alphaTab worker 块已排除）。有 >500 kB chunk 警告（alphaTab，已懒加载） |
+| E2E（Chromium，移动+桌面） | 16 项通过：原找音 3×2，加 scales/chords/keys/ear/phrases 各 ×2；含页面无横向溢出、播放状态“Playing”、当前小节/音高亮、alphaTab 渲染或降级 |
+| 截图 | 390 px 宽各模块截图保存在会话文件目录（不提交） |
+| 真机 | **未运行**：iPhone Safari 主屏幕/离线/发声（静音开关）、alphaTab 在 iOS 的渲染与内存、Intel Mac |
+| Pages / CI | **未运行**；由另一会话处理 Pages |
 
 ## 4. Git 与交付 / Delivery
 
-远程 main 保持 Phase 0 提交不动。本轮只操作隔离分支；已获许可验证后做本地提交，**不推送、不创建 PR、不发布 Pages**。作者使用个人公开 noreply 邮箱，仅在 git 命令作用域覆写，不改共享配置。最终提交 SHA 在交付消息报告（文件不能包含其自身最终 SHA）；工作区最终状态用 `git status --short --branch` 核对。
+本轮提交（作者 yiliang23333 noreply，仅命令作用域设置）：`097b044` 音阶与导航，`3db0b31` 和弦，`af5cf9c` 调内和弦与进行，`232a24c` 练耳，`69bd480` 原创乐句，之后一个文档提交（SHA 见交付消息）。**未推送**；另一设备 clone 远程拿不到这些提交，需用户授权推送此分支。
 
-因此另一设备现在 clone 远程 main **只能得到 Phase 0**，拿不到本轮代码。要接力此实现，需用户另行授权把本轮分支推送，再在另一设备 fetch/checkout 那条分支；不要把“本地完成”说成“已推送”。
+与 `yizu-degi-phase-one-fretboard`（麦克风/调音分支）合并时可能冲突的文件：`src/ui/App.tsx`（导入、导航包裹）、`src/i18n/index.ts`（合并 modules 资源）、`package.json`/`package-lock.json`（tonal、alphaTab）、`vite.config.ts`（woff2 预缓存与 globIgnores）、`src/audio/`（本分支新增 `schedule.ts`/`synth.ts`，对方新增输入/调音文件，注意同名与共享 AudioContext）、`tests/`、本文件与 FILE_INDEX/ROADMAP/AGENTS。
 
 ## 5. 下一任务与接力 / Next Handoff
 
-建议下一小步先实现 FILE_INDEX 生成/同步检查与基础 CI，再另行选择一个理论模块。真实 iPhone PWA 安装、离线恢复与版本更新可独立验收；设备音频 spike 仍待硬件资料，不阻塞当前纯理论功能。MacBook/macOS 与声卡具体型号待确认，手机接口未购买；不捏造测量。
+1. 与麦克风/调音分支合并：统一 AudioContext（输出合成器与输入共用或明确分离），解决上面列出的冲突，重跑全部检查。
+2. 真机验收：iPhone Safari 主屏幕、离线、发声与 alphaTab 渲染。
+3. FILE_INDEX 生成脚本与 CI；持久练习统计（Dexie）另行授权。
+4. 内容扩展：更多原创乐句须通过 `parsePhrases` 校验（见 CONTENT_GUIDE）。
 
-MiniMax Code 或其他工具只需仓库，不需要旧聊天：
+MiniMax Code 或其他工具只需仓库：核对分支与提交，按 AGENTS → HANDOFF → ROADMAP → ARCHITECTURE → ADR 阅读，用 Node 24/npm 11 复现上面命令；提交、推送、PR、部署须有对应明确授权，不使用公司邮箱，不写入 Token。
 
-1. 核对取得的分支/最新提交与本轮交付 SHA，保留未提交改动，按 AGENTS → HANDOFF → ROADMAP → ARCHITECTURE → ADR 阅读。
-2. 使用 Node 24.x/npm 11.x，按上方命令复现。先说明本次下一小步范围，不一次做完整 Phase 1，不静默换栈。
-3. 真机、权限、网络、认证失败分别记录；未知事实写 TODO。不得索取或写入 Token，作者不使用公司邮箱。
-4. 完成后更新 HANDOFF/FILE_INDEX；提交、推送、PR、部署须有对应明确授权。
-
-当前无 LICENSE，不意味着公共领域；无受保护歌曲谱/录音/课程素材。识别走干声、默认不上传录音、监听默认关闭等后续边界仍按 AGENTS/ADR 保留。
+无 LICENSE 不意味着公共领域；仓库内乐句均为原创，无受保护歌曲谱/录音/课程素材。alphaTab（MPL-2.0）与其 Bravura 字体（OFL）的分发义务见 ADR-0002。

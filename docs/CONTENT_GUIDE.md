@@ -1,6 +1,14 @@
 # 内容数据与版权 / Content Guide
 
-**JSON 格式草案，尚未实现。** 这些示例仅用于讨论数据语义，不是可直接加载的现有接口、正式 JSON Schema 或数据库结构；Phase 1 再实现类型、校验器与 alphaTab 转换。
+**下方第 2–6 节仍是早期草案；已实现的 JSON 格式以本节为准。** 已实现文件都在 `src/content/`，由 `src/content/index.ts` 在加载时校验（失败抛 `ContentError`），`content.test.ts` 覆盖校验与 zh/en 键：
+
+| 文件 | `kind` | 关键字段与校验 |
+|---|---|---|
+| `styles.json` | `styleScaleGuide` | 每种风格的 `practiceTonic`、`scaleIds`（必须是 `src/theory/scales.ts` 的 `SCALE_IDS`）、`nameKey`/`noteKey` |
+| `progressions.json` | `progressionSet` | `mode`（major/minor）、`defaultTonic`、`beatsPerBar`、`bars`（tonal 罗马数字，如 `I`、`ii7`、`viidim`、`bVII`）、`styles`；`nonDiatonic` 必须与实际是否全为调内和弦一致 |
+| `phrases.json` | `phraseSet` | 4/4；每条乐句 `style`、`root`、`scale`、`chords`、`bpm`(40–200)、`events`。事件为 `{ "string": 1–6, "fret": 0–22, "beats": n }` 或 `{ "rest": true, "beats": n }`；`beats` 只能是 4/3/2/1.5/1/0.75/0.5/0.25，不能跨小节，最后一小节须完整；音不在所标音阶内时必须写 `"outside": true` |
+
+共同要求：`schemaVersion: 1`，`provenance.type` 必须为 `"original"`（其他来源会被拒绝），id 唯一，`*Key` 指向 `src/i18n/*.modules.json` 中 zh/en 都存在的键。新增乐句只写原创内容，不转录歌曲或课程。
 
 ## 1. 共同约定 / Shared Conventions
 

@@ -31,6 +31,8 @@ NAM / nam-web 留在 Phase 3 音色评估中，不是脚手架必须加入的组
 
 2026-12-09 最小实现使用 React 19.3.1、TypeScript 7.0.2、Vite 8.4.2、vite-plugin-pwa 2.0.0、i18next 27.2.11、react-i18next 18.0.3、Vitest 5.1.2、Playwright 1.65.2，准确传递依赖见根目录 lockfile。支持 Node 24.x / npm 11.x，本轮验证 24.24.0 / 11.21.3。未用的 tonal、alphaTab、音频/存储库不预装；简单标准调弦/半音映射用纯函数，不替代后续 tonal 调性理论选型。当前图标为项目原创，无第三方媒体资源。
 
+2026-12 理论模块轮新增：`tonal` 6.19.1（MIT，仅在 `src/theory` 使用）与 `@coderline/alphatab` 1.9.0（MPL-2.0，未修改源码，仅在 `src/ui/AlphaTabScore.tsx` 动态加载用于显示六线谱；不使用其播放器/worker/soundfont）。alphaTab 包内的 Bravura 字体（SIL OFL 1.1，许可证文件随包位于 `node_modules/@coderline/alphatab/dist/font/`）被打包进构建产物；若公开分发构建，应同时提供 OFL 文本/notice。未使用 Vite 插件 `@coderline/alphatab-vite`（未安装），改用 `smuflFontSources` + Vite `?url` 导入字体。播放用自写 Web Audio 合成器，未引入 Tone.js。
+
 ## 备选方案 / Alternatives
 
 | 备选 | 考量 | 当前处理 |

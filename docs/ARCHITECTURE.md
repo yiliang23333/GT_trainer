@@ -1,6 +1,15 @@
 # 系统架构 / Architecture
 
-**大部分仍计划中；Phase 1 指板找音已实现。** 当前只有 theory（标准调弦/半音映射）、practice（首次作答/计数/换题）、ui、i18n；无音频、内容模块、数据库或部署。后续职责边界保持不变。
+**Phase 1 理论模块已实现；音频输入、存储、部署仍计划中。** 当前层：
+
+- `src/theory`：纯函数（无 DOM/React/音频）。`fretboard.ts`（找音 0–12 品）、`neck.ts`（0–24 品、根音列表、级数标签、频率）、`scales.ts`（14 种音阶、CAGED 窗口、3NPS）、`chords.ts`（音程、16 种和弦、按法搜索）、`keys.ts`（调内三/七和弦、罗马数字、进行解析、和弦→MIDI）、`tab.ts`（拍值、小节拆分、alphaTex 与纯文本 Tab、音符时间）。tonal 6.19.1 只在 theory 层内使用。
+- `src/content`：`styles.json`、`progressions.json`、`phrases.json` 与 `index.ts` 校验器；加载时校验失败直接抛 `ContentError`，不静默默认。
+- `src/practice`：找音会话、音阶把位测验、和弦构建测验、练耳出题/计分，随机数注入（`random.ts`）便于测试。
+- `src/audio`：**仅输出**。`schedule.ts` 把和弦/进行/音符/乐句转换成纯数据播放计划（可单测）；`synth.ts` 用 Web Audio（三角波 + 低通 + 包络）在用户手势后 `resume` 播放。无麦克风、无 AudioWorklet、无识别。
+- `src/ui`：`App.tsx` 保留找音页并通过 `Nav.tsx`（hash 导航，兼容 `/GT_trainer/` 子路径与离线）切到 `ModuleView.tsx` 的各模块页；`usePlayback.ts` 管理播放状态与高亮；`AlphaTabScore.tsx` 按需动态加载 alphaTab（仅渲染，`useWorkers=false`、播放器关闭，Bravura 字体通过 Vite `?url` 打包），失败时显示纯文本 Tab。
+- `src/i18n`：原 `zh.json`/`en.json` 加上模块文案 `*.modules.json`，在 `index.ts` 合并；单测保证两种语言键一致。
+
+后续职责边界保持不变。
 
 ## 1. 分层 / Layers
 
@@ -65,7 +74,7 @@ flowchart LR
 
 当前无调性上下文的找音题以 C/C#/…/B 作为统一 pitch class 拼写，支持常见降号等音归一化；所有弦/八度合法位置均接受。标准调弦 MIDI（1→6 弦）为 64/59/55/50/45/40，仅允许 0–12 品，错误边界抛出 RangeError；不以默认值掩盖无效输入。题目/计数只在内存，初始 E，下一题随机但不重复上题；切语言独立于练习状态。
 
-GitHub Pages 部署为静态 Web：Vite base、manifest start_url/scope 固定 `/GT_trainer/`，无路由器；本地生产预览已验证资源与缓存后断网重新加载。Workbox 预缓存 JS/CSS/HTML/manifest/原创 PNG 图标（约 297 KiB），只为此子路径导航提供 index.html；首次安装接管页面，更新等待用户确认，不自动重置正在练习的数据。重新加载本身会清空内存状态；浏览器可能清理缓存。尚未发布 Pages，真机安装及版本更新仍待验收。较大音频模型不默认全部离线缓存。
+GitHub Pages 部署为静态 Web：Vite base、manifest start_url/scope 固定 `/GT_trainer/`，无路由器；本地生产预览已验证资源与缓存后断网重新加载。Workbox 预缓存 JS/CSS/HTML/manifest/原创 PNG 图标与 Bravura woff2（加入 alphaTab 后约 1.9 MiB；alphaTab 主块约 1.25 MB 为懒加载但仍预缓存以便离线看谱；其 worker 块未使用，已用 `globIgnores` 排除），只为此子路径导航提供 index.html；首次安装接管页面，更新等待用户确认，不自动重置正在练习的数据。重新加载本身会清空内存状态；浏览器可能清理缓存。尚未发布 Pages，真机安装及版本更新仍待验收。较大音频模型不默认全部离线缓存。
 
 默认数据留在设备本地；不规划强制账户服务。导出/备份、容量提示和隐私控制随实际存储功能落实；浏览器数据可能被清理。
 

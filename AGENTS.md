@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前为 Phase 1 第一小步：已授权并实现指板找音纵切。** 本轮范围只含 React/strict TypeScript/Vite、纯指板映射与判分、zh/en、PWA 离线壳及聚焦测试；其余 Phase 1、音频、部署与索引工具需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 理论模块已实现：** 指板找音、音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab）。音频只做输出播放，不请求麦克风；麦克风调音/弹奏识别（Phase 2）、Pages 部署、索引工具与持久存储需各自明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 
@@ -18,7 +18,7 @@
 
 ## 已选技术栈 / Selected Stack
 
-React、TypeScript、Vite、vite-plugin-pwa、i18next、Vitest 与 Playwright 已核实版本并锁定在 package-lock.json。其余库仍为计划，按使用需求引入，不预装未用库。当前简单半音/标准调弦映射不需要 tonal；后续调性/和弦理论仍按 ADR 引入 tonal。
+React、TypeScript、Vite、vite-plugin-pwa、i18next、Vitest 与 Playwright 已核实版本并锁定在 package-lock.json。tonal 6.19.1（理论层）与 @coderline/alphatab 1.9.0（仅 UI 懒加载显示六线谱）也已锁定。其余库仍为计划，按使用需求引入，不预装未用库。
 
 | 职责 | 选择 |
 |---|---|
@@ -38,7 +38,7 @@ NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic P
 
 ## 目录约定 / Planned Layout
 
-下面是整体规划；当前仅有 src/theory、src/practice、src/ui、src/i18n、tests、public 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
+下面是整体规划；当前已有 src/theory、src/content、src/audio（仅输出播放）、src/practice、src/ui、src/i18n、tests、public 与 docs；src/storage、scripts 尚不存在，实际文件见 FILE_INDEX，不创建空占位目录：
 
 ```text
 src\
@@ -72,7 +72,7 @@ docs\             当前已有的设计、研究与交接文档
 | 本地预览构建 | `npm run preview` |
 | 安装 E2E 浏览器 | `npx playwright install chromium` |
 
-`test:e2e` 要先运行 `build`，并保持 4173 端口空闲。`docs:index` / `docs:check` 尚不存在，索引仍手工维护，后续任务再实现。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
+`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交）。各模块通过 URL hash 访问：`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`；新增模块文案放 `src/i18n/*.modules.json`，zh/en 键必须一致（单测检查）。`docs:index` / `docs:check` 尚不存在，索引仍手工维护，后续任务再实现。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
 
 ## 编码与内容约定 / Conventions
 

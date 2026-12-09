@@ -4,7 +4,7 @@
 
 ## 当前状态 / Status
 
-**Phase 1 第一小步已实现：指板找音。** React + strict TypeScript + Vite，标准调弦 0–12 品、任意合法位置作答、正误反馈与下一题、中英切换、基础 PWA 离线壳。其他学习/音频模块仍是规划；尚未发布 GitHub Pages，真实 iPhone Safari / Intel Mac 未验收。
+**Phase 1 理论模块已实现（分支 `yizu-degi-phase-one-theory-modules`，本地提交）：** 指板找音、音阶与指型（CAGED/3NPS、风格推荐、把位测验）、和弦构建（音程→三/七/扩展和弦、按法、构建测验）、调内和弦与常见进行（Web Audio 合成播放）、练耳（音程/和弦性质/进行）、原创风格乐句（alphaTab 六线谱 + 纯文本降级）。顶部导航用 `#/scales` 等 hash 切换；中英切换；PWA 离线壳。不使用麦克风；真实 iPhone Safari / Intel Mac 未验收，Pages 由另一分支处理。
 
 - **Web 优先（PWA）**：先覆盖手机练习与桌面扩展功能；iPhone 通过 Safari「添加到主屏幕」使用，暂不走 TestFlight。
 - **听辨有两个方向**：App 听你弹（单音、和弦、节奏反馈）；App 放音、你辨认（练耳）。
