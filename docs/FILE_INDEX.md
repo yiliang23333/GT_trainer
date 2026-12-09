@@ -1,8 +1,8 @@
 ﻿# 文件索引 / File Index
 
-更新：2026-12-09（理论模块与监听/练习工具合并）。**当前手工维护**；每次工作结束与 HANDOFF 同步更新。自动生成 + CI 同步检查仍为后续任务，脚本尚不存在。
+更新：2026-12-10（Studio 录音/循环、FILE_INDEX 自动检查）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置。当前共 **97 个文件**（与 `git ls-files` 逐项核对）；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **109 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -14,13 +14,15 @@
 | [src](../src/) | React 应用入口与各模块 |
 | [src/theory](../src/theory/) | 无 DOM 的音高、音阶、和弦、调与 Tab 纯函数 |
 | [src/content](../src/content/) | 原创教学 JSON 与加载时校验器 |
-| [src/audio](../src/audio/) | 输出：播放计划、合成器、节拍器；输入：麦克风、pitchy 识别与稳定判定 |
+| [src/audio](../src/audio/) | 输出：播放计划、合成器、节拍器；输入：麦克风、pitchy 识别与稳定判定；Studio 录音/效果/循环引擎 |
 | [src/practice](../src/practice/) | 各测验的出题、判分与可注入随机数 |
 | [src/storage](../src/storage/) | Dexie/IndexedDB 本地练习记录 |
 | [src/ui](../src/ui/) | 导航、各模块页面、指板组件与样式 |
 | [src/i18n](../src/i18n/) | i18next 配置与 zh/en 资源 |
 | [tests](../tests/) | 生产预览上的移动/桌面 Chromium E2E（含伪造麦克风流） |
 | [public](../public/) | 原创 PWA 与 Apple 主屏幕图标、第三方许可说明 |
+| [scripts](../scripts/) | FILE_INDEX 生成与同步检查脚本 |
+| [.github/workflows](../.github/workflows/) | CI 检查与 GitHub Pages 部署 |
 
 ## 当前文件 / Current Files
 
@@ -40,10 +42,10 @@
 | [docs/CONTENT_GUIDE.md](CONTENT_GUIDE.md) | 已实现内容 JSON 格式与校验、草案与版权规则 |
 | [docs/FILE_INDEX.md](FILE_INDEX.md) | 本索引 |
 | [docs/HANDOFF.md](HANDOFF.md) | 当前实现、验证结果、未验收项、合并风险与接力清单 |
-| [package.json](../package.json) | Node/npm 范围、命令与直接依赖（tonal、alphaTab、pitchy、Dexie 等） |
+| [package.json](../package.json) | Node/npm 范围、命令（含 docs:index/docs:check）与直接依赖（tonal、alphaTab、pitchy、Dexie 等） |
 | [package-lock.json](../package-lock.json) | npm 可复现的精确依赖树 |
 | [tsconfig.json](../tsconfig.json) | strict TypeScript 配置 |
-| [vite.config.ts](../vite.config.ts) | React、Vitest、子路径与 PWA 预缓存（含 woff2、排除 alphaTab worker） |
+| [vite.config.ts](../vite.config.ts) | React、Vitest（src 与 scripts 测试）、子路径与 PWA 预缓存（含 woff2、排除 alphaTab worker） |
 | [playwright.config.ts](../playwright.config.ts) | 移动/桌面 Chromium 与 4173 生产预览测试配置 |
 | [index.html](../index.html) | Web 入口、viewport、主题与 Apple 图标 |
 | [src/main.tsx](../src/main.tsx) | React/i18n/CSS 初始化（practice.css 在 styles.css 之后） |
@@ -123,5 +125,17 @@
 | [public/icon-512.png](../public/icon-512.png) | 原创 512 px PWA/maskable 图标 |
 | [public/apple-touch-icon.png](../public/apple-touch-icon.png) | 原创 180 px Apple 主屏幕图标 |
 | [public/third-party-notices.txt](../public/third-party-notices.txt) | 构建中第三方组件许可说明：alphaTab MPL-2.0、Bravura OFL 1.1 全文；页脚链接 |
+| [.github/workflows/ci.yml](../.github/workflows/ci.yml) | 任意推送/PR：npm ci、FILE_INDEX 同步检查、单测与构建（不部署） |
+| [scripts/file-index.mjs](../scripts/file-index.mjs) | `docs:index` 重新生成本表与文件数（保留说明、新文件标 TODO）；`docs:check` 不同步或缺说明时失败 |
+| [scripts/file-index.test.ts](../scripts/file-index.test.ts) | 索引生成/检查纯函数测试 |
+| [src/audio/studio.ts](../src/audio/studio.ts) | Studio 音频引擎：输入/声道选择、电平、Amp/Drive 与旁通、监听、AudioWorklet 采集、回放与延迟估计 |
+| [src/audio/studioDsp.test.ts](../src/audio/studioDsp.test.ts) | 电平、增益、失真曲线、WAV 编码与循环叠录对齐测试 |
+| [src/audio/studioDsp.ts](../src/audio/studioDsp.ts) | Studio 纯函数：电平/dB、Drive/Tone 映射、WAV 编码、循环相位、叠录与混音 |
+| [src/i18n/studio.en.json](../src/i18n/studio.en.json) | Studio 英文资源 |
+| [src/i18n/studio.zh.json](../src/i18n/studio.zh.json) | Studio 中文资源 |
+| [src/ui/StudioView.tsx](../src/ui/StudioView.tsx) | Studio 页（`#/studio`）：输入、电平、Amp、监听、录音/导出与 Looper |
+| [src/ui/studio.css](../src/ui/studio.css) | Studio 滑块、电平表与警示样式 |
+| [src/ui/useStudio.ts](../src/ui/useStudio.ts) | Studio 状态 Hook：录音、循环/叠录/撤销、音量；切后台/离页释放设备并停止声音 |
+| [tests/studio.spec.ts](../tests/studio.spec.ts) | 伪造输入流：非空录音、回放、WAV 导出、Amp 旁通差异、循环叠录、离页/后台释放 |
 
-计划中的目录（storage、scripts 等）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。
+计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

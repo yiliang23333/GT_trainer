@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱）。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。其余 Phase 1（索引工具/CI）、录音/音色、和弦/节奏识别需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已作为本地集成候选实现，尚未部署。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 
@@ -38,7 +38,7 @@ NAM / `nam-web` 是后续音色方向，不是 Phase 1 的必装依赖。Basic P
 
 ## 目录约定 / Planned Layout
 
-下面是整体规划；当前已有 src/theory、src/content、src/audio、src/practice、src/storage、src/ui、src/i18n、tests、public、.github 与 docs；scripts 尚不存在，实际文件见 FILE_INDEX，不创建空占位目录：
+下面是整体规划；当前已有 src/theory、src/content、src/audio、src/practice、src/storage、src/ui、src/i18n、tests、public、scripts、.github 与 docs，实际文件见 FILE_INDEX，不创建空占位目录：
 
 ```text
 src\
@@ -51,7 +51,7 @@ src\
   storage\        Dexie 数据访问与版本迁移
 tests\            跨模块与端到端测试
 public\           经授权的静态资源、PWA 图标等
-scripts\          FILE_INDEX 生成与检查（Phase 1）
+scripts\          FILE_INDEX 生成与检查（docs:index / docs:check）
 docs\             当前已有的设计、研究与交接文档
 ```
 
@@ -71,8 +71,10 @@ docs\             当前已有的设计、研究与交接文档
 | 类型检查与生产构建 | `npm run build` |
 | 本地预览构建 | `npm run preview` |
 | 安装 E2E 浏览器 | `npx playwright install chromium` |
+| 重新生成文件索引表 | `npm run docs:index`（然后补写新文件的 TODO 说明） |
+| 检查文件索引同步（CI 同款） | `npm run docs:check` |
 
-`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交）。各模块通过 URL hash 访问：`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，zh/en 键必须一致；三组顶层键不得重名。`docs:index` / `docs:check` 尚不存在，索引仍手工维护，后续任务再实现。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
+`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交，并加入 `.git/info/exclude`，否则 docs:check 会把它算作新文件）。各模块通过 URL hash 访问：`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，Studio 文案放 `src/i18n/studio.*.json`，zh/en 键必须一致；各组顶层键不得重名（浅合并）。`.github/workflows/ci.yml` 在每次推送/PR 运行 docs:check、单测与构建；部署仍只由 pages.yml 负责。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
 
 ## 编码与内容约定 / Conventions
 
