@@ -4,7 +4,8 @@
     "fretboard": "指板找音",
     "scales": "音阶与指型",
     "chords": "和弦",
-    "keys": "调内和弦与进行"
+    "keys": "调内和弦与进行",
+    "ear": "练耳"
   },
   "common": {
     "root": "根音",
@@ -204,5 +205,35 @@
     "play": "▶ 播放",
     "restart": "↺ 重新播放",
     "stop": "■ 停止"
+  },
+  "ear": {
+    "eyebrow": "第一阶段 · 听",
+    "title": "练耳",
+    "intro": "App 用简单合成器播放声音（不使用麦克风）。听完后选择你听到的内容，只有第一次作答计分。",
+    "modeLabel": "练习类型",
+    "mode": {
+      "interval": "音程",
+      "quality": "和弦性质",
+      "progression": "和弦进行"
+    },
+    "prompt": {
+      "interval": "从 {{root}} 向上是哪个音程？",
+      "quality": "以 {{root}} 为根音的是哪种和弦？",
+      "progression": "这是哪个进行（{{root}} 调）？"
+    },
+    "score": "答对 {{correct}} / {{answered}} · 连对 {{streak}}",
+    "play": "▶ 播放题目",
+    "replay": "▶ 再听一次",
+    "listenFirst": "提示：请先点“播放”（浏览器只允许在点击或按键后发声）。",
+    "options": "答案选项",
+    "right": "✓ 答对了！",
+    "wrong": "✗ 不对——正确答案是 {{answer}}。",
+    "explain": {
+      "interval": "{{answer}}：{{detail}} 个半音。",
+      "quality": "{{answer}}——{{detail}}。",
+      "progression": "{{answer}}：{{detail}}。"
+    },
+    "hearAnswer": "听正确答案",
+    "hearPicked": "听你的选择"
   }
 }

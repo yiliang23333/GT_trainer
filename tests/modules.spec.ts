@@ -81,3 +81,17 @@ test('keys: diatonic table and progression playback without a microphone', async
   expect(await page.evaluate(() => (navigator.permissions ? navigator.permissions.query({ name: 'microphone' as PermissionName }).then(s => s.state) : 'prompt'))).not.toBe('granted');
   expect(await noHorizontalOverflow(page)).toBe(true);
 });
+test('ear training: play a synthesized question, answer, explanation and score', async ({ page }) => {
+  await openModule(page, /Ear training/);
+  await expect(page.getByTestId('ear-prompt')).toHaveText('Which interval goes up from F?');
+  await page.getByTestId('ear-play').click();
+  await expect(page.getByTestId('audio-status')).toContainText(/Playing/);
+  await page.getByRole('group', { name: 'Answer options' }).getByRole('button', { name: /^m3 / }).click();
+  await expect(page.getByTestId('ear-result')).toContainText('the answer is M3');
+  await expect(page.getByTestId('ear-result')).toContainText('F → A · 4 semitones');
+  await expect(page.getByTestId('ear-score')).toHaveText('0 / 1 correct · streak 0');
+  await page.getByRole('button', { name: 'Chord qualities' }).click();
+  await expect(page.getByTestId('ear-prompt')).toContainText('Which chord quality');
+  await expect(page.getByTestId('ear-score')).toHaveText('0 / 0 correct · streak 0');
+  expect(await noHorizontalOverflow(page)).toBe(true);
+});

@@ -4,7 +4,8 @@
     "fretboard": "Find notes",
     "scales": "Scales & shapes",
     "chords": "Chords",
-    "keys": "Keys & progressions"
+    "keys": "Keys & progressions",
+    "ear": "Ear training"
   },
   "common": {
     "root": "Root",
@@ -204,5 +205,35 @@
     "play": "▶ Play",
     "restart": "↺ Restart",
     "stop": "■ Stop"
+  },
+  "ear": {
+    "eyebrow": "Phase 1 · Listen",
+    "title": "Ear training",
+    "intro": "The app plays a sound with a simple synth (no microphone). Listen, then choose what you heard. Only your first answer counts.",
+    "modeLabel": "Exercise type",
+    "mode": {
+      "interval": "Intervals",
+      "quality": "Chord qualities",
+      "progression": "Progressions"
+    },
+    "prompt": {
+      "interval": "Which interval goes up from {{root}}?",
+      "quality": "Which chord quality is built on {{root}}?",
+      "progression": "Which progression is this (key of {{root}})?"
+    },
+    "score": "{{correct}} / {{answered}} correct · streak {{streak}}",
+    "play": "▶ Play question",
+    "replay": "▶ Play again",
+    "listenFirst": "Tip: press Play first (browsers only allow sound after a tap or key press).",
+    "options": "Answer options",
+    "right": "✓ Correct!",
+    "wrong": "✗ Not quite — the answer is {{answer}}.",
+    "explain": {
+      "interval": "{{answer}}: {{detail}} semitones.",
+      "quality": "{{answer}} — {{detail}}.",
+      "progression": "{{answer}}: {{detail}}."
+    },
+    "hearAnswer": "Hear the answer",
+    "hearPicked": "Hear your choice"
   }
 }

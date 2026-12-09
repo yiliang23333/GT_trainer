@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import './modules.css';
 
-export const VIEWS = ['fretboard', 'scales', 'chords', 'keys'] as const;
+export const VIEWS = ['fretboard', 'scales', 'chords', 'keys', 'ear'] as const;
 export type View = typeof VIEWS[number];
 
 const parse = (hash: string): View => {

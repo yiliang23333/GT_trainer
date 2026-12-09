@@ -1,5 +1,6 @@
 import type { View } from './Nav';
 import { ChordsView } from './ChordsView';
+import { EarView } from './EarView';
 import { KeysView } from './KeysView';
 import { ScalesView } from './ScalesView';
 
@@ -9,5 +10,6 @@ export function ModuleView({ view }: { view: Exclude<View, 'fretboard'> }) {
     case 'scales': return <ScalesView />;
     case 'chords': return <ChordsView />;
     case 'keys': return <KeysView />;
+    case 'ear': return <EarView />;
   }
 }
