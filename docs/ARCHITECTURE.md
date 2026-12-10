@@ -93,6 +93,13 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 - `visibilitychange`(hidden)/`pagehide`/离开模块：先 flush 采集保存已录内容，再停止所有声源、停止音轨并 close 上下文；监听复位为关闭。
 - 不支持时明确提示：非安全上下文、无 getUserMedia/AudioContext、无 AudioWorklet、权限拒绝、无设备、设备占用/断开。WAV 用 Blob URL 下载；iOS 下载行为待真机核实。
 
+### Jam 伴奏 / Backing track（本地候选）
+
+- 纯理论：`src/theory/jam.ts`（调内级数→和弦符号、移位、大小调切换、小节计时）；节奏型：`src/audio/jamPattern.ts`（各 groove 的鼓/贝斯/comping 事件，纯函数）；内容：`src/content/jam.json`（预设）与 `jamSongs.json`（参考乐曲元数据，带 provenance 与来源 URL）。
+- `src/audio/jamPlayer.ts` 用前瞻调度（可注入时钟与定时器，单测用假上下文）在 `StudioEngine` 的同一 AudioContext 上合成，输出到 `backingGain → destination`，不进入录音/循环总线，所以 Jam 内录音只有吉他干声（录音时关闭 Amp）。重复开始/换进行/改速度先停止并断开已排程的声源，避免叠音与定时器泄漏。
+- `useStudio` 的 `onRelease` 监听在离页/后台/卸载释放时停止并丢弃播放器；Jam 与录音室共用 `studioGuard` 的未保存音频确认。自建进行存 localStorage（`src/storage/jamLibrary.ts`，逐项校验、上限 50），不改 Dexie 版本。
+- 设备检查（`src/ui/DeviceCheck.tsx`、`src/audio/deviceCheck.ts`）读取 `MediaStreamTrack.getSettings()` 与 AudioContext 的 baseLatency/outputLatency，左右声道各一个 Analyser 计算峰值以提示单侧输入；诊断文本不含设备 ID，设备名中的所有格人名被替换。延迟均为浏览器估计，未实测。
+
 ## 4. 数据与兼容 / Data & Compatibility
 
 内容标识稳定且带 schemaVersion；具体 JSON Schema、运行时校验、存储表和版本迁移仍未实现。练习记录引用内容 ID/版本，避免内容更新后无法解释旧统计。

@@ -6,15 +6,17 @@ import { getScale } from '../theory/scales';
 import { phraseNotes, toAlphaTex, toTextTab } from '../theory/tab';
 import { AlphaTabScore } from './AlphaTabScore';
 import { AudioStatus } from './KeysView';
+import { hashQuery } from './Nav';
 import { usePlayback } from './usePlayback';
 
 type ScoreState = 'loading' | 'ready' | 'failed';
 
 export function PhrasesView() {
   const { t } = useTranslation();
-  const [style, setStyle] = useState<Style>('blues');
+  const [linked] = useState(() => phrases.find(item => item.id === hashQuery().get('id')));
+  const [style, setStyle] = useState<Style>(linked?.style ?? 'blues');
   const visible = phrases.filter(item => item.style === style);
-  const [phraseId, setPhraseId] = useState(visible[0]?.id ?? '');
+  const [phraseId, setPhraseId] = useState(linked?.id ?? visible[0]?.id ?? '');
   const phrase = visible.find(item => item.id === phraseId) ?? visible[0];
   const [bpm, setBpm] = useState<number | null>(null);
   const [scoreState, setScoreState] = useState<ScoreState>('loading');
@@ -61,6 +63,7 @@ export function PhrasesView() {
           <button type="button" className="btn primary" disabled={playback.status === 'unsupported'} data-testid="phrase-play"
             onClick={() => void playback.play(`phrase-${phrase.id}`, phrasePlan(notes, tempo))}>{playing ? t('keys.restart') : t('keys.play')}</button>
           <button type="button" className="btn" disabled={!playback.playingId} onClick={playback.stop}>{t('keys.stop')}</button>
+          <a className="btn" href={`#/jam?phrase=${encodeURIComponent(phrase.id)}`} data-testid="phrase-jam" onClick={playback.stop}>{t('jam.withBacking')}</a>
         </div>
         <ol className="phrase-notes" aria-label={t('phrases.noteList')}>
           {phrase.events.filter(event => event.kind === 'note').map((event, index) => {

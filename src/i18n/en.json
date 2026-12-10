@@ -88,6 +88,7 @@
   "footer": "Tap mode needs no microphone. Listening mode analyses the dry signal on this device only: nothing is recorded or uploaded. Enharmonic notes: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb.",
   "footerStudio": "The Studio uses an input device only after you tap “Open input”. You start every recording and loop yourself. Finished takes are saved to this device’s library automatically; a loop is saved when you save a mix snapshot. Nothing is uploaded. The browser may clear site data, so export important recordings as WAV.",
   "footerTheory": "This page plays synthesised examples only; it does not use the microphone or record anything. Enharmonic notes: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb.",
+  "footerJam": "The backing band is synthesised on this device (no samples or recordings) and plays only after you press start. The input is used only if you turn it on to record; takes are dry guitar only, saved to this device’s library and never uploaded. Song cards link to external sites, which need a connection.",
   "offlineReady": "Offline practice is ready.",
   "updateReady": "An update is ready. Reloading resets this session.",
   "reload": "Reload",

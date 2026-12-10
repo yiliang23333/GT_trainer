@@ -54,4 +54,14 @@
 .studio .save-line.error { color: var(--danger); font-weight: 600; }
 .studio .empty { padding: 14px; border: 1px dashed var(--line-strong); border-radius: var(--r); text-align: center; }
 @media (min-width: 1200px) { .studio .library-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 559px) { .studio .library-item > .btn-row:not(.confirm) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .studio .library-item > .btn-row .btn { width: 100%; justify-content: center; } }
+@media (max-width: 559px) { .studio .library-item > .btn-row:not(.confirm) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .studio .library-item > .btn-row .btn { width: 100%; justify-content: center; } }/* Device check (inside the input panel) */
+.studio .device-check { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 6px; }
+.studio .device-check > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.studio .device-check h3 { font-size: .95rem; margin: 12px 0 4px; }
+.studio .device-facts { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 12px; margin: 8px 0; font-size: .9rem; }
+.studio .device-facts dt { color: var(--muted); }
+.studio .device-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.studio .device-check .notice { flex-direction: column; align-items: stretch; }
+.studio .device-check .notice p { margin: 0 0 6px; }
+.studio .device-tips { margin: 4px 0; padding-left: 20px; font-size: .9rem; line-height: 1.5; }
+.studio .device-report { width: 100%; font: .8rem/1.4 ui-monospace, monospace; margin-top: 8px; }

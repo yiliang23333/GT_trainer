@@ -5,11 +5,11 @@ import { Icon } from './Icon';
 import { studioHasUnsaved } from './studioGuard';
 import './modules.css';
 
-export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'ear', 'phrases', 'studio'] as const;
+export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'ear', 'phrases', 'jam', 'studio'] as const;
 export type View = typeof VIEWS[number];
 
 const parse = (hash: string): View => {
-  const value = hash.replace(/^#\/?/, '');
+  const value = hash.replace(/^#\/?/, '').split('?')[0] ?? '';
   return (VIEWS as readonly string[]).includes(value) ? value as View : 'today';
 };
 
@@ -18,8 +18,17 @@ const parse = (hash: string): View => {
  * An empty or unknown hash opens Today; the note-finding practice lives at #/fretboard.
  */
 const hashFor = (view: View) => view === 'today' ? '' : `/${view}`;
+
+/** Parameters after ? in the hash (e.g. #/jam?phrase=id), used for cross-module links. */
+export function hashQuery(): URLSearchParams {
+  const index = window.location.hash.indexOf('?');
+  return new URLSearchParams(index >= 0 ? window.location.hash.slice(index + 1) : '');
+}
+
+/** Views that own the shared Studio audio engine and may hold unsaved audio. */
+const AUDIO_VIEWS: readonly View[] = ['studio', 'jam'];
 const mayLeave = (from: View, to: View) =>
-  from !== 'studio' || to === 'studio' || !studioHasUnsaved() || window.confirm(i18next.t('library.leaveConfirm'));
+  !AUDIO_VIEWS.includes(from) || to === from || !studioHasUnsaved() || window.confirm(i18next.t('library.leaveConfirm'));
 
 export function useHashView(): [View, (view: View) => void] {
   const [view, setView] = useState<View>(() => parse(window.location.hash));
@@ -50,7 +59,7 @@ export function useHashView(): [View, (view: View) => void] {
 export const NAV_GROUPS: readonly { id: 'practice' | 'learn' | 'record'; views: readonly View[] }[] = [
   { id: 'practice', views: ['today', 'fretboard', 'ear'] },
   { id: 'learn', views: ['scales', 'chords', 'keys', 'phrases'] },
-  { id: 'record', views: ['studio'] },
+  { id: 'record', views: ['jam', 'studio'] },
 ];
 
 export function ModuleNav({ view, onChange }: { view: View; onChange: (view: View) => void }) {

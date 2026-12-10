@@ -1,6 +1,7 @@
 import type { View } from './Nav';
 import { ChordsView } from './ChordsView';
 import { EarView } from './EarView';
+import { JamView } from './JamView';
 import { KeysView } from './KeysView';
 import { PhrasesView } from './PhrasesView';
 import { ScalesView } from './ScalesView';
@@ -15,5 +16,6 @@ export function ModuleView({ view, onEarAnswer }: { view: Exclude<View, 'fretboa
     case 'ear': return <EarView onAnswer={onEarAnswer} />;
     case 'phrases': return <PhrasesView />;
     case 'studio': return <StudioView />;
+    case 'jam': return <JamView />;
   }
 }

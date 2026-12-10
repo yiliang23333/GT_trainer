@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化；本地候选）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12（Jam 伴奏、参考乐曲、设备检查；本地候选）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **128 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **149 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -156,5 +156,26 @@
 | [src/ui/studioGuard.ts](../src/ui/studioGuard.ts) | 录音室未保存音频的离开确认标记（应用内切换与浏览器后退/前进确认；关页/刷新无法阻止） |
 | [src/ui/today.css](../src/ui/today.css) | 今日首页、短练进度条、焦点徽标与存储提示横幅样式 |
 | [tests/today.spec.ts](../tests/today.spec.ts) | E2E：今日入口与旧深链接、10 题短练完成只记一次、偏好跨刷新、Dexie v1 数据升级与薄弱音复练 |
+| [docs/HARDWARE_TEST_PRESONUS.md](HARDWARE_TEST_PRESONUS.md) | PreSonus 声卡在 Intel MacBook/iPhone 上的真机检查步骤与结果记录模板（未填写即未验证） |
+| [src/audio/deviceCheck.test.ts](../src/audio/deviceCheck.test.ts) | 单侧声道检测、设备名脱敏、诊断文本与语音处理检查的单测 |
+| [src/audio/deviceCheck.ts](../src/audio/deviceCheck.ts) | 设备检查纯逻辑：左右声道单侧信号判断、设备名脱敏、诊断文本、未关闭的语音处理项 |
+| [src/audio/jamPattern.test.ts](../src/audio/jamPattern.test.ts) | 各 groove 鼓/贝斯/comping 事件与 voicing 的单测 |
+| [src/audio/jamPattern.ts](../src/audio/jamPattern.ts) | Jam 节奏型纯函数：按 groove/comping/voicing 生成每小节鼓、贝斯、和弦事件 |
+| [src/audio/jamPlayer.test.ts](../src/audio/jamPlayer.test.ts) | 伴奏播放器调度单测（假 AudioContext 与定时器，重复开始不叠音、停止清理、先 start 后 stop） |
+| [src/audio/jamPlayer.ts](../src/audio/jamPlayer.ts) | Jam 伴奏合成播放器：前瞻调度鼓/贝斯/和弦到 StudioEngine 的 backingGain，可注入时钟，stop 静音并清理 |
+| [src/content/jam.json](../src/content/jam.json) | 7 个原创 Jam 预设（调、级数进行、groove、comping、速度、推荐音阶），带 provenance |
+| [src/content/jam.test.ts](../src/content/jam.test.ts) | Jam 内容校验：预设引用的进行/音阶存在、参考曲 https 主机白名单、无空字段、中英键齐全 |
+| [src/content/jam.ts](../src/content/jam.ts) | Jam 预设与参考乐曲内容的类型、加载与校验 |
+| [src/content/jamSongs.json](../src/content/jamSongs.json) | 18 首参考乐曲元数据（风格、通用和声描述、对应预设、来源 URL 与搜索链接），无谱/歌词/录音 |
+| [src/i18n/jam.en.json](../src/i18n/jam.en.json) | Jam 页、预设与参考乐曲卡的英文文案 |
+| [src/i18n/jam.zh.json](../src/i18n/jam.zh.json) | Jam 页、预设与参考乐曲卡的中文文案 |
+| [src/storage/jamLibrary.test.ts](../src/storage/jamLibrary.test.ts) | 自建进行本机存储的解析校验、上限与名称清理单测 |
+| [src/storage/jamLibrary.ts](../src/storage/jamLibrary.ts) | 自建 Jam 进行的 localStorage 存储（gt-trainer.jam.v1，逐项校验、上限 50） |
+| [src/theory/jam.test.ts](../src/theory/jam.test.ts) | 调内级数→和弦符号、移位、大小调切换与小节计时的单测 |
+| [src/theory/jam.ts](../src/theory/jam.ts) | Jam 理论纯函数：调内级数解析为和弦符号与和弦音、移位、大小调切换、小节时长 |
+| [src/ui/DeviceCheck.tsx](../src/ui/DeviceCheck.tsx) | 录音室设备检查面板：设备信息、延迟估计、语音处理、左右声道电平与单侧提示、复制诊断信息 |
+| [src/ui/JamView.tsx](../src/ui/JamView.tsx) | Jam 伴奏页（#/jam）：预设、自建进行、混音与 comping、当前和弦/音阶指板、乐句跳转、干声录音、参考乐曲卡 |
+| [src/ui/jam.css](../src/ui/jam.css) | Jam 页样式（小节条、当前和弦、预设与参考曲卡片、响应式） |
+| [tests/jam.spec.ts](../tests/jam.spec.ts) | Jam E2E：不自动发声、换预设不叠音、离页关闭音频、乐句往返、自建进行持久化、外链属性、设备检查、伴奏下录干声 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

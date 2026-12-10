@@ -3,6 +3,8 @@ import { initReactI18next } from 'react-i18next';
 import { loadPrefs } from '../storage/prefs';
 import en from './en.json';
 import enModules from './en.modules.json';
+import jamEn from './jam.en.json';
+import jamZh from './jam.zh.json';
 import practiceEn from './practice.en.json';
 import practiceZh from './practice.zh.json';
 import studioEn from './studio.en.json';
@@ -11,12 +13,12 @@ import zh from './zh.json';
 import zhModules from './zh.modules.json';
 
 // Theory-module strings (*.modules.json), practice-tool strings (practice.*.json: metronome,
-// drills, stats) and Studio strings (studio.*.json) live in their own files and are merged into
+// drills, stats), Studio strings (studio.*.json) and Jam strings (jam.*.json) live in their own files and are merged into
 // the default namespace.
 void i18n.use(initReactI18next).init({
   resources: {
-    zh: { translation: { ...zh, ...zhModules, ...practiceZh, ...studioZh } },
-    en: { translation: { ...en, ...enModules, ...practiceEn, ...studioEn } }
+    zh: { translation: { ...zh, ...zhModules, ...practiceZh, ...studioZh, ...jamZh } },
+    en: { translation: { ...en, ...enModules, ...practiceEn, ...studioEn, ...jamEn } }
   },
   lng: loadPrefs().prefs.lang,
   fallbackLng: 'en',

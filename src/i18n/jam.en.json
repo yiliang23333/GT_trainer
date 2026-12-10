@@ -1,0 +1,214 @@
+{
+  "jam": {
+    "title": "Jam backing tracks",
+    "intro": "Synthesized drums, bass and chords loop in a key while you improvise or play a phrase. Each bar shows the current chord, the scale to use and which notes are chord tones to land on.",
+    "presetLabel": "Preset",
+    "customLabel": "My jams",
+    "fromPhrase": "Backing for phrase: {{title}}",
+    "backToPhrase": "Back to the phrase",
+    "key": "Key",
+    "mode": {
+      "label": "Key type",
+      "major": "Major",
+      "minor": "Minor"
+    },
+    "groove": {
+      "label": "Groove",
+      "pop": "Pop straight 8ths",
+      "rock": "Rock",
+      "shuffle": "Blues shuffle",
+      "funk": "Funk 16ths",
+      "swing": "Jazz swing",
+      "gallop": "Metal gallop"
+    },
+    "comp": {
+      "label": "Chord style",
+      "strum": "Strum",
+      "arpeggio": "Arpeggio",
+      "power": "Power chords",
+      "pad": "Pad"
+    },
+    "voicing": {
+      "label": "Chords",
+      "triad": "Triads",
+      "seventh": "Seventh chords",
+      "asWritten": "As written"
+    },
+    "bpm": "Tempo {{bpm}} BPM",
+    "start": "Start backing",
+    "stop": "Stop",
+    "countIn": "Count-in…",
+    "stopped": "Stopped. Press start; nothing plays until you do.",
+    "barStatus": "Bar {{bar}} of {{total}}",
+    "now": "Now",
+    "next": "Next",
+    "chordTones": "Chord tones: {{tones}}",
+    "scaleLabel": "Scale to improvise with",
+    "scaleNow": "{{scale}} — targets over {{chord}}",
+    "boardLabel": "{{scale}} with chord-tone targets for {{chord}}",
+    "legend": "◆ R = chord root, 3/5/7 = other chord tones (good notes to land on), plain note names = rest of the scale.",
+    "outside": "Not in the scale: {{notes}} (chord tone outside the scale—use as colour or avoid)",
+    "progression": "Progression",
+    "mixer": {
+      "label": "Mix",
+      "drums": "Drums",
+      "bass": "Bass",
+      "comp": "Chords",
+      "mute": "Mute {{part}}",
+      "volume": "{{part}} volume"
+    },
+    "editor": {
+      "label": "Change the chords",
+      "hint": "Pick each bar from the chords of the key (Roman numerals). Chords from outside the key in a preset stay as they are.",
+      "bar": "Bar {{n}}",
+      "add": "Add bar",
+      "remove": "Remove last bar",
+      "outsideKey": "outside key",
+      "name": "Name",
+      "defaultName": "My jam {{n}}",
+      "save": "Save to this device",
+      "saved": "Saved “{{name}}” on this device.",
+      "saveFailed": "Could not save (browser storage unavailable or full). Your jam still plays; try again.",
+      "loadFailed": "Saved jams could not be read; they were not changed.",
+      "none": "No saved jams yet.",
+      "load": "Load",
+      "delete": "Delete",
+      "confirmDelete": "Delete “{{name}}”?",
+      "confirmYes": "Delete",
+      "cancel": "Cancel"
+    },
+    "record": {
+      "label": "Record my playing (optional)",
+      "hint": "Records only your guitar input (dry, no amp, without the backing) into the recording library. Use headphones so the backing does not leak into the microphone.",
+      "openInput": "Turn on input",
+      "closeInput": "Turn off input",
+      "start": "Record",
+      "stop": "Stop recording",
+      "recording": "Recording…",
+      "saved": "Saved to the recording library in Studio.",
+      "needInput": "Turn on input first.",
+      "takeName": "Jam {{preset}}"
+    },
+    "songs": {
+      "label": "Real songs to study",
+      "intro": "Listen to these recordings to hear the same idea in context. We only link to search pages and sources; no tabs, lyrics or recordings are included.",
+      "how": "How to practise: 1) loop the matching backing above; 2) play the recording and find its root note and chord changes by ear; 3) improvise over it, or write your own original variation.",
+      "versionsNote": "Versions and tunings differ — confirm the key by ear.",
+      "sources": "Source",
+      "listen": "Listen:",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "appleMusic": "Apple Music",
+      "offline": "External links need a network connection.",
+      "newTab": "(opens in a new tab)",
+      "noMetal": "We could not verify a metal song in Phrygian from a reliable source, so only a related example is listed.",
+      "letItBe": {
+        "fact": "Hooktheory lists the chorus key as C major and tags the verse I–V–vi–IV (C–G–Am–F): the same chords as this preset in a different order.",
+        "listen": "Hear how Am (the vi) sounds darker inside a bright C major song; hum an A over it."
+      },
+      "imagine": {
+        "fact": "Hooktheory lists the key as C major (only the key is checked here, not the chords).",
+        "listen": "Find the C home chord by ear; try C major pentatonic, then A minor pentatonic over the same chords."
+      },
+      "hallelujah": {
+        "fact": "Hooktheory lists the chorus key as C major (key only; many cover versions are in other keys).",
+        "listen": "Find the A minor chords by ear and try landing on A there."
+      },
+      "prideAndJoy": {
+        "fact": "Wikipedia: “a classic Texas shuffle” with a twelve-bar blues arrangement, notated in E; Vaughan tuned down a half step, so it sounds lower.",
+        "listen": "Count the 12 bars and feel the triplet shuffle; then play the shuffle preset and move it by ear."
+      },
+      "thrillIsGone": {
+        "fact": "Wikipedia: B.B. King’s version is a slow 12-bar blues notated in B minor (a minor blues, unlike the shuffle preset).",
+        "listen": "Notice the minor chords; try B minor pentatonic and leave space between phrases."
+      },
+      "redHouse": {
+        "fact": "Wikipedia: the conventional twelve-bar blues form; Hendrix often tuned down, so the pitch varies by recording.",
+        "listen": "Follow the I–IV–V changes and the slow, triplet-based feel."
+      },
+      "runaway": {
+        "fact": "Wikipedia’s Andalusian cadence article cites it as a rock song using that cadence (i–♭VII–♭VI–V).",
+        "listen": "Listen for the descending chords under the verse."
+      },
+      "walkDontRun": {
+        "fact": "Wikipedia: the Ventures’ 1960 hit used the bass structure of the Andalusian cadence.",
+        "listen": "Follow the stepwise descending bass line, then play over the minor rock preset."
+      },
+      "sultansOfSwing": {
+        "fact": "Wikipedia: in D minor; the verses use Dm–C–B♭–A, an Andalusian cadence.",
+        "listen": "The same pattern as this preset a 4th higher: set the key to D to match."
+      },
+      "chameleon": {
+        "fact": "Wikipedia: built on a two-chord vamp, i–IV in B♭ Dorian (B♭m7 and E♭7), with a funk beat.",
+        "listen": "Move the funk preset to B♭ (A♯) and play along with the vamp."
+      },
+      "oyeComoVa": {
+        "fact": "Hooktheory lists the verse key as A Dorian.",
+        "listen": "Listen for the two-chord minor groove; try the funk preset in A."
+      },
+      "anotherBrick": {
+        "fact": "Wikipedia: “composed in Dorian mode” (the article does not state the key).",
+        "listen": "Find the home note by ear, then try Dorian from that note."
+      },
+      "autumnLeaves": {
+        "fact": "Wikipedia: the progression consists almost solely of ii–V–I and ii–V sequences; it is mostly played in G minor.",
+        "listen": "Spot each ii–V–I and land on the 3rd of every new chord."
+      },
+      "tuneUp": {
+        "fact": "Wikipedia: typically in D major with four ii–V–I cadences moving through D, C and B♭; composed by Eddie Vinson, traditionally credited to Miles Davis, who first recorded it in 1953.",
+        "listen": "Each ii–V–I is this preset’s pattern moved to a new key."
+      },
+      "satinDoll": {
+        "fact": "Wikipedia: its chord progression is known for opening with a ii–V–I turnaround.",
+        "listen": "Hear the ii–V movement at the start and compare it with the preset."
+      },
+      "misirlou": {
+        "fact": "Wikipedia: the melody goes up and down the double harmonic (Hijaz Kar) scale, which shares Phrygian’s flat 2nd. It is surf rock, not metal.",
+        "listen": "Listen for the half step above the root (♭2): the same tension as F over E in the preset."
+      },
+      "soWhat": {
+        "fact": "Wikipedia: modal jazz in Dorian: 16 bars of D Dorian, 8 of E♭ Dorian, 8 of D Dorian.",
+        "listen": "Use the D Dorian preset for the D sections."
+      },
+      "eleanorRigby": {
+        "fact": "Wikipedia: set in E minor on Em–C, with a verse melody in Dorian mode (mode mixture).",
+        "listen": "Listen for the Dorian 6th (C♯) in the melody against E minor; try Dorian ideas from E."
+      }
+    },
+    "presets": {
+      "cMajorAMinor": {
+        "title": "C major chords, jam in A minor (vi)",
+        "note": "The chords are all from C major (Am–F–C–G). A minor is C major's relative minor (its vi), so A minor pentatonic fits every bar. Aim for A on Am, A or C on F, C or G on C."
+      },
+      "bluesShuffle": {
+        "title": "12-bar blues shuffle in A",
+        "note": "Three dominant-7 chords (A7, D7, E7) in triplet shuffle feel. A blues scale works throughout; add the major 3rd (C♯) over A7 for a sweeter sound."
+      },
+      "rockMinor": {
+        "title": "Minor rock: i–♭VII–♭VI–V in A",
+        "note": "A descending minor progression (Andalusian cadence). A natural minor fits the first three chords; over E major the G♯ (harmonic minor) sounds strong."
+      },
+      "funkDorian": {
+        "title": "Funk vamp in E Dorian",
+        "note": "Em7 to A7 with 16th-note feel. E Dorian contains the C♯ that makes A7 bright; keep phrases short and rhythmic."
+      },
+      "jazzTwoFiveOne": {
+        "title": "Jazz ii–V–I in C (swing)",
+        "note": "Dm7–G7–Cmaj7. Target 3rds and 7ths as the chords change: C (♭7 of Dm7) falls to B (3rd of G7); F (♭7 of G7) falls to E (3rd of Cmaj7)."
+      },
+      "metalPhrygian": {
+        "title": "Metal gallop in E Phrygian",
+        "note": "E5 power chords with a half-step move to F5. E Phrygian's flat 2 (F) gives the dark sound; palm-muted low E helps."
+      },
+      "dDorian": {
+        "title": "Modal vamp in D Dorian",
+        "note": "Dm7 to G7 pad. D Dorian's natural 6 (B) is the colour note; let long notes ring over the pad."
+      }
+    },
+    "eyebrow": "Play · backing",
+    "custom": "My own changes",
+    "settings": "Key, groove and chord style",
+    "volumeHint": "Starts at a moderate volume; use headphones if you record or monitor your guitar.",
+    "withBacking": "Jam with backing"
+  }
+}

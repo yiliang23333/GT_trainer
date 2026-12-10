@@ -48,6 +48,8 @@ export function useStudio() {
   const [takeVolume, setTakeVolumeState] = useState(1);
   const [loopVolume, setLoopVolumeState] = useState(0.8);
   const [level, setLevel] = useState<Level>({ peakDb: -90, rmsDb: -90, clip: false });
+  const [sides, setSides] = useState<[number, number] | null>(null);
+  const releaseListeners = useRef(new Set<() => void>());
   const [latency, setLatency] = useState<number | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [recording, setRecording] = useState<'idle' | 'recording' | 'finishing'>('idle');
@@ -407,6 +409,7 @@ export function useStudio() {
   const release = useCallback((reason: 'paused' | null) => {
     generation.current++;
     releaseEpoch.current++;
+    for (const listener of releaseListeners.current) listener();
     flushCaptures();
     stopTakePlayback();
     stopClip();
@@ -417,6 +420,7 @@ export function useStudio() {
     studio?.close();
     setMonitorState(false);
     setLevel({ peakDb: -90, rmsDb: -90, clip: false });
+    setSides(null);
     setInput(current => (current === 'on' || current === 'starting') ? (reason ?? 'off') : current);
     if (reason && studio) setNotice('released');
   }, [flushCaptures, publishLoop, stopClip, stopLoopNode, stopTakePlayback]);
@@ -452,6 +456,8 @@ export function useStudio() {
         const { peak, rms } = studio.meter();
         if (peak >= 0.99) clipUntil.current = time + 1500;
         setLevel({ peakDb: toDb(peak), rmsDb: toDb(rms), clip: time < clipUntil.current });
+        const pair = studio.channelMeters();
+        setSides(pair ? [toDb(pair[0].peak), toDb(pair[1].peak)] : null);
         if (takeCapture.current) setElapsed(captured.current / studio.sampleRate);
       }
       request = requestAnimationFrame(tick);
@@ -466,8 +472,18 @@ export function useStudio() {
   useEffect(() => { setStudioUnsaved(unsaved); }, [unsaved]);
   useEffect(() => () => setStudioUnsaved(false), []);
 
+  const onRelease = useCallback((listener: () => void) => {
+    releaseListeners.current.add(listener);
+    return () => { releaseListeners.current.delete(listener); };
+  }, []);
+
   return {
-    input, info, devices, latency, level, notice,
+    input, info, devices, latency, level, sides, notice,
+    /** Creates or returns the shared engine; call inside a user gesture. Throws if Web Audio is unavailable. */
+    engine: ensureEngine,
+    latencyParts: () => engine.current?.latencyParts() ?? null,
+    /** Runs when the Studio audio is released (left, hidden, unmounted); returns an unsubscribe. */
+    onRelease,
     openInput, closeInput,
     channel, setChannel: (mode: ChannelMode) => { setChannelState(mode); engine.current?.setChannel(mode); },
     trim, setTrim: (db: number) => { setTrimState(db); engine.current?.setTrim(db); },

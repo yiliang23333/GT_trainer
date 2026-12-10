@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "jamReferenceSongs",
+  "provenance": {
+    "type": "reference-metadata",
+    "note": "Metadata only (title, artist, year, a short general description of key/form with its public source). No tabs, notation, lyrics, recordings or solo notes. Facts were checked against the listed public pages during development (see docs/HANDOFF.md); recorded versions and tunings may differ, verify by ear."
+  },
+  "songs": [
+    {
+      "id": "let-it-be", "presetId": "c-major-a-minor", "title": "Let It Be", "artist": "The Beatles", "year": 1970,
+      "factKey": "jam.songs.letItBe.fact", "listenKey": "jam.songs.letItBe.listen", "versionsNote": false,
+      "sources": ["https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be", "https://en.wikipedia.org/wiki/Let_It_Be_(Beatles_song)"]
+    },
+    {
+      "id": "imagine", "presetId": "c-major-a-minor", "title": "Imagine", "artist": "John Lennon", "year": 1971,
+      "factKey": "jam.songs.imagine.fact", "listenKey": "jam.songs.imagine.listen", "versionsNote": true,
+      "sources": ["https://www.hooktheory.com/theorytab/view/john-lennon/imagine", "https://en.wikipedia.org/wiki/Imagine_(John_Lennon_song)"]
+    },
+    {
+      "id": "hallelujah", "presetId": "c-major-a-minor", "title": "Hallelujah", "artist": "Leonard Cohen", "year": 1984,
+      "factKey": "jam.songs.hallelujah.fact", "listenKey": "jam.songs.hallelujah.listen", "versionsNote": true,
+      "sources": ["https://www.hooktheory.com/theorytab/view/leonard-cohen/hallelujah", "https://en.wikipedia.org/wiki/Hallelujah_(Leonard_Cohen_song)"]
+    },
+    {
+      "id": "pride-and-joy", "presetId": "blues-a-shuffle", "title": "Pride and Joy", "artist": "Stevie Ray Vaughan and Double Trouble", "year": 1983,
+      "factKey": "jam.songs.prideAndJoy.fact", "listenKey": "jam.songs.prideAndJoy.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Pride_and_Joy_(Stevie_Ray_Vaughan_song)"]
+    },
+    {
+      "id": "thrill-is-gone", "presetId": "blues-a-shuffle", "title": "The Thrill Is Gone", "artist": "B.B. King", "year": 1969,
+      "factKey": "jam.songs.thrillIsGone.fact", "listenKey": "jam.songs.thrillIsGone.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/The_Thrill_Is_Gone"]
+    },
+    {
+      "id": "red-house", "presetId": "blues-a-shuffle", "title": "Red House", "artist": "The Jimi Hendrix Experience", "year": 1967,
+      "factKey": "jam.songs.redHouse.fact", "listenKey": "jam.songs.redHouse.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Red_House_(song)"]
+    },
+    {
+      "id": "runaway", "presetId": "rock-a-minor", "title": "Runaway", "artist": "Del Shannon", "year": 1961,
+      "factKey": "jam.songs.runaway.fact", "listenKey": "jam.songs.runaway.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Andalusian_cadence", "https://en.wikipedia.org/wiki/Runaway_(Del_Shannon_song)"]
+    },
+    {
+      "id": "walk-dont-run", "presetId": "rock-a-minor", "title": "Walk, Don't Run", "artist": "The Ventures", "year": 1960,
+      "factKey": "jam.songs.walkDontRun.fact", "listenKey": "jam.songs.walkDontRun.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Andalusian_cadence", "https://en.wikipedia.org/wiki/Walk,_Don%27t_Run_(instrumental)"]
+    },
+    {
+      "id": "sultans-of-swing", "presetId": "rock-a-minor", "title": "Sultans of Swing", "artist": "Dire Straits", "year": 1978,
+      "factKey": "jam.songs.sultansOfSwing.fact", "listenKey": "jam.songs.sultansOfSwing.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/Sultans_of_Swing"]
+    },
+    {
+      "id": "chameleon", "presetId": "funk-e-dorian", "title": "Chameleon", "artist": "Herbie Hancock", "year": 1973,
+      "factKey": "jam.songs.chameleon.fact", "listenKey": "jam.songs.chameleon.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/Chameleon_(composition)"]
+    },
+    {
+      "id": "oye-como-va", "presetId": "funk-e-dorian", "title": "Oye Como Va", "artist": "Santana", "year": 1970,
+      "factKey": "jam.songs.oyeComoVa.fact", "listenKey": "jam.songs.oyeComoVa.listen", "versionsNote": true,
+      "sources": ["https://www.hooktheory.com/theorytab/view/santana/oye-como-va", "https://en.wikipedia.org/wiki/Oye_Como_Va"]
+    },
+    {
+      "id": "another-brick", "presetId": "funk-e-dorian", "title": "Another Brick in the Wall, Part 2", "artist": "Pink Floyd", "year": 1979,
+      "factKey": "jam.songs.anotherBrick.fact", "listenKey": "jam.songs.anotherBrick.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Another_Brick_in_the_Wall"]
+    },
+    {
+      "id": "autumn-leaves", "presetId": "jazz-ii-v-i", "title": "Autumn Leaves", "artist": "Joseph Kosma", "year": 1945,
+      "factKey": "jam.songs.autumnLeaves.fact", "listenKey": "jam.songs.autumnLeaves.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Autumn_Leaves_(1945_song)"]
+    },
+    {
+      "id": "tune-up", "presetId": "jazz-ii-v-i", "title": "Tune Up", "artist": "Miles Davis", "year": 1953,
+      "factKey": "jam.songs.tuneUp.fact", "listenKey": "jam.songs.tuneUp.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/Tune_Up"]
+    },
+    {
+      "id": "satin-doll", "presetId": "jazz-ii-v-i", "title": "Satin Doll", "artist": "Duke Ellington & Billy Strayhorn", "year": 1953,
+      "factKey": "jam.songs.satinDoll.fact", "listenKey": "jam.songs.satinDoll.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/Satin_Doll"]
+    },
+    {
+      "id": "misirlou", "presetId": "metal-e-phrygian", "title": "Misirlou", "artist": "Dick Dale and His Del-Tones", "year": 1962,
+      "factKey": "jam.songs.misirlou.fact", "listenKey": "jam.songs.misirlou.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Misirlou"]
+    },
+    {
+      "id": "so-what", "presetId": "d-dorian-vamp", "title": "So What", "artist": "Miles Davis", "year": 1959,
+      "factKey": "jam.songs.soWhat.fact", "listenKey": "jam.songs.soWhat.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)"]
+    },
+    {
+      "id": "eleanor-rigby", "presetId": "d-dorian-vamp", "title": "Eleanor Rigby", "artist": "The Beatles", "year": 1966,
+      "factKey": "jam.songs.eleanorRigby.fact", "listenKey": "jam.songs.eleanorRigby.listen", "versionsNote": false,
+      "sources": ["https://en.wikipedia.org/wiki/Eleanor_Rigby"]
+    }
+  ]
+}

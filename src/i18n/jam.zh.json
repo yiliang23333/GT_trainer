@@ -1,0 +1,214 @@
+{
+  "jam": {
+    "title": "Jam 伴奏",
+    "intro": "合成的鼓、贝斯和和弦在某个调里循环，你可以即兴或弹乐句。每小节显示当前和弦、可用音阶，以及哪些音是适合落脚的和弦音。",
+    "presetLabel": "预设",
+    "customLabel": "我的 Jam",
+    "fromPhrase": "乐句伴奏：{{title}}",
+    "backToPhrase": "回到这条乐句",
+    "key": "调",
+    "mode": {
+      "label": "调式",
+      "major": "大调",
+      "minor": "小调"
+    },
+    "groove": {
+      "label": "律动",
+      "pop": "流行八分",
+      "rock": "摇滚",
+      "shuffle": "布鲁斯 shuffle",
+      "funk": "放克十六分",
+      "swing": "爵士摇摆",
+      "gallop": "金属奔马"
+    },
+    "comp": {
+      "label": "和弦伴奏方式",
+      "strum": "扫弦",
+      "arpeggio": "分解",
+      "power": "强力和弦",
+      "pad": "铺底 Pad"
+    },
+    "voicing": {
+      "label": "和弦",
+      "triad": "三和弦",
+      "seventh": "七和弦",
+      "asWritten": "按原样"
+    },
+    "bpm": "速度 {{bpm}} BPM",
+    "start": "开始伴奏",
+    "stop": "停止",
+    "countIn": "预备拍…",
+    "stopped": "已停止。点“开始”才会发声。",
+    "barStatus": "第 {{bar}} / {{total}} 小节",
+    "now": "当前",
+    "next": "下一个",
+    "chordTones": "和弦音：{{tones}}",
+    "scaleLabel": "即兴用音阶",
+    "scaleNow": "{{scale}} —— 在 {{chord}} 上的目标音",
+    "boardLabel": "{{scale}}，标出 {{chord}} 的和弦音目标",
+    "legend": "◆ R = 和弦根音，3/5/7 = 其他和弦音（适合落脚），普通音名 = 音阶其余音。",
+    "outside": "不在音阶内：{{notes}}（音阶外的和弦音，可作色彩或避开）",
+    "progression": "和弦进行",
+    "mixer": {
+      "label": "混音",
+      "drums": "鼓",
+      "bass": "贝斯",
+      "comp": "和弦",
+      "mute": "静音{{part}}",
+      "volume": "{{part}}音量"
+    },
+    "editor": {
+      "label": "更换和弦",
+      "hint": "每小节从调内和弦（罗马数字级数）中选择。预设里的调外和弦保持原样。",
+      "bar": "第 {{n}} 小节",
+      "add": "加一小节",
+      "remove": "删最后一小节",
+      "outsideKey": "调外",
+      "name": "名称",
+      "defaultName": "我的 Jam {{n}}",
+      "save": "保存到本机",
+      "saved": "已在本机保存“{{name}}”。",
+      "saveFailed": "无法保存（浏览器存储不可用或已满）。伴奏仍可播放，请重试。",
+      "loadFailed": "无法读取已保存的 Jam；原数据未被改动。",
+      "none": "还没有保存的 Jam。",
+      "load": "载入",
+      "delete": "删除",
+      "confirmDelete": "删除“{{name}}”？",
+      "confirmYes": "删除",
+      "cancel": "取消"
+    },
+    "record": {
+      "label": "录下我的演奏（可选）",
+      "hint": "只录你的吉他输入（干声、无音箱效果、不含伴奏），保存到录音库。请戴耳机，避免伴奏漏进麦克风。",
+      "openInput": "开启输入",
+      "closeInput": "关闭输入",
+      "start": "录音",
+      "stop": "停止录音",
+      "recording": "录音中…",
+      "saved": "已保存到 Studio 的录音库。",
+      "needInput": "请先开启输入。",
+      "takeName": "Jam {{preset}}"
+    },
+    "songs": {
+      "label": "可以学习的实际乐曲",
+      "intro": "听这些录音，在真实音乐里感受同样的思路。这里只链接搜索页和资料来源，不包含谱、歌词或录音。",
+      "how": "练法：1）循环上面对应的伴奏；2）播放原曲，用耳朵找主音和和弦变化；3）在上面即兴，或写一个你自己的原创变奏。",
+      "versionsNote": "不同版本和调弦可能不同——请用耳朵确认调。",
+      "sources": "来源",
+      "listen": "收听：",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "appleMusic": "Apple Music",
+      "offline": "外部链接需要联网。",
+      "newTab": "（在新标签页打开）",
+      "noMetal": "未能从可靠来源核实一首弗里几亚调式的金属歌曲，因此只列出相关例子。",
+      "letItBe": {
+        "fact": "Hooktheory 标注副歌为 C 大调，主歌为 I–V–vi–IV（C–G–Am–F）：与本预设和弦相同，只是顺序不同。",
+        "listen": "听 Am（vi 级）在明亮的 C 大调歌曲里如何显得更暗；在它上面哼一个 A。"
+      },
+      "imagine": {
+        "fact": "Hooktheory 标注为 C 大调（这里只核实了调，没有核实和弦）。",
+        "listen": "用耳朵找到 C 主和弦；先试 C 大调五声，再在同样和弦上试 A 小调五声。"
+      },
+      "hallelujah": {
+        "fact": "Hooktheory 标注副歌为 C 大调（仅核实调；许多翻唱版本在其他调）。",
+        "listen": "用耳朵找到 A 小和弦，试着在那里落到 A 音。"
+      },
+      "prideAndJoy": {
+        "fact": "Wikipedia：“经典德州 shuffle”，十二小节布鲁斯编排，记谱为 E 调；Vaughan 降半音调弦，所以实际听起来更低。",
+        "listen": "数清 12 小节、感受三连音 shuffle；再播放 shuffle 预设并凭耳朵移调。"
+      },
+      "thrillIsGone": {
+        "fact": "Wikipedia：B.B. King 版本是慢速 12 小节布鲁斯，记谱为 B 小调（小调布鲁斯，与 shuffle 预设不同）。",
+        "listen": "注意小和弦；试 B 小调五声并在乐句之间留白。"
+      },
+      "redHouse": {
+        "fact": "Wikipedia：常规十二小节布鲁斯曲式；Hendrix 常降调弦，不同录音音高可能不同。",
+        "listen": "跟随 I–IV–V 的和弦变化和慢速三连音律动。"
+      },
+      "runaway": {
+        "fact": "Wikipedia 的 Andalusian cadence（安达卢西亚终止）条目把它列为使用该进行（i–♭VII–♭VI–V）的摇滚歌曲。",
+        "listen": "听主歌下面一级级下行的和弦。"
+      },
+      "walkDontRun": {
+        "fact": "Wikipedia：The Ventures 1960 年的热门曲使用了安达卢西亚终止的低音结构。",
+        "listen": "跟随逐级下行的低音线，然后在小调摇滚预设上演奏。"
+      },
+      "sultansOfSwing": {
+        "fact": "Wikipedia：D 小调；主歌使用 Dm–C–B♭–A，即安达卢西亚终止。",
+        "listen": "与本预设同一模式、高纯四度：把调设为 D 即可对上。"
+      },
+      "chameleon": {
+        "fact": "Wikipedia：基本建立在两和弦 vamp 上，B♭ 多利亚的 i–IV（B♭m7 与 E♭7），放克节奏。",
+        "listen": "把放克预设移到 B♭（A♯），跟着 vamp 演奏。"
+      },
+      "oyeComoVa": {
+        "fact": "Hooktheory 标注主歌为 A 多利亚。",
+        "listen": "听两和弦的小调律动；试把放克预设移到 A。"
+      },
+      "anotherBrick": {
+        "fact": "Wikipedia：“以多利亚调式写成”（条目未说明具体调）。",
+        "listen": "先用耳朵找到主音，再从该音试多利亚音阶。"
+      },
+      "autumnLeaves": {
+        "fact": "Wikipedia：和弦进行几乎全由 ii–V–I 与 ii–V 序列组成；多以 G 小调演奏。",
+        "listen": "找出每个 ii–V–I，并在每个新和弦上落到 3 音。"
+      },
+      "tuneUp": {
+        "fact": "Wikipedia：通常在 D 大调，含四个 ii–V–I，经过 D、C、B♭ 三个调中心；作曲者为 Eddie Vinson，传统上署名 Miles Davis，他于 1953 年首录。",
+        "listen": "每个 ii–V–I 都是本预设的模式移到新调。"
+      },
+      "satinDoll": {
+        "fact": "Wikipedia：其和弦进行以开头的 ii–V–I turnaround 而闻名。",
+        "listen": "听开头的 ii–V 移动，并与预设对比。"
+      },
+      "misirlou": {
+        "fact": "Wikipedia：旋律在双和声（Hijaz Kar）音阶上下行，它与弗里几亚同样有 ♭2。这是冲浪摇滚，不是金属。",
+        "listen": "听根音上方半音（♭2）的张力，与预设里 E 上的 F 同类。"
+      },
+      "soWhat": {
+        "fact": "Wikipedia：多利亚调式爵士：16 小节 D 多利亚、8 小节 E♭ 多利亚、再 8 小节 D 多利亚。",
+        "listen": "D 段落用 D 多利亚预设。"
+      },
+      "eleanorRigby": {
+        "fact": "Wikipedia：E 小调，基于 Em–C，主歌旋律用多利亚调式（调式混合）。",
+        "listen": "听旋律里与 E 小调对比的多利亚 6 音（C♯）；试从 E 开始的多利亚乐句。"
+      }
+    },
+    "presets": {
+      "cMajorAMinor": {
+        "title": "放 C 大调和弦，在 A 小调（vi 级）里 Jam",
+        "note": "和弦全部来自 C 大调（Am–F–C–G）。A 小调是 C 大调的关系小调（vi 级），所以 A 小调五声在每小节都合适。Am 上瞄准 A，F 上瞄准 A 或 C，C 上瞄准 C 或 G。"
+      },
+      "bluesShuffle": {
+        "title": "A 调 12 小节布鲁斯 shuffle",
+        "note": "三个属七和弦（A7、D7、E7），三连音 shuffle 律动。A 布鲁斯音阶全程可用；在 A7 上加大三度（C♯）会更甜。"
+      },
+      "rockMinor": {
+        "title": "小调摇滚：A 调 i–♭VII–♭VI–V",
+        "note": "下行小调进行（安达卢西亚终止）。前三个和弦用 A 自然小调；在 E 大和弦上 G♯（和声小调）很有力。"
+      },
+      "funkDorian": {
+        "title": "E 多利亚放克 vamp",
+        "note": "Em7 到 A7，十六分律动。E 多利亚包含让 A7 发亮的 C♯；乐句短而有节奏。"
+      },
+      "jazzTwoFiveOne": {
+        "title": "C 调爵士 ii–V–I（摇摆）",
+        "note": "Dm7–G7–Cmaj7。换和弦时瞄准 3 音与 7 音：C（Dm7 的 ♭7）下行到 B（G7 的 3 音）；F（G7 的 ♭7）下行到 E（Cmaj7 的 3 音）。"
+      },
+      "metalPhrygian": {
+        "title": "E 弗里几亚金属奔马",
+        "note": "E5 强力和弦，半音移到 F5。E 弗里几亚的 ♭2（F）带来黑暗感；低音 E 加手掌闷音效果好。"
+      },
+      "dDorian": {
+        "title": "D 多利亚调式 vamp",
+        "note": "Dm7 到 G7 的铺底。D 多利亚的还原 6 音（B）是色彩音；让长音在铺底上延音。"
+      }
+    },
+    "eyebrow": "练习 · 伴奏",
+    "custom": "我修改的进行",
+    "settings": "调、律动与和弦风格",
+    "volumeHint": "起始音量适中；如果要录音或监听吉他，请戴耳机。",
+    "withBacking": "用伴奏练这个乐句"
+  }
+}

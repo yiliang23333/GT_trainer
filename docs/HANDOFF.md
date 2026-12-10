@@ -1,10 +1,35 @@
 # 项目交接 / Handoff
 
-更新：2026-12-11（今日首页/短练、本机录音库、偏好持久化：已发布，代码提交 18c7652）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12（Jam 伴奏、参考乐曲、设备检查：本地候选，未推送；已发布版本仍为 e518896）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：今日首页、本机录音库与偏好（已推送并部署）
+## 0. 最新一轮：Jam 伴奏、参考乐曲与设备检查（本地候选，未推送）
 
-基线：`564190be19e9ddfb9f587a08e51c1fd49e5ce753`。经两轮独立审阅修复（浏览器后退保护未保存循环、离开录音室后迟到的库内回放不发声、开关输入不取消库内回放）后，代码提交 `18c765244522319e18c873cac657f0504d6b79a5` 以普通快进（未强推）同步到 `main`、`yizu-degi-phase-one-fretboard`（部署分支）与 `yizu-degi-phase-one-theory-modules`。GitHub Actions：CI 48348952346（main）、48348939695（部署分支）、48348929769（开发分支）与 Deploy GitHub Pages 48348939327 均 success；线上 https://yiliang23333.github.io/GT_trainer/ 返回 200，bundle 内容与本地构建一致（含今日路由），README 的 Web App 链接仍在。随后仅文档提交（本说明）同样快进同步三分支。真机 iPhone、Intel Mac、声卡仍未验收。**当前行为以本节为准**，下方 0.1 起为历史记录（其中“录音只在内存/关闭即丢失”“空 hash 打开指板”已被本节取代）。
+基线：已发布的 `e518896`。用户确认声卡为 PreSonus（型号未知），并希望乐句部分有伴奏、能在 C 调和弦上做 A 小调（vi 级）Jam、不同风格的 Jam 例子、可换和弦伴奏、附实际乐曲例子与链接。本轮只做本地提交与本地预览，**未推送、未部署**，等待审阅与用户授权。**当前行为以本节为准**，下方 0.0 起为历史记录。
+
+- **Jam 伴奏 `#/jam`**（导航“录音”组；`src/ui/JamView.tsx`、`src/audio/jamPlayer.ts`、`src/audio/jamPattern.ts`、`src/theory/jam.ts`、`src/content/jam.json`）：Web Audio 合成鼓/贝斯/和弦，无采样/录音素材。7 个原创预设：C 大调 vi–IV–I–V 上 A 小调五声 Jam、A 布鲁斯 shuffle（12 小节）、A 小调摇滚（i–♭VII–♭VI–V）、E 多利亚放克 vamp、C 爵士 ii–V–I 摇摆、E 弗里几亚金属奔马（I5–♭II5）、D 多利亚 vamp。可改调（移位）、大/小调、速度、各声部音量/静音、comping（扫弦/分解/力和弦/pad）、voicing（三和弦/七和弦/按原样）；有预备拍、循环不断；逐小节显示当前和弦、和弦音、可用音阶，并在指板高亮。不自动播放、不开麦。
+- **自建进行**：每小节从调内级数（复用 `theory/keys`）选择，可增删小节；存本机 localStorage `gt-trainer.jam.v1`（`src/storage/jamLibrary.ts`，逐项校验、上限 50、失败可见），删除需二次确认；未改 Dexie 版本，v2 迁移不受影响。
+- **乐句↔Jam**：乐句卡新增「用伴奏练这个乐句」（`#/jam?phrase=<id>`），带入该乐句的调、音阶与速度；Jam 页横幅可回到同一乐句（`#/phrases?id=<id>`）。Nav 的 hash 解析支持 `?query`，旧深链接不变。
+- **参考乐曲卡**（`src/content/jamSongs.json`，18 首）：只存曲名/艺人/风格/通用和声描述/对应预设/原创跟练建议与 provenance 来源 URL；外链只用 Wikipedia/Hooktheory 来源页与 YouTube/Spotify/Apple Music **搜索**链接（不猜视频 ID），`target=_blank rel="noopener noreferrer"`，并提示离线不可用。无谱、无歌词、无录音、无独奏音符。金属预设暂无参考曲（找不到可靠来源）。
+- **录下我的演奏**（Jam 内可选）：复用录音室的同一 AudioContext 与输入，录音时关闭 Amp；伴奏走 `backingGain → destination`，不进入录音，所以录到的是吉他干声，完成后自动存入录音库。不做伴奏+吉他混音导出（后续）。离开 Jam/切后台/卸载会停止伴奏并释放输入；未保存音频离开前需确认（与录音室同一 `studioGuard`）。
+- **设备检查**（录音室开启输入后，`src/ui/DeviceCheck.tsx`、`src/audio/deviceCheck.ts`）：设备名、声道数、采样率、浏览器报告的基础/输出/输入延迟估计（不是实测）、回声消除/降噪/自动增益是否已关、左右声道电平；双声道只有一侧有信号时提示并可一键选该声道（复用 `setChannel`）；硬件提示（直通监听与 App 监听二选一、系统输出设为声卡、iPhone 需免驱接口与转接/供电）；「复制诊断信息」不含设备 ID，设备名中的所有格人名替换为 `[name]`。真机步骤与记录模板：[HARDWARE_TEST_PRESONUS](HARDWARE_TEST_PRESONUS.md)。
+
+参考乐曲来源核实（均于本轮打开确认，返回 200）：Let It Be、Imagine、Hallelujah（Hooktheory，C 大调）；Pride and Joy（Wikipedia，E 调 Texas shuffle 12 小节）、The Thrill Is Gone（Wikipedia，B 小调慢 12 小节）、Red House（Wikipedia，12 小节布鲁斯）；Runaway、Walk, Don't Run（Wikipedia Andalusian cadence）、Sultans of Swing（Wikipedia，D 小调 Dm–C–B♭–A）；Chameleon（Wikipedia，B♭ 多利亚 i–IV）、Oye Como Va（Hooktheory，A 多利亚）、Another Brick in the Wall（Wikipedia，多利亚）；Autumn Leaves（Wikipedia，ii–V–I）、Tune Up（Wikipedia，四组 ii–V–I）、Satin Doll（Wikipedia，以 ii–V 开头）；Misirlou（Wikipedia，双和声音阶）、So What（Wikipedia，D/E♭ 多利亚）、Eleanor Rigby（Wikipedia，E 小调 Em–C、多利亚色彩）。来源不足而删除：No Woman No Cry、Hide Away、Born Under a Bad Sign、Evil Ways、Hit the Road Jack、Stray Cat Strut、Moondance、Scarborough Fair、Impressions 及金属弗里几亚曲目。卡片注明“不同版本和调弦可能不同——请用耳朵确认调”。
+
+本轮验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
+
+| 检查 | 结果 |
+|---|---|
+| `npx tsc --noEmit` | 通过 |
+| `npm run test` | 26 个文件 149 项通过（新增 jam 理论/节奏型/播放器调度（假时钟、先 start 后 stop）、jamLibrary、deviceCheck、内容校验：https 白名单主机、无空字段、预设引用的进行/音阶存在、zh/en 键一致） |
+| `npm run build` | 通过（仅 alphaTab >500 kB chunk 警告） |
+| `npm run docs:check` | 同步（149 个文件，无 TODO） |
+| E2E 移动 + 桌面 Chromium | 90 项全部通过；新增 `tests/jam.spec.ts` 7 项×2：开始前不发声、播放中换预设不叠音、停止；播放中离开 Jam 关闭 AudioContext 且停止排程；乐句→Jam→返回同一乐句；自建进行保存、刷新仍在、删除先取消再确认；参考乐曲链接属性与主机白名单；设备检查（伪造立体声、仅左声道有信号→提示→选左声道）；边听伴奏边录伪造输入→已保存→录音室库中可见 |
+| 真实设备 | **未运行**：物理 iPhone、Intel MacBook、PreSonus 声卡、伴奏实际耳感与延迟、真吉他录音。音频 E2E 均为伪造振荡器输入 |
+
+风险位置：`src/audio/jamPlayer.ts` 前瞻调度与 stop（声源集合、interval）；`src/ui/useStudio.ts` 的 `onRelease` 监听与 `engine` 暴露；`src/audio/studio.ts` 左右声道分析器（`channelMeters`）与 `backingGain`；`src/ui/Nav.tsx` 的 `?query` 解析与 AUDIO_VIEWS 守卫；`src/ui/JamView.tsx` 录音时切换 Amp 状态。
+## 0.0 上一轮：今日首页、本机录音库与偏好（已推送并部署）
+
+基线：`564190be19e9ddfb9f587a08e51c1fd49e5ce753`。经两轮独立审阅修复（浏览器后退保护未保存循环、离开录音室后迟到的库内回放不发声、开关输入不取消库内回放）后，代码提交 `18c765244522319e18c873cac657f0504d6b79a5` 以普通快进（未强推）同步到 `main`、`yizu-degi-phase-one-fretboard`（部署分支）与 `yizu-degi-phase-one-theory-modules`。GitHub Actions：CI 48348952346（main）、48348939695（部署分支）、48348929769（开发分支）与 Deploy GitHub Pages 48348939327 均 success；线上 https://yiliang23333.github.io/GT_trainer/ 返回 200，bundle 内容与本地构建一致（含今日路由），README 的 Web App 链接仍在。随后仅文档提交（本说明）同样快进同步三分支。真机 iPhone、Intel Mac、声卡仍未验收。此节为历史记录（其中“录音只在内存/关闭即丢失”“空 hash 打开指板”已被本节取代）。
 
 - **导航变化**：空 hash（`/GT_trainer/`）现在打开「今日 / Today」；指板找音改为 `#/fretboard`（导航“找音”）。其余深链接 `#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`、返回键与离线壳不变；未知 hash 也回到今日。
 - **今日首页与短练**（`src/practice/goals.ts`、`src/ui/TodayView.tsx`、`src/ui/GoalBar.tsx`）：一个主操作「开始 10 题指板短练」，另有薄弱音复练（10 题）、听我练一遍音阶（1 遍）、练耳 5 题，以及调音/自由练习/录音室/统计快捷入口与最近完成列表。开始短练会真的进入对应模块并应用设置（指板短练保留当前可用题型/范围，否则回到全范围混合），进度条显示 n / 目标，可「结束短练」，完成后显示分数、平均反应、错音与保存状态，提供回到今日/再练一组。完成记录按目标 id 写入 Dexie `practiceLog`，同一组只记一次（切语言、离开再回来、重试都不重复）；刷新会放弃未完成的短练，但已作答的题仍计入统计。今日汇总只统计今天真实作答与完成组数，不计挂机时间。

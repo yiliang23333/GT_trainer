@@ -398,7 +398,7 @@ export function App() {
       </>}
       </>}
       <footer>
-        <p data-testid="footer-note">{t(view === 'fretboard' || view === 'today' ? 'footer' : view === 'studio' ? 'footerStudio' : 'footerTheory')}</p>
+        <p data-testid="footer-note">{t(view === 'fretboard' || view === 'today' ? 'footer' : view === 'studio' ? 'footerStudio' : view === 'jam' ? 'footerJam' : 'footerTheory')}</p>
         <p><a href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('thirdPartyNotices')}</a></p>
         {offlineReady && <p role="status">{t('offlineReady')}</p>}
         {needRefresh && <div role="status"><p>{t('updateReady')}</p><button onClick={() => {

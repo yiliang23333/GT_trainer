@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已实现并部署；指板页「听我练」（Phase 2 最小版）与统一 UI 工作台（分组导航、深色主题）也已部署。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已实现并部署；指板页「听我练」（Phase 2 最小版）与统一 UI 工作台（分组导航、深色主题）也已部署。Jam 伴奏（`#/jam`，合成伴奏、预设/自建进行、参考乐曲卡、干声录音）与录音室设备检查为本地候选。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 
@@ -74,7 +74,7 @@ docs\             当前已有的设计、研究与交接文档
 | 重新生成文件索引表 | `npm run docs:index`（然后补写新文件的 TODO 说明） |
 | 检查文件索引同步（CI 同款） | `npm run docs:check` |
 
-`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交，并加入 `.git/info/exclude`，否则 docs:check 会把它算作新文件）。空 hash 打开今日首页（`src/ui/TodayView.tsx`），各模块通过 URL hash 访问：`#/fretboard`、`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，Studio 文案放 `src/i18n/studio.*.json`，zh/en 键必须一致；各组顶层键不得重名（浅合并）。`.github/workflows/ci.yml` 在每次推送/PR 运行 docs:check、单测与构建；部署仍只由 pages.yml 负责。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
+`test:e2e` 要先运行 `build`，并保持 4173 端口空闲（若被其他预览占用，可临时复制 playwright.config.ts 改端口后用 `npx playwright test -c <副本>`，副本不要提交，并加入 `.git/info/exclude`，否则 docs:check 会把它算作新文件）。空 hash 打开今日首页（`src/ui/TodayView.tsx`），各模块通过 URL hash 访问：`#/fretboard`、`#/scales`、`#/chords`、`#/keys`、`#/ear`、`#/phrases`、`#/studio`、`#/jam`（可带 `?phrase=<id>`）；理论模块文案放 `src/i18n/*.modules.json`，练习工具文案放 `src/i18n/practice.*.json`，Studio 文案放 `src/i18n/studio.*.json`，Jam 文案放 `src/i18n/jam.*.json`，zh/en 键必须一致；各组顶层键不得重名（浅合并）。`.github/workflows/ci.yml` 在每次推送/PR 运行 docs:check、单测与构建；部署仍只由 pages.yml 负责。真实 iPhone Safari、Intel Mac 与声卡测试仍待进行，不用自动化模拟替代。
 
 ## 编码与内容约定 / Conventions
 

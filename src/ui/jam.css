@@ -1,0 +1,63 @@
+/* Jam backing tracks: large now/next chord display, bar strip, compact mixer and song cards. */
+.jam .jam-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.jam .panel { margin: 14px 0 0; min-width: 0; }
+.jam .jam-stage { border-color: var(--brand-mid); }
+.jam .jam-chords { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin: 4px 0 10px; }
+.jam .jam-chord { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line-soft); background: var(--surface-2); min-width: 0; }
+.jam .jam-chord .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.jam .jam-chord strong { font-size: clamp(1.6rem, 8vw, 2.6rem); line-height: 1.1; overflow-wrap: anywhere; color: var(--ink); }
+.jam .jam-chord small { color: var(--muted); font-size: .9rem; }
+.jam .jam-chord.now { border: 2px solid var(--brand); background: var(--brand-soft); }
+.jam .jam-chord.next strong { font-size: clamp(1.2rem, 5vw, 1.7rem); }
+.jam .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.jam .status-line.rec { color: var(--danger); font-weight: 600; }
+.jam .transport-row { margin: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.jam .transport-row .jam-bpm { margin: 0; padding: 0; }
+@media (min-width: 600px) { .jam .transport-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.jam .btn.big { min-height: 52px; padding: 0 22px; font-size: 1.05rem; }
+.jam .btn.small { min-height: 44px; padding: 0 12px; }
+.jam .slider { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.jam .slider span { display: flex; justify-content: space-between; gap: 8px; }
+.jam .slider input[type="range"] { width: 100%; min-height: 44px; }
+.jam .jam-bars { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; }
+.jam .bar-btn { width: 100%; min-height: 48px; padding: 4px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; overflow-wrap: anywhere; cursor: pointer; }
+.jam .bar-btn small { font-weight: 400; color: var(--muted); font-size: .75rem; }
+.jam .bar-btn[aria-pressed="true"] { border: 2px solid var(--brand); }
+.jam .jam-bars .current .bar-btn { background: var(--brand); color: var(--on-brand); border-color: var(--brand-strong); }
+.jam .jam-bars .current .bar-btn small { color: var(--on-brand); }
+.jam .chips { flex-wrap: wrap; }
+.jam details { margin-top: 14px; }
+.jam details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.jam .controls { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.jam .controls label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.jam .controls select, .jam .jam-editor-bars select, .jam input[type="text"] { min-height: 44px; min-width: 0; width: 100%; }
+.jam .jam-mixer { display: grid; gap: 6px; }
+.jam .mixer-row { display: grid; grid-template-columns: minmax(60px, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.jam .mixer-row input[type="range"] { width: 100%; min-height: 44px; }
+.jam .jam-editor-bars { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.jam .jam-editor-bars label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
+.jam .jam-saved { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.jam .jam-saved li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--surface-2); min-width: 0; }
+.jam .jam-saved li > span { overflow-wrap: anywhere; min-width: 0; }
+.jam .confirm { align-items: center; padding: 8px; border-radius: 10px; border: 2px dashed var(--danger); background: var(--danger-bg); }
+.jam .warning-text { color: var(--danger); font-weight: 600; flex: 1 1 100%; }
+.jam .warning, .jam .notice { padding: 8px 12px; border-radius: 10px; border: 2px dashed var(--danger); background: var(--danger-bg); color: var(--danger); }
+.jam .save-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font-size: .9rem; }
+.jam .save-line.saved { color: var(--brand); font-weight: 600; }
+.jam .save-line.error { color: var(--danger); font-weight: 600; }
+.jam .callout { padding: 10px 14px; border-radius: var(--r); background: var(--brand-soft); color: var(--ink); font-size: .88rem; line-height: 1.5; margin: 10px 0 0; }
+.jam .callout.privacy { font-weight: 600; }
+.jam .hint { color: var(--muted); font-size: .88rem; }
+.jam .song-cards { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.jam .song-card { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--surface-2); min-width: 0; }
+.jam .song-card h3 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
+.jam .song-card p { margin: 4px 0; overflow-wrap: anywhere; }
+.jam .song-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jam .song-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line); color: var(--brand-strong); text-decoration: none; }
+.jam .song-links a:focus-visible, .jam .bar-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.jam .fretboard-scroll, .jam [data-testid="jam-board"] { max-width: 100%; }
+@media (min-width: 760px) { .jam .song-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) {
+  .jam .song-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jam .jam-chords { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}

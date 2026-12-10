@@ -4,6 +4,7 @@ import { formatSeconds, DB_FLOOR } from '../audio/studioDsp';
 import type { ChannelMode } from '../audio/studio';
 import { useStudio, type InputStatus, type Level, type SaveStatus } from './useStudio';
 import { RecordingLibrary } from './RecordingLibrary';
+import { DeviceCheck } from './DeviceCheck';
 import { Icon } from './Icon';
 import './studio.css';
 
@@ -110,6 +111,7 @@ export function StudioView() {
           <Slider id="studio-trim" label={t('studio.input.trim')} value={studio.trim} min={-12} max={24} step={1} display={`${studio.trim > 0 ? '+' : ''}${studio.trim} dB`} onChange={studio.setTrim} />
           <Meter level={studio.level} label={t('studio.input.meter')} />
           {studio.latency !== null && <p className="hint">{t('studio.latency', { ms: studio.latency })}</p>}
+          {studio.info && <DeviceCheck info={studio.info} sides={studio.sides} channel={studio.channel} latency={studio.latencyParts} setChannel={studio.setChannel} />}
         </>}
       </section>
 

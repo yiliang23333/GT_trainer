@@ -7,6 +7,7 @@
     "keys": "Keys & progressions",
     "ear": "Ear training",
     "phrases": "Style phrases",
+    "jam": "Jam backing",
     "studio": "Studio",
     "group": {
       "practice": "Practice",
@@ -20,6 +21,7 @@
       "keys": "Keys",
       "ear": "Ear",
       "phrases": "Phrases",
+      "jam": "Jam",
       "studio": "Studio",
       "today": "Today"
     },

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import en from '../i18n/en.json';
 import enModules from '../i18n/en.modules.json';
+import jamEn from '../i18n/jam.en.json';
+import jamZh from '../i18n/jam.zh.json';
 import studioEn from '../i18n/studio.en.json';
 import studioZh from '../i18n/studio.zh.json';
 import zh from '../i18n/zh.json';
@@ -15,8 +17,8 @@ function flatKeys(value: unknown, prefix = ''): string[] {
   if (typeof value !== 'object' || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, child]) => flatKeys(child, prefix ? `${prefix}.${key}` : key));
 }
-const zhKeys = new Set(flatKeys({ ...zh, ...zhModules, ...studioZh }));
-const enKeys = new Set(flatKeys({ ...en, ...enModules, ...studioEn }));
+const zhKeys = new Set(flatKeys({ ...zh, ...zhModules, ...studioZh, ...jamZh }));
+const enKeys = new Set(flatKeys({ ...en, ...enModules, ...studioEn, ...jamEn }));
 
 describe('bundled content and translations', () => {
   it('keeps zh and en translation keys in sync', () => {

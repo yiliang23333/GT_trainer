@@ -5,7 +5,21 @@ export type StudioError = MicError | 'insecure' | 'no-worklet';
 export type ChannelMode = 'mix' | '1' | '2';
 export interface AmpSettings { enabled: boolean; drive: number; tone: number; level: number }
 export interface CaptureBatch { frame: number; data: Float32Array }
-export interface InputInfo { label: string; deviceId: string; channels: number }
+/** Browser voice processing reported by the track (null = the browser did not say). */
+export interface InputProcessing { echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null }
+export interface InputInfo {
+  label: string;
+  deviceId: string;
+  channels: number;
+  /** AudioContext rate used for recording; the device's own rate if the browser reports it. */
+  sampleRate: number;
+  trackSampleRate: number | null;
+  /** Input latency reported by the browser in ms (often missing or 0). */
+  inputLatencyMs: number | null;
+  processing: InputProcessing;
+}
+
+const flag = (value: unknown): boolean | null => typeof value === 'boolean' ? value : null;
 
 export const DEFAULT_AMP: AmpSettings = { enabled: true, drive: 6, tone: 5, level: -6 };
 const CAPTURE_FRAMES = 2048;
@@ -77,7 +91,13 @@ export class StudioEngine {
   private readonly monitor: GainNode;
   readonly takeGain: GainNode;
   readonly loopGain: GainNode;
+  /** Output for the Jam backing band; never routed into the recording. */
+  readonly backingGain: GainNode;
   private readonly meterBuffer: Float32Array<ArrayBuffer>;
+  /** Raw left/right input meters for the device check, independent of the channel pick. */
+  private readonly sideSplitter: ChannelSplitterNode;
+  private readonly sideAnalysers: [AnalyserNode, AnalyserNode];
+  private channelCount = 0;
   private stream: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   private splitter: ChannelSplitterNode | null = null;
@@ -124,6 +144,15 @@ export class StudioEngine {
     this.fx.connect(this.monitor).connect(context.destination);
     this.takeGain.connect(context.destination);
     this.loopGain.connect(context.destination);
+    this.backingGain = gain(1);
+    this.backingGain.connect(context.destination);
+    this.sideSplitter = context.createChannelSplitter(2);
+    const silent = gain(0);
+    silent.connect(context.destination);
+    const side = () => { const node = context.createAnalyser(); node.fftSize = 2048; node.connect(silent); return node; };
+    this.sideAnalysers = [side(), side()];
+    this.sideSplitter.connect(this.sideAnalysers[0], 0);
+    this.sideSplitter.connect(this.sideAnalysers[1], 1);
     this.setAmp(DEFAULT_AMP);
   }
 
@@ -161,6 +190,7 @@ export class StudioEngine {
     const track = stream.getAudioTracks()[0];
     const settings: MediaTrackSettings & { latency?: number } = track?.getSettings() ?? {};
     const channels = settings.channelCount ?? 1;
+    this.channelCount = channels;
     this.inputLatency = typeof settings.latency === 'number' ? settings.latency : 0;
     track?.addEventListener('ended', () => { if (this.stream === stream) { this.closeInput(); onEnded(); } });
     this.source = this.context.createMediaStreamSource(stream);
@@ -171,7 +201,13 @@ export class StudioEngine {
     // The worklet outputs silence; connecting it keeps it pulled by the rendering graph in every browser.
     this.capture.connect(this.context.destination);
     this.setChannel(this.channelMode);
-    return { label: track?.label ?? '', deviceId: settings.deviceId ?? deviceId ?? '', channels };
+    return {
+      label: track?.label ?? '', deviceId: settings.deviceId ?? deviceId ?? '', channels,
+      sampleRate: this.context.sampleRate,
+      trackSampleRate: typeof settings.sampleRate === 'number' ? settings.sampleRate : null,
+      inputLatencyMs: typeof settings.latency === 'number' ? Math.round(settings.latency * 1000) : null,
+      processing: { echoCancellation: flag(settings.echoCancellation), noiseSuppression: flag(settings.noiseSuppression), autoGainControl: flag(settings.autoGainControl) }
+    };
   }
 
   setChannel(mode: ChannelMode): void {
@@ -189,6 +225,7 @@ export class StudioEngine {
       this.source.connect(this.splitter);
       this.splitter.connect(pick, mode === '1' ? 0 : 1);
     }
+    this.source.connect(this.sideSplitter);
     pick.connect(this.trim);
     this.pick = pick;
   }
@@ -230,6 +267,22 @@ export class StudioEngine {
     if (!this.stream) return { peak: 0, rms: 0 };
     this.analyser.getFloatTimeDomainData(this.meterBuffer);
     return measure(this.meterBuffer);
+  }
+
+  /** Left/right input levels before the channel pick; null for mono inputs or when input is off. */
+  channelMeters(): [Meter, Meter] | null {
+    if (!this.stream || this.channelCount < 2) return null;
+    const read = (node: AnalyserNode) => { node.getFloatTimeDomainData(this.meterBuffer); return measure(this.meterBuffer); };
+    return [read(this.sideAnalysers[0]), read(this.sideAnalysers[1])];
+  }
+
+  /** Output latency parts in ms as reported by the browser (estimates, not a measured round trip). */
+  latencyParts(): { baseMs: number; outputMs: number; inputMs: number } {
+    return {
+      baseMs: Math.round((this.context.baseLatency ?? 0) * 1000),
+      outputMs: Math.round((this.context.outputLatency ?? 0) * 1000),
+      inputMs: Math.round(this.inputLatency * 1000)
+    };
   }
 
   private ramp(param: AudioParam, value: number): void {

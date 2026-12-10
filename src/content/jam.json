@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "kind": "jamPresetSet",
+  "provenance": {
+    "type": "original",
+    "note": "Original backing-track presets written for this app. Progressions are generic harmonic patterns; grooves are synthesized, no samples or recordings."
+  },
+  "presets": [
+    {
+      "id": "c-major-a-minor",
+      "titleKey": "jam.presets.cMajorAMinor.title",
+      "noteKey": "jam.presets.cMajorAMinor.note",
+      "tonic": "C",
+      "mode": "major",
+      "bars": ["vi", "IV", "I", "V"],
+      "groove": "pop",
+      "comp": "strum",
+      "voicing": "triad",
+      "bpm": 88,
+      "scale": { "root": "A", "id": "minorPentatonic" },
+      "altScales": [{ "root": "A", "id": "naturalMinor" }, { "root": "C", "id": "majorPentatonic" }]
+    },
+    {
+      "id": "blues-a-shuffle",
+      "titleKey": "jam.presets.bluesShuffle.title",
+      "noteKey": "jam.presets.bluesShuffle.note",
+      "tonic": "A",
+      "mode": "major",
+      "progressionId": "twelve-bar-blues",
+      "groove": "shuffle",
+      "comp": "strum",
+      "voicing": "asWritten",
+      "bpm": 90,
+      "scale": { "root": "A", "id": "blues" },
+      "altScales": [{ "root": "A", "id": "minorPentatonic" }, { "root": "A", "id": "mixolydian" }]
+    },
+    {
+      "id": "rock-a-minor",
+      "titleKey": "jam.presets.rockMinor.title",
+      "noteKey": "jam.presets.rockMinor.note",
+      "tonic": "A",
+      "mode": "minor",
+      "progressionId": "minor-descent",
+      "groove": "rock",
+      "comp": "power",
+      "voicing": "asWritten",
+      "bpm": 110,
+      "scale": { "root": "A", "id": "naturalMinor" },
+      "altScales": [{ "root": "A", "id": "minorPentatonic" }, { "root": "A", "id": "harmonicMinor" }]
+    },
+    {
+      "id": "funk-e-dorian",
+      "titleKey": "jam.presets.funkDorian.title",
+      "noteKey": "jam.presets.funkDorian.note",
+      "tonic": "E",
+      "mode": "minor",
+      "progressionId": "minor-vamp",
+      "groove": "funk",
+      "comp": "strum",
+      "voicing": "asWritten",
+      "bpm": 96,
+      "scale": { "root": "E", "id": "dorian" },
+      "altScales": [{ "root": "E", "id": "minorPentatonic" }]
+    },
+    {
+      "id": "jazz-ii-v-i",
+      "titleKey": "jam.presets.jazzTwoFiveOne.title",
+      "noteKey": "jam.presets.jazzTwoFiveOne.note",
+      "tonic": "C",
+      "mode": "major",
+      "progressionId": "jazz-ii-v-i",
+      "groove": "swing",
+      "comp": "arpeggio",
+      "voicing": "seventh",
+      "bpm": 120,
+      "scale": { "root": "C", "id": "major" },
+      "altScales": [{ "root": "D", "id": "dorian" }, { "root": "G", "id": "mixolydian" }]
+    },
+    {
+      "id": "metal-e-phrygian",
+      "titleKey": "jam.presets.metalPhrygian.title",
+      "noteKey": "jam.presets.metalPhrygian.note",
+      "tonic": "E",
+      "mode": "minor",
+      "bars": ["I5", "I5", "bII5", "I5"],
+      "groove": "gallop",
+      "comp": "power",
+      "voicing": "asWritten",
+      "bpm": 140,
+      "scale": { "root": "E", "id": "phrygian" },
+      "altScales": [{ "root": "E", "id": "minorPentatonic" }, { "root": "E", "id": "naturalMinor" }]
+    },
+    {
+      "id": "d-dorian-vamp",
+      "titleKey": "jam.presets.dDorian.title",
+      "noteKey": "jam.presets.dDorian.note",
+      "tonic": "D",
+      "mode": "minor",
+      "bars": ["i7", "IV7"],
+      "groove": "pop",
+      "comp": "pad",
+      "voicing": "asWritten",
+      "bpm": 90,
+      "scale": { "root": "D", "id": "dorian" },
+      "altScales": [{ "root": "D", "id": "minorPentatonic" }]
+    }
+  ]
+}
