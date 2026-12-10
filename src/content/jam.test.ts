@@ -84,6 +84,26 @@ describe('reference songs', () => {
     }
   });
 
+  it('describe the song itself, not its relation to whichever preset happens to be loaded', () => {
+    // The current match is explained only by the dynamic reason; static notes that compare to “this preset” contradict it after edits.
+    const presetRelative = /本预设|与预设|this preset|the preset|over the preset/i;
+    for (const song of referenceSongs) {
+      for (const key of [song.factKey, song.listenKey]) {
+        expect(String(lookup(jamEn, key)), `${key} en`).not.toMatch(presetRelative);
+        expect(String(lookup(jamZh, key)), `${key} zh`).not.toMatch(presetRelative);
+      }
+    }
+  });
+
+  it('keeps form-only evidence to the twelve-bar blues it was verified for', () => {
+    const formOnly = referenceSongs.flatMap(song => song.harmony.filter(section => section.formOnly).map(section => ({ song, section })));
+    expect(formOnly.length).toBeGreaterThan(0);
+    for (const { song, section } of formOnly) {
+      expect(section.bars, song.id).toHaveLength(12);
+      expect(song.styles, song.id).toContain('blues');
+    }
+  });
+
   it('rejects non-allow-listed hosts, extra fields and non-metadata provenance', () => {
     const ids = new Set(jamPresets.map(preset => preset.id));
     const base = structuredClone(songsJson) as { provenance: unknown; songs: Record<string, unknown>[] };

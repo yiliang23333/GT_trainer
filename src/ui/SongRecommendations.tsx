@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { listenLinks, referenceSongs, type ReferenceSong } from '../content/jam';
-import type { HarmonyRecommendation, InspirationRecommendation } from '../content/songRecommend';
+import type { FormRecommendation, HarmonyRecommendation, InspirationRecommendation } from '../content/songRecommend';
 import type { JamChord } from '../theory/jam';
 import { displayNumeral } from '../theory/keys';
 import { Icon } from './Icon';
@@ -13,11 +13,16 @@ interface Props {
   chords: readonly JamChord[];
   tonic: string;
   harmony: readonly HarmonyRecommendation[];
+  form: readonly FormRecommendation[];
   inspiration: readonly InspirationRecommendation[];
 }
 
+/** A stretch that lines up only as a skeleton (triad vs seventh, power chord) is labelled as similar, never as the same. */
+export const harmonyLabel = (item: Pick<HarmonyRecommendation, 'tier' | 'approx'>): string =>
+  item.tier === 'segment' && item.approx ? 'segmentApprox' : item.tier;
+
 /** Reference songs ranked by how their verified harmony relates to the chords that are playing now. */
-export function SongRecommendations({ chords, tonic, harmony, inspiration }: Props) {
+export function SongRecommendations({ chords, tonic, harmony, form, inspiration }: Props) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
   const symbols = chords.map(chord => chord.symbol).filter((symbol, index, list) => index === 0 || symbol !== list[index - 1]);
@@ -50,35 +55,50 @@ export function SongRecommendations({ chords, tonic, harmony, inspiration }: Pro
         ? <ul className="song-cards" data-testid="jam-song-matches">
           {topHarmony.map(item => <SongCard key={item.song.id} song={item.song} kind="harmony" tier={item.tier}>
             <p className="song-why" data-testid="jam-song-why">
-              <span className="song-tier">{t(`jam.songs.tier.${item.tier}`)}{item.approx ? ` Â· ${t('jam.songs.match.approx')}` : ''}</span>{' '}
-              {t(`jam.songs.why.${item.tier}`, {
+              <span className="song-tier">{t(`jam.songs.tier.${harmonyLabel(item)}`)}</span>{' '}
+              {t(`jam.songs.why.${harmonyLabel(item)}`, {
                 section: t(`jam.songs.section.${item.harmony.section}`),
                 pattern: item.harmony.bars.map(displayNumeral).join('–'),
                 count: item.length
               })}
             </p>
-            <p className="hint">{pitchNote(item)}{item.harmony.formOnly ? ` ${t('jam.songs.match.formOnly')}` : ''}</p>
+            <p className="hint" data-testid="jam-song-pitch">{pitchNote(item)}</p>
           </SongCard>)}
         </ul>
         : <p className="song-nomatch" data-testid="jam-songs-nomatch"><Icon name="alert" />{t('jam.songs.noMatch')}</p>}
+
+      {form.length > 0 && <>
+        <h3>{t('jam.songs.formLabel')}</h3>
+        <ul className="song-cards" data-testid="jam-song-form">
+          {form.map(item => <SongCard key={item.song.id} song={item.song} kind="form" tier="form">
+            <p className="song-why" data-testid="jam-song-why">
+              <span className="song-tier">{t('jam.songs.tier.form')}</span>{' '}{t('jam.songs.why.form')}
+            </p>
+          </SongCard>)}
+        </ul>
+      </>}
 
       {topInspiration.length > 0 && <>
         <h3>{t('jam.songs.inspirationLabel')}</h3>
         <p className="hint">{t('jam.songs.inspirationHint')}</p>
         <ul className="song-cards" data-testid="jam-song-inspiration">
-          {topInspiration.map(item => <SongCard key={item.song.id} song={item.song} kind="inspiration" tier={item.reason}>
-            <p className="song-why" data-testid="jam-song-why">
-              <span className="song-tier">{t(`jam.songs.tier.${item.reason}`)}</span>{' '}
-              {t(`jam.songs.why.${item.reason}`, {
-                key: item.song.key ? keyName(item.song.key.tonic, item.song.key.mode) : '',
-                scale: item.color ? t(`content.scales.${item.color}`) : '',
-                style: item.song.styles[0] ? t(`content.styles.${item.song.styles[0]}.name`) : ''
-              })}
-            </p>
-          </SongCard>)}
+          {topInspiration.map(item => {
+            // A key match only says the key is shared; whether the chords differ depends on whether any chords were verified.
+            const reason = item.reason === 'key' && item.song.harmony.length === 0 ? 'keyUnverified' : item.reason;
+            return <SongCard key={item.song.id} song={item.song} kind="inspiration" tier={item.reason}>
+              <p className="song-why" data-testid="jam-song-why">
+                <span className="song-tier">{t(`jam.songs.tier.${item.reason}`)}</span>{' '}
+                {t(`jam.songs.why.${reason}`, {
+                  key: item.song.key ? keyName(item.song.key.tonic, item.song.key.mode) : '',
+                  scale: item.color ? t(`content.scales.${item.color}`) : '',
+                  style: item.song.styles[0] ? t(`content.styles.${item.song.styles[0]}.name`) : ''
+                })}
+              </p>
+            </SongCard>;
+          })}
         </ul>
       </>}
-      {topHarmony.length === 0 && topInspiration.length === 0 && <p className="hint" data-testid="jam-songs-empty">{t('jam.songs.empty')}</p>}
+      {topHarmony.length === 0 && form.length === 0 && topInspiration.length === 0 && <p className="hint" data-testid="jam-songs-empty">{t('jam.songs.empty')}</p>}
 
       <p className="hint"><Icon name="alert" />{t('jam.songs.offline')}</p>
       <button type="button" className="btn small song-library-toggle" aria-expanded={showAll} data-testid="jam-songs-all" onClick={() => setShowAll(value => !value)}>

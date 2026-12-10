@@ -192,7 +192,7 @@ export function JamView() {
 
       {phrase && <p className="callout" data-testid="jam-phrase-banner">
         <Icon name="phrases" />{t('jam.fromPhrase', { title: t(phrase.titleKey) })}{' '}
-        <a href={`#/phrases?id=${encodeURIComponent(phrase.id)}&step=apply`} data-testid="jam-back-phrase">{t('jam.backToPhrase')}</a>
+        <a href={`#/phrases?id=${encodeURIComponent(phrase.id)}&step=apply&bpm=${config.bpm}`} data-testid="jam-back-phrase">{t('jam.backToPhrase')}</a>
       </p>}
 
       <div className="btn-row chips" role="group" aria-label={t('jam.presetLabel')} data-testid="jam-presets">
@@ -390,7 +390,7 @@ export function JamView() {
         </p>}
       </details>
 
-      <SongRecommendations chords={chords} tonic={config.tonic} harmony={recommendations.harmony} inspiration={recommendations.inspiration} />
+      <SongRecommendations chords={chords} tonic={config.tonic} harmony={recommendations.harmony} form={recommendations.form} inspiration={recommendations.inspiration} />
     </div>
   );
 }

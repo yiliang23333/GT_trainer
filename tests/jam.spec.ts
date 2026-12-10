@@ -232,6 +232,38 @@ test('reference songs follow the chords actually on screen, not the preset they 
   await expect(page.getByTestId('jam-song-library').getByTestId('jam-song')).toHaveCount(22);
 });
 
+test('recommendation wording never claims more than the evidence: form-only blues, segments and triad skeletons', async ({ page }) => {
+  // Twelve-bar blues songs are only verified as a form, so they sit in their own section, never as the same progression.
+  await page.goto('./#/jam?preset=blues-a-shuffle');
+  const form = page.getByTestId('jam-song-form');
+  await expect(form.locator('[data-song="pride-and-joy"]')).toHaveAttribute('data-tier', 'form');
+  await expect(form.locator('[data-song="red-house"]')).toHaveAttribute('data-kind', 'form');
+  await expect(page.getByTestId('jam-songs').locator('[data-song="pride-and-joy"][data-tier="exact"], [data-song="pride-and-joy"][data-tier="rotation"]')).toHaveCount(0);
+  await expect(form.locator('[data-song="pride-and-joy"]')).not.toContainText(/相同的级数顺序|same degree order/i);
+
+  // After an edit, the static song notes must not contradict the live reason (e.g. “same chords, different order”).
+  await page.goto('./#/jam?preset=c-major-a-minor');
+  await page.reload();
+  await page.getByTestId('jam-editor').locator('summary').click();
+  await page.getByTestId('jam-bar-0').selectOption('ii');
+  await expect(page.getByTestId('jam-songs-summary')).toHaveAttribute('data-chords', 'Dm F C G');
+  const letItBe = page.getByTestId('jam-songs').locator('[data-song="let-it-be"]').first();
+  await expect(letItBe).toHaveAttribute('data-tier', 'segment');
+  await expect(letItBe).not.toContainText(/顺序不同|different order|本预设|this preset/i);
+  await expect(letItBe.getByTestId('jam-song-pitch')).not.toContainText(/同调|same key/i);
+
+  // Triads against a seventh-chord ii–V–I are only a skeleton match, and the separator renders cleanly.
+  await page.goto('./#/jam?preset=jazz-ii-v-i');
+  await page.reload();
+  await page.getByTestId('jam-settings').locator('summary').click();
+  await page.getByTestId('jam-voicing').selectOption('triad');
+  await expect(page.getByTestId('jam-songs-summary')).toHaveAttribute('data-chords', /^Dm G C/);
+  const why = page.getByTestId('jam-song-matches').getByTestId('jam-song-why').first();
+  await expect(why).not.toContainText('Â');
+  await expect(why).toContainText(/骨架|skeleton/i);
+  await expect(why).not.toContainText(/相同进行|same progression/i);
+});
+
 test('a ii–V–I puts the jazz cadence references first, in any key', async ({ page }) => {
   await page.goto('./#/jam?preset=jazz-ii-v-i');
   const first = page.getByTestId('jam-song-matches').getByTestId('jam-song').first();
@@ -254,15 +286,26 @@ test('a phrase lesson goes listen → slow → Jam at the slow tempo, returns to
   await expect(page).toHaveURL(new RegExp(`#/phrases\\?id=${id}&step=listen`));
   await page.getByTestId('phrase-next-step').click();
   await expect(card).toHaveAttribute('data-step', 'slow');
-  const tempo = await page.getByTestId('phrase-tempo').inputValue();
+  // A tempo the user picks (not only the suggested default) must survive Jam → back → reload.
+  await page.getByTestId('phrase-tempo').evaluate((input: HTMLInputElement) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(input, '56');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const tempo = '56';
+  await expect(page.getByTestId('phrase-tempo')).toHaveValue(tempo);
   await page.getByTestId('phrase-next-step').click();
   await expect(card).toHaveAttribute('data-step', 'apply');
+  await expect(page.getByTestId('phrase-tempo')).toHaveValue(tempo);
   await page.getByTestId('phrase-jam').click();
   await expect(page).toHaveURL(new RegExp(`#/jam\\?phrase=${id}&bpm=${tempo}`));
   await expect(page.getByTestId('jam-bpm')).toHaveValue(tempo);
+  await expect(page.getByTestId('jam-back-phrase')).toHaveAttribute('href', new RegExp(`step=apply&bpm=${tempo}`));
   await page.getByTestId('jam-back-phrase').click();
   await expect(card).toHaveAttribute('data-phrase', id!);
   await expect(card).toHaveAttribute('data-step', 'apply');
+  await expect(page.getByTestId('phrase-tempo')).toHaveValue(tempo);
+  await expect(page.getByTestId('phrase-jam')).toHaveAttribute('href', new RegExp(`bpm=${tempo}`));
   await page.getByTestId('phrase-practised').click();
   await expect(page.getByTestId('phrase-practised')).toHaveAttribute('aria-pressed', 'true');
 
@@ -270,6 +313,37 @@ test('a phrase lesson goes listen → slow → Jam at the slow tempo, returns to
   await page.reload();
   await expect(card).toHaveAttribute('data-phrase', id!);
   await expect(card).toHaveAttribute('data-step', 'apply');
+  await expect(page.getByTestId('phrase-tempo')).toHaveValue(tempo);
   await expect(page.getByTestId('phrase-practised')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator(`[data-testid="phrase-lesson"][data-phrase="${id}"] .icon`)).toHaveCount(1);
+});
+
+test('switching to slow practice while the demo plays stops every scheduled note instead of playing on at the old tempo', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __oscStarted: number; __oscStopped: number };
+    w.__oscStarted = 0; w.__oscStopped = 0;
+    const start = OscillatorNode.prototype.start;
+    const stop = OscillatorNode.prototype.stop;
+    OscillatorNode.prototype.start = function (...args: [number?]) { w.__oscStarted += 1; return start.apply(this, args); };
+    OscillatorNode.prototype.stop = function (...args: [number?]) { if (args.length === 0) w.__oscStopped += 1; return stop.apply(this, args); };
+  });
+  await page.goto('./#/phrases?id=jazz-ii-v-i-guide-tones&step=listen');
+  const card = page.getByTestId('phrase-card');
+  await expect(card).toHaveAttribute('data-step', 'listen');
+  const written = await page.getByTestId('phrase-tempo').inputValue();
+  await page.getByTestId('phrase-play').click();
+  await expect(page.getByTestId('phrase-stop')).toBeEnabled();
+  const started = await page.evaluate(() => (window as unknown as { __oscStarted: number }).__oscStarted);
+  expect(started).toBeGreaterThan(0);
+
+  await page.getByTestId('phrase-step-slow').click();
+  await expect(card).toHaveAttribute('data-step', 'slow');
+  await expect(page.getByTestId('phrase-stop')).toBeDisabled();
+  await expect(page.getByTestId('phrase-play')).toHaveText(/(播放|Play)$/);
+  expect(await page.getByTestId('phrase-tempo').inputValue()).not.toBe(written);
+  // The scheduled voices (still pending at the old tempo) are cut immediately, and nothing new is scheduled.
+  const counts = await page.evaluate(() => { const w = window as unknown as { __oscStarted: number; __oscStopped: number }; return [w.__oscStarted, w.__oscStopped]; });
+  expect(counts[1]).toBeGreaterThan(0);
+  expect(counts[0]).toBe(started);
+  await expect(page.getByTestId('phrase-score-tempo')).toContainText(written);
 });

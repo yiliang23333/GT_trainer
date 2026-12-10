@@ -18,6 +18,8 @@ export interface HarmonyRecommendation {
 
 export type InspirationReason = 'key' | 'color' | 'style';
 export interface InspirationRecommendation { song: ReferenceSong; reason: InspirationReason; color: ScaleId | null }
+/** A song whose sources only verify its form (e.g. a twelve-bar blues), never presented as the same chords. */
+export interface FormRecommendation { song: ReferenceSong; harmony: SongHarmony }
 
 export interface SongContext {
   tokens: readonly ChordToken[];
@@ -33,15 +35,19 @@ export const GROOVE_STYLE: Record<GrooveId, Style | null> = {
 
 /**
  * Ranks reference songs by how their verified chord patterns relate to the user's current chords.
- * Songs with only key/mode/style evidence are returned separately and never presented as chord matches.
+ * Form-only evidence (the bars are a generic template, not the song's verified chords) goes to `form`;
+ * songs with only key/mode/style evidence go to `inspiration`. Neither is presented as a chord match.
  */
-export function recommendSongs(context: SongContext, songs: readonly ReferenceSong[]): { harmony: HarmonyRecommendation[]; inspiration: InspirationRecommendation[] } {
+export function recommendSongs(context: SongContext, songs: readonly ReferenceSong[]): { harmony: HarmonyRecommendation[]; form: FormRecommendation[]; inspiration: InspirationRecommendation[] } {
   const harmony: HarmonyRecommendation[] = [];
+  const form: FormRecommendation[] = [];
   for (const song of songs) {
     let best: HarmonyRecommendation | null = null;
+    let formSection: SongHarmony | null = null;
     for (const section of song.harmony) {
       const match = matchProgression(context.tokens, section.tokens, section.loop, section.formOnly);
       if (!match) continue;
+      if (section.formOnly) { formSection ??= section; continue; }
       const candidate: HarmonyRecommendation = {
         song, harmony: section, tier: match.tier, length: match.length, approx: match.approx,
         shift: section.tonic === null ? null : match.shift
@@ -49,10 +55,11 @@ export function recommendSongs(context: SongContext, songs: readonly ReferenceSo
       if (!best || compare(candidate, best) < 0) best = candidate;
     }
     if (best) harmony.push(best);
+    else if (formSection) form.push({ song, harmony: formSection });
   }
   harmony.sort((a, b) => compare(a, b) || songs.indexOf(a.song) - songs.indexOf(b.song));
 
-  const matched = new Set(harmony.map(item => item.song.id));
+  const matched = new Set([...harmony, ...form].map(item => item.song.id));
   const inspiration: InspirationRecommendation[] = [];
   const order: Record<InspirationReason, number> = { key: 0, color: 1, style: 2 };
   for (const song of songs) {
@@ -63,7 +70,7 @@ export function recommendSongs(context: SongContext, songs: readonly ReferenceSo
     else if (context.style && song.styles.includes(context.style)) inspiration.push({ song, reason: 'style', color: null });
   }
   inspiration.sort((a, b) => order[a.reason] - order[b.reason] || songs.indexOf(a.song) - songs.indexOf(b.song));
-  return { harmony, inspiration };
+  return { harmony, form, inspiration };
 }
 
 function compare(a: HarmonyRecommendation, b: HarmonyRecommendation): number {

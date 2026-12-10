@@ -46,11 +46,13 @@ describe('song recommendations follow the actual chords', () => {
     expect(ids(minor.harmony)).toEqual(['sultans-of-swing', 'runaway', 'walk-dont-run']);
     expect(minor.harmony[0]?.shift).toBe(7);
     const blues = jamPresets.find(preset => preset.id === 'blues-a-shuffle')!;
-    const bluesResult = recommend('A', 'major', blues.bars).harmony;
-    expect(ids(bluesResult).slice(0, 2)).toEqual(['pride-and-joy', 'red-house']);
-    expect(bluesResult[0]).toMatchObject({ tier: 'exact', shift: 5 });
-    // Weaker relations stay below and are labelled (IV–I–V shared only as a triad skeleton).
-    expect(bluesResult.slice(2).every(item => item.tier === 'segment' && item.approx)).toBe(true);
+    const bluesResult = recommend('A', 'major', blues.bars);
+    // Only the form is verified for these, so they are form references, never “the same progression”.
+    expect(ids(bluesResult.form)).toEqual(['pride-and-joy', 'red-house']);
+    expect(ids(bluesResult.harmony)).not.toContain('pride-and-joy');
+    expect(ids(bluesResult.harmony)).not.toContain('red-house');
+    // Weaker relations stay labelled (IV–I–V shared only as a triad skeleton).
+    expect(bluesResult.harmony.every(item => item.tier === 'segment' && item.approx)).toBe(true);
   });
 
   it('mode-only evidence never becomes a chord match', () => {

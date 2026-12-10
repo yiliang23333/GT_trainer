@@ -5,7 +5,7 @@ import { PHRASE_BEATS_PER_BAR, PHRASE_PARTS, phrases, STYLES, type PhraseDef, ty
 import { clampJamBpm } from '../audio/jamPattern';
 import { getScale } from '../theory/scales';
 import { phraseNotes, toAlphaTex, toTextTab } from '../theory/tab';
-import { isLessonStep, LESSON_STEPS, loadPhraseProgress, savePhraseProgress, type LessonStep, type PhraseProgress } from '../storage/phraseProgress';
+import { isLessonStep, LESSON_STEPS, loadPhraseProgress, parsePhraseBpm, PHRASE_MAX_BPM, PHRASE_MIN_BPM, savePhraseProgress, type LessonStep, type PhraseProgress } from '../storage/phraseProgress';
 import { AlphaTabScore } from './AlphaTabScore';
 import { Icon } from './Icon';
 import { AudioStatus } from './KeysView';
@@ -19,14 +19,24 @@ const KNOWN_IDS = new Set(phrases.map(item => item.id));
 /** Slow practice starts at about 60% of the written tempo (never below the slider minimum). */
 export const slowTempo = (bpm: number) => Math.max(40, Math.round((bpm * 0.6) / 4) * 4);
 
-function initialLesson(stored: PhraseProgress): { phrase: PhraseDef; step: LessonStep } {
+function defaultTempo(phrase: PhraseDef, step: LessonStep): number {
+  return step === 'listen' ? phrase.bpm : slowTempo(phrase.bpm);
+}
+
+/** One explicit practice tempo per lesson: the address (?bpm, e.g. back from Jam) wins, then the saved lesson, then the step default. */
+function initialLesson(stored: PhraseProgress): { phrase: PhraseDef; step: LessonStep; bpm: number } {
   const query = hashQuery();
   const linked = phrases.find(item => item.id === query.get('id'));
-  const step = query.get('step');
-  if (linked) return { phrase: linked, step: isLessonStep(step) ? step : 'listen' };
+  const linkedBpm = parsePhraseBpm(query.get('bpm'));
+  if (linked) {
+    const raw = query.get('step');
+    const step = isLessonStep(raw) ? raw : 'listen';
+    const saved = stored.current?.id === linked.id && stored.current.step === step ? stored.current.bpm : undefined;
+    return { phrase: linked, step, bpm: linkedBpm ?? saved ?? defaultTempo(linked, step) };
+  }
   const resumed = stored.current ? phrases.find(item => item.id === stored.current?.id) : undefined;
-  if (resumed && stored.current) return { phrase: resumed, step: stored.current.step };
-  return { phrase: phrases[0]!, step: 'listen' };
+  if (resumed && stored.current) return { phrase: resumed, step: stored.current.step, bpm: stored.current.bpm ?? defaultTempo(resumed, stored.current.step) };
+  return { phrase: phrases[0]!, step: 'listen', bpm: phrases[0]!.bpm };
 }
 
 export function PhrasesView() {
@@ -42,12 +52,12 @@ export function PhrasesView() {
   const style = phrase.style;
   const inPart = phrases.filter(item => item.part === part);
   const visible = inPart.filter(item => item.style === style);
-  const [bpm, setBpm] = useState<number | null>(() => start.step === 'slow' ? slowTempo(start.phrase.bpm) : null);
+  const [tempo, setTempo] = useState<number>(start.bpm);
   const [scoreState, setScoreState] = useState<ScoreState>('loading');
   const playback = usePlayback();
   const onScoreState = useCallback((state: ScoreState) => setScoreState(state), []);
 
-  const tempo = bpm ?? phrase.bpm;
+  const jamBpm = clampJamBpm(tempo);
   const tex = useMemo(() => toAlphaTex(phrase.events, phrase.bpm, PHRASE_BEATS_PER_BAR), [phrase]);
   const textTab = useMemo(() => toTextTab(phrase.events, PHRASE_BEATS_PER_BAR).join('\n'), [phrase]);
   const notes = useMemo(() => phraseNotes(phrase.events).notes, [phrase]);
@@ -61,30 +71,40 @@ export function PhrasesView() {
 
   // Keep the address and the saved position on the same lesson, so Back/refresh/deep links return here.
   useEffect(() => {
-    const target = `#/phrases?id=${encodeURIComponent(phrase.id)}&step=${step}`;
+    const target = `#/phrases?id=${encodeURIComponent(phrase.id)}&step=${step}&bpm=${tempo}`;
     if (window.location.hash !== target) window.history.replaceState(window.history.state, '', target);
-  }, [phrase.id, step]);
+  }, [phrase.id, step, tempo]);
 
   const persist = (value: PhraseProgress) => {
     setProgress(value);
     setStorageOk(savePhraseProgress(value));
   };
   useEffect(() => {
-    if (progress.current?.id === phrase.id && progress.current.step === step) return;
-    persist({ ...progress, current: { id: phrase.id, step } });
+    const current = progress.current;
+    if (current?.id === phrase.id && current.step === step && current.bpm === tempo) return;
+    persist({ ...progress, current: { id: phrase.id, step, bpm: tempo } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phrase.id, step]);
+  }, [phrase.id, step, tempo]);
 
+  // Never let notes scheduled at an old tempo keep sounding under a new tempo label.
+  const changeTempo = (value: number) => {
+    playback.stop();
+    setTempo(parsePhraseBpm(value) ?? tempo);
+  };
   const choose = (id: string, nextStep: LessonStep = 'listen') => {
     playback.stop();
+    const target = phrases.find(item => item.id === id) ?? phrase;
     setPhraseId(id);
     setStep(nextStep);
-    setBpm(null);
+    setTempo(defaultTempo(target, nextStep));
   };
   const goStep = (value: LessonStep) => {
+    if (value === step) return;
+    playback.stop();
     setStep(value);
-    if (value === 'slow') setBpm(slowTempo(phrase.bpm));
-    if (value === 'listen') setBpm(null);
+    if (value === 'listen') setTempo(phrase.bpm);
+    // Entering slow practice from the demo starts at the slow default; a tempo the learner picked is kept otherwise.
+    if (value === 'slow' && step === 'listen') setTempo(slowTempo(phrase.bpm));
   };
   const choosePart = (value: PhrasePart) => {
     const first = phrases.find(item => item.part === value && item.style === style) ?? phrases.find(item => item.part === value);
@@ -159,7 +179,7 @@ export function PhrasesView() {
             <p className="hint">{t('phrases.lesson.slowTempo', { slow: slowTempo(phrase.bpm), bpm: phrase.bpm })}</p>
           </>}
           {step === 'apply' && <>
-            <p>{t('phrases.lesson.applyHow', { bpm: clampJamBpm(tempo) })}</p>
+            <p>{t('phrases.lesson.applyHow', { bpm: jamBpm })}</p>
             <p><strong>{t('phrases.lesson.variation')}</strong> {t(`${phrase.lessonKey}.variation`)}</p>
           </>}
         </section>
@@ -167,14 +187,14 @@ export function PhrasesView() {
         <AudioStatus status={playback.status} />
         <div className="controls">
           <label>{t('keys.tempo', { bpm: tempo })}
-            <input type="range" min={40} max={200} step={4} value={tempo} data-testid="phrase-tempo" onChange={event => setBpm(Number(event.target.value))} />
+            <input type="range" min={PHRASE_MIN_BPM} max={PHRASE_MAX_BPM} step={2} value={tempo} data-testid="phrase-tempo" onChange={event => changeTempo(Number(event.target.value))} />
           </label>
         </div>
         <div className="btn-row">
           <button type="button" className={step === 'apply' ? 'btn' : 'btn primary'} disabled={playback.status === 'unsupported'} data-testid="phrase-play"
             onClick={() => void playback.play(`phrase-${phrase.id}`, phrasePlan(notes, tempo))}>{playing ? t('keys.restart') : t('keys.play')}</button>
-          <button type="button" className="btn" disabled={!playback.playingId} onClick={playback.stop}>{t('keys.stop')}</button>
-          <a className={step === 'apply' ? 'btn primary' : 'btn'} href={`#/jam?phrase=${encodeURIComponent(phrase.id)}&bpm=${clampJamBpm(tempo)}`} data-testid="phrase-jam" onClick={playback.stop}>{t('jam.withBacking')}</a>
+          <button type="button" className="btn" disabled={!playback.playingId} data-testid="phrase-stop" onClick={playback.stop}>{t('keys.stop')}</button>
+          <a className={step === 'apply' ? 'btn primary' : 'btn'} href={`#/jam?phrase=${encodeURIComponent(phrase.id)}&bpm=${jamBpm}`} data-testid="phrase-jam" onClick={playback.stop}>{t('jam.withBacking')}</a>
         </div>
         <div className="btn-row lesson-nav">
           <button type="button" className="btn" aria-pressed={practised} data-testid="phrase-practised" onClick={togglePractised}>
@@ -195,6 +215,7 @@ export function PhrasesView() {
           })}
         </ol>
         <h3>{t('phrases.tab')}</h3>
+        <p className="hint" data-testid="phrase-score-tempo">{t('phrases.lesson.scoreTempo', { bpm: phrase.bpm, tempo })}</p>
         <AlphaTabScore key={phrase.id} tex={tex} label={t('phrases.scoreLabel', { title: t(phrase.titleKey) })} onState={onScoreState} />
         {scoreState === 'failed' && <p className="hint" data-testid="phrase-fallback">{t('phrases.fallback')}</p>}
         <details open={scoreState === 'failed'}>

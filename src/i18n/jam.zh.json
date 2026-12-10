@@ -101,7 +101,7 @@
       "offline": "外部链接需要联网。",
       "newTab": "（在新标签页打开）",
       "letItBe": {
-        "fact": "Hooktheory 标注副歌为 C 大调，主歌为 I–V–vi–IV（C–G–Am–F）：与本预设和弦相同，只是顺序不同。",
+        "fact": "Hooktheory 标注副歌为 C 大调，主歌为 I–V–vi–IV（C–G–Am–F）。",
         "listen": "听 Am（vi 级）在明亮的 C 大调歌曲里如何显得更暗；在它上面哼一个 A。"
       },
       "imagine": {
@@ -114,10 +114,10 @@
       },
       "prideAndJoy": {
         "fact": "Wikipedia：“经典德州 shuffle”，十二小节布鲁斯编排，记谱为 E 调；Vaughan 降半音调弦，所以实际听起来更低。",
-        "listen": "数清 12 小节、感受三连音 shuffle；再播放 shuffle 预设并凭耳朵移调。"
+        "listen": "数清 12 小节、感受三连音 shuffle；再在 Jam 的 A 布鲁斯 shuffle 预设里练，并凭耳朵移调。"
       },
       "thrillIsGone": {
-        "fact": "Wikipedia：B.B. King 版本是慢速 12 小节布鲁斯，记谱为 B 小调（小调布鲁斯，与 shuffle 预设不同）。",
+        "fact": "Wikipedia：B.B. King 版本是慢速 12 小节布鲁斯，记谱为 B 小调（小调布鲁斯）。",
         "listen": "注意小和弦；试 B 小调五声并在乐句之间留白。"
       },
       "redHouse": {
@@ -134,7 +134,7 @@
       },
       "sultansOfSwing": {
         "fact": "Wikipedia：D 小调；主歌使用 Dm–C–B♭–A，即安达卢西亚终止。",
-        "listen": "与本预设同一模式、高纯四度：把调设为 D 即可对上。"
+        "listen": "主歌是小调 i–♭VII–♭VI–V 下行：在 Jam 的小调摇滚预设（i–♭VII–♭VI–V）里把调设为 D 来练这一段。"
       },
       "chameleon": {
         "fact": "Wikipedia：基本建立在两和弦 vamp 上，B♭ 多利亚的 i–IV（B♭m7 与 E♭7），放克节奏。",
@@ -154,15 +154,15 @@
       },
       "tuneUp": {
         "fact": "Wikipedia：通常在 D 大调，含四个 ii–V–I，经过 D、C、B♭ 三个调中心；作曲者为 Eddie Vinson，传统上署名 Miles Davis，他于 1953 年首录。",
-        "listen": "每个 ii–V–I 都是本预设的模式移到新调。"
+        "listen": "每个 ii–V–I 落在新的调中心：在 Jam 的爵士 ii–V–I 预设里依次把调设为 D、C、B♭ 来练。"
       },
       "satinDoll": {
         "fact": "Wikipedia：其和弦进行以开头的 ii–V–I turnaround 而闻名。",
-        "listen": "听开头的 ii–V 移动，并与预设对比。"
+        "listen": "听开头的 ii–V 移动，再在 Jam 的爵士 ii–V–I 预设里练同样的 ii–V。"
       },
       "misirlou": {
         "fact": "Wikipedia：旋律在双和声（Hijaz Kar）音阶上下行，它与弗里几亚同样有 ♭2。这是冲浪摇滚，不是金属。",
-        "listen": "听根音上方半音（♭2）的张力，与预设里 E 上的 F 同类。"
+        "listen": "听根音上方半音（♭2）的张力；在 Jam 的 E 弗里几亚金属预设里，它就是 E 上的 F。"
       },
       "symphonyOfDestruction": {
         "fact": "Wikipedia「弗里几亚调式」条目将其列为金属中使用弗里几亚调式的例子（附引用来源）。",
@@ -170,11 +170,11 @@
       },
       "whereverIMayRoam": {
         "fact": "Wikipedia「弗里几亚调式」条目将其列为摇滚/金属的弗里几亚例子（附引用来源）。",
-        "listen": "听根音上方半音带来的异域色彩；在预设上用低音弦持续音（pedal）做乐句。"
+        "listen": "听根音上方半音带来的异域色彩；在 Jam 的 E 弗里几亚金属预设上用低音弦持续音（pedal）做乐句。"
       },
       "rememberTomorrow": {
         "fact": "Wikipedia「弗里几亚调式」条目将 Iron Maiden 1980 年首张专辑中的这首歌列为弗里几亚例子（附引用来源）。",
-        "listen": "把其较暗的段落与预设里 E–F 的移动对比，然后写一句你自己的慢速弗里几亚乐句。"
+        "listen": "把其较暗的段落与 Jam 的 E 弗里几亚金属预设里 E–F 的移动对比，然后写一句你自己的慢速弗里几亚乐句。"
       },
       "maidenVoyage": {
         "fact": "Wikipedia：开头 vamp 是 D 多利亚上的挂留和弦（也有来源称为混合利底亚）；出自 Hancock 1965 年同名专辑的爵士标准曲。",
@@ -189,8 +189,8 @@
         "listen": "听旋律里与 E 小调对比的多利亚 6 音（C♯）；试从 E 开始的多利亚乐句。"
       },
       "summary": "根据当前和弦推荐：{{chords}}",
-      "inspirationLabel": "同调 / 同调式 / 同风格（和弦并不相同）",
-      "inspirationHint": "这些歌只是调、音阶色彩或风格相同，和弦走向不同；用来找感觉，不是逐和弦对应。",
+      "inspirationLabel": "同调 / 同调式 / 同风格（未匹配到相同进行）",
+      "inspirationHint": "这些歌只在调、音阶色彩或风格上相关；它们没有与你当前进行匹配的已核实和弦片段（有的进行本身未核实）。用来找感觉，不是逐和弦对应。",
       "noMatch": "没有和弦经过核实的参考乐曲与这个进行相符。下面的建议只在调、音阶色彩或风格上相关。",
       "empty": "暂时没有与这个调、音阶或风格相关的参考乐曲。可用“浏览全部”自行查看。",
       "browseAll": "浏览全部 {{count}} 首参考乐曲",
@@ -203,7 +203,9 @@
         "segment": "包含一段相同进行",
         "key": "同调",
         "color": "同音阶色彩",
-        "style": "同风格"
+        "style": "同风格",
+        "segmentApprox": "包含一段骨架相近的进行",
+        "form": "同曲式参考"
       },
       "why": {
         "exact": "它的{{section}}使用相同的级数顺序（{{pattern}}）。",
@@ -211,9 +213,12 @@
         "extended": "它的{{section}}（{{pattern}}）顺序相同，只是部分和弦持续的小节数不同。",
         "skeleton": "它的{{section}}（{{pattern}}）根音走向相同，但和弦性质或七音不同。",
         "segment": "你的进行中有连续 {{count}} 个和弦与它的{{section}}（{{pattern}}）相同，其余部分不同。",
-        "key": "同调（{{key}}），但和弦不同——听主音。",
+        "key": "同调（{{key}}），但它已核实的那段进行与你的当前进行不同——只听主音和调的色彩。",
         "color": "使用你正在练的{{scale}}色彩。",
-        "style": "同风格（{{style}}）；听律动和乐句。"
+        "style": "同风格（{{style}}）；听律动和乐句。",
+        "segmentApprox": "你的进行中有连续 {{count}} 个和弦与它的{{section}}（{{pattern}}）根音走向相同，但和弦性质或七音不同（例如三和弦对七和弦），只是骨架相近。",
+        "form": "资料只核实它是十二小节布鲁斯曲式；你当前的伴奏也是这种曲式的循环。资料没有给出逐小节和弦与性质，所以这不是“同一进行”——用耳朵确认。",
+        "keyUnverified": "同调（{{key}}）；资料未核实它的和弦进行——只听主音和调的色彩。"
       },
       "section": {
         "verse": "主歌",
@@ -226,15 +231,14 @@
         "opening": "开头"
       },
       "match": {
-        "approx": "近似",
-        "samePitch": "与你的伴奏同调。",
-        "transpose": "原曲为 {{song}}：你的伴奏{{direction}} {{count}} 个半音——用耳朵找根音。",
+        "samePitch": "匹配片段的和弦音高与你的伴奏相同（只指这一段，不代表整首歌或每个录音都在这个调）。",
+        "transpose": "资料把这一段记为 {{song}}：你的伴奏比这一段{{direction}} {{count}} 个半音（只指这一段；录音可能因调弦不同）——用耳朵找根音。",
         "higher": "高",
         "lower": "低",
-        "keyUnknown": "资料只给出进行，未给出调——用耳朵找根音。",
-        "formOnly": "只核实了曲式，未核实每个和弦性质。"
+        "keyUnknown": "资料只给出这一段的级数，未给出调——用耳朵找根音。"
       },
-      "intro": "听这些录音，在真实音乐里感受同样的思路。这里只链接搜索页和资料来源，不包含谱、歌词或录音。"
+      "intro": "听这些录音，在真实音乐里感受同样的思路。这里只链接搜索页和资料来源，不包含谱、歌词或录音。",
+      "formLabel": "同曲式参考（未核实逐个和弦）"
     },
     "presets": {
       "cMajorAMinor": {

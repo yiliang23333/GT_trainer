@@ -454,7 +454,7 @@
       "stepTitle": "Step {{number}} · {{name}}",
       "listenHow": "Press Play and follow the highlighted string/fret list and tab. Sing or hum the line once before picking up the guitar.",
       "why": "Why these notes fit:",
-      "slowTempo": "Slow step tempo: {{slow}} BPM (written {{bpm}} BPM). Raise it by 4 BPM only after three clean passes.",
+      "slowTempo": "Suggested slow start: {{slow}} BPM (written {{bpm}} BPM). Raise it by 4 BPM only after three clean passes; the slider below is your current practice tempo and the backing track uses it too.",
       "applyHow": "Open the backing track at {{bpm}} BPM, play the phrase as written twice, then try the variation below.",
       "variation": "Your variation:",
       "markPractised": "Mark as practised",
@@ -463,7 +463,8 @@
       "nextStep": "Next: {{name}}",
       "nextLesson": "Next lesson: {{title}}",
       "selfReport": "“Practised” is your own note to yourself. The app does not listen to or score these lessons; progress is saved only in this browser.",
-      "storageError": "Lesson progress could not be saved or read in this browser. You can keep practising; your place may not be remembered after a refresh."
+      "storageError": "Lesson progress could not be saved or read in this browser. You can keep practising; your place may not be remembered after a refresh.",
+      "scoreTempo": "The score shows the written tempo, {{bpm}} BPM; playback and the backing track use your current practice tempo, {{tempo}} BPM."
     }
   },
   "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1)"

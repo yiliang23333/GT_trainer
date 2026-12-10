@@ -4,13 +4,19 @@
 
 ## 0. 最新一轮：乐句分阶段学习与随进行变化的参考乐曲（本地候选，未推送）
 
-基线：本地 `d70954c`（Jam 轮候选）。本轮未推送、未部署；**当前行为以本节为准**，0.J 为同样未发布的上一轮。
+基线：本地 `d70954c`（Jam 轮候选），先提交 `a9a4a11`，再按审阅修正速度贯通与推荐措辞（本节已合并描述）。本轮未推送、未部署；**当前行为以本节为准**，0.J 为同样未发布的上一轮。
 
 - **根因修复**：原 `JamView` 只按来源 presetId 过滤参考乐曲；在自建/已存/乐句来源时退回全部 22 首（例如默认 Am–F–C–G 改第 1 小节为 ii 后列表变成 22 首）。现在推荐只依据经 `jamChords` 解析后的实际和弦（调号、大小调、小节、voicing），与来源无关。
-- **纯匹配函数** `src/theory/progressionMatch.ts`：按级数（相对主音半音）+ 和弦性质（大/小/属七/大七/减/五度和弦等）比较，保留顺序；分档 exact（同型，可移调）、rotation（循环起点不同）、extended（重复/延长小节）、skeleton（三和弦/七和弦骨架相近）、segment（曲中某段含该进行）。`src/content/songRecommend.ts` 在此之上排序；只有调式/风格证据的曲目放在分开的“同调式/风格灵感”档（key/color/style），不称为同进行。`jamSongs.json` 新增曲段级 `harmony` metadata（带来源）；未核实的曲目不编进行（例如 Imagine 只核实 C 调，只能作灵感）。
+- **纯匹配函数** `src/theory/progressionMatch.ts`：按级数（相对主音半音）+ 和弦性质（大/小/属七/大七/减/五度和弦等）比较，保留顺序；分档 exact（同型，可移调）、rotation（循环起点不同）、extended（重复/延长小节）、skeleton（三和弦/七和弦骨架相近）、segment（曲中某段含该进行）。`src/content/songRecommend.ts` 在此之上排序，返回三组：harmony（已核实的和弦片段匹配）、form（仅曲式证据）、inspiration；只有调式/风格证据的曲目放在分开的“同调式/风格灵感”档（key/color/style），不称为同进行。`jamSongs.json` 新增曲段级 `harmony` metadata（带来源）；未核实的曲目不编进行（例如 Imagine 只核实 C 调，只能作灵感）。
 - **推荐 UI** `src/ui/SongRecommendations.tsx`：显示“根据当前和弦推荐：…”摘要，每卡说明为什么相关、对应哪段、是否需要移调或仅骨架相近；首屏只显示少量最相关卡；无高匹配时明确提示并列少量较弱建议；“浏览全部”为独立显式开关；保留来源/试听搜索链接与离线提示。
 - **乐句 Part 1 / Part 2**（`src/content/phrases.json`、`src/ui/PhrasesView.tsx`、`src/ui/phrases.css`）：Part 1 原 6 条 ID、内容、深链接不变；Part 2 新增 10 条原创短乐句（五种风格各 2 条：蓝调问答/turnaround、摇滚五声动机与三音序列、爵士 ii–V–I 导音/目标音、funk 切分留白/多利亚 6 音、金属 pedal/♭2）。每课含目标、难度、先修建议（不锁课）、为什么适合这些和弦、慢练方法与原创变奏任务。不称为任何艺人原版；不模拟未支持的推弦/滑音。
-- **课程流程**：每课三步“听示范 → 慢练 → 伴奏应用/变奏”；慢练速度 = 原速×0.6（取 4 的倍数，下限 40），课文不再写死 BPM，以界面显示为准。「用伴奏练」`#/jam?phrase=<id>&bpm=<速度>` 带入当前速度；Jam 横幅返回 `#/phrases?id=<id>&step=apply`。当前课/步骤与用户自报“已练过”存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`，校验、失败可见），刷新/返回续上；明确不是自动掌握评分。未动 attempts、录音库、`gt-trainer.jam.v1`。
+- **课程流程**：每课三步“听示范 → 慢练 → 伴奏应用/变奏”；课文不写死 BPM。**当前练习速度是唯一来源**：滑块（40–200，步长 2）的值同时用于播放、「用伴奏练」`#/jam?phrase=<id>&bpm=<速度>` 和 Jam 横幅返回 `#/phrases?id=<id>&step=apply&bpm=<Jam 当前速度>`；还写入 hash 与进度存储，所以 Jam→返回→刷新都保持用户选的速度（如 56）。默认值：听示范 = 原谱速度；从听示范进入慢练时 = 建议慢练起点（原速×0.6，取 4 的倍数，下限 40）；进入伴奏应用不改速度。换步骤、换课或拖动速度都会**先停止**正在播放的示范（`synth.stop()` 立即停止已排好的全部振荡器），不会再以旧速度继续响。谱面标注保持原谱速度，并在下方说明“谱面是原谱速度 X；播放与伴奏使用当前练习速度 Y”。当前课/步骤/速度与用户自报“已练过”存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`；`current.bpm` 可选，旧数据无速度时按步骤默认，越界值截到 40–200），校验、失败可见；明确不是自动掌握评分。未动 attempts、录音库、`gt-trainer.jam.v1`。
+- **推荐措辞与证据（审阅修正）**：
+  - 歌曲卡静态 fact/listen 只写歌曲本身的客观事实或点名某个 Jam 预设，不再写“与本预设……”。当前匹配结论只来自动态理由。内容单测禁止这类相对说法。
+  - Pride and Joy / Red House 只有“十二小节布鲁斯曲式”证据（`formOnly`）。它们放入独立的「同曲式参考（未核实逐个和弦）」区，`data-tier="form"`，绝不标为 exact/rotation，也不说“相同级数顺序”。
+  - 段落级的三和弦/七和弦近似显示“包含一段骨架相近的进行”，明确和弦性质或七音不同；去掉乱码分隔符。
+  - 移调说明限定为“匹配片段”：shift=0 时写“匹配片段的和弦音高相同（只指这一段）”，非零时写“伴奏比这一段高/低 N 个半音”，不再断言整首或录音的调。
+  - 只核实了调、未核实和声的曲目写“资料未核实它的和弦进行”，不说和弦不同。灵感区标题改为“未匹配到相同进行”。
 - **已知限制**：已在 Jam 页时仅改 hash 到另一个 `#/jam?preset=…` 不会重新读取参数（`initial()` 只在挂载时运行，属原有行为），需刷新或先离开 Jam。
 
 验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
@@ -18,11 +24,11 @@
 | 检查 | 结果 |
 |---|---|
 | `npx tsc --noEmit` | 通过 |
-| `npm run test` | 28 个文件 166 项通过（新增匹配分档/顺序/移调/性质/循环起点/未知 metadata、推荐排序、新乐句解析与总拍数/和声对应、课程进度存储） |
+| `npm run test` | 28 个文件 169 项通过（匹配分档/顺序/移调/性质/循环起点/未知 metadata、推荐排序与曲式参考分组、新乐句解析与总拍数/和声对应、课程进度含速度与旧数据兼容、歌曲文案不得引用“本预设”、formOnly 只用于 12 小节布鲁斯） |
 | `npm run build` | 通过（仅 alphaTab chunk 警告） |
 | `npm run docs:check` | 同步 |
-| E2E 移动 + 桌面 Chromium | 全量 96 项通过（课文去 BPM 后 jam/modules 32 项复跑通过）；新增：改第 1 小节为 ii 后推荐跟随且不再出现 22 首（在旧 presetId 回退实现上会失败）、ii–V–I 爵士片段排前且转 F 调顺序不变、乐句课程 听→慢练→Jam（带速度）→返回同一步→标记已练→刷新续上 |
-| 浏览器用户旅程（4179 预览，真实点击） | 390 zh 浅色完整走通；默认 Am–F–C–G：Let It Be 循环起点档；改 ii：Dm–F–C–G 只剩少量解释卡；G 调、小调、七和弦 voicing、布鲁斯预设、保存后载入均跟随；爵士预设 Tune Up/Autumn Leaves/Chameleon/Satin Doll 片段档在前；金属预设无高匹配提示 + 3 张灵感卡。320 zh、390 en 深色、1440 en、1440 zh 深色无横向溢出 |
+| E2E 移动 + 桌面 Chromium | 全量 100 项通过。新增/加强：<br>改第 1 小节为 ii 后推荐跟随且不再出现 22 首（在旧 presetId 回退实现上会失败）；<br>ii–V–I 爵士片段排前，转 F 调后顺序不变；<br>乐句课程：慢练选 56 → Jam 56 → 返回 56 → 刷新 56，课、步骤、已练状态保持；<br>听示范播放中切慢练：立即停止全部已排振荡器，不再排新音；<br>证据档措辞：蓝调为曲式参考，Dm–F–C–G 下 Let It Be 无“顺序不同”，三和弦 ii–V–I 为“骨架”且无乱码 |
+| 浏览器用户旅程（4179 预览，真实点击，`files/learn_fix_journey.mjs`） | 390 zh 浅色与 1440 en 深色：<br>88 BPM 播放中切慢练，播放停止、按钮恢复“播放”；<br>选 56 后实测振荡器起音间隔 1071/1072/2143 ms（= 56 BPM）；<br>Jam 56、返回 apply/56、刷新 56，已练保持；<br>蓝调预设为曲式参考区；Dm–F–C–G 下 Let It Be 为 segment，音高说明限定片段；三和弦 Dm–G–C 为“骨架相近”；无横向溢出。<br>（上一版的 320/390 en/1440 zh 旅程见 a9a4a11。） |
 | 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus、实际音频耳感/延迟、真吉他识别 |
 
 风险位置：`src/theory/progressionMatch.ts` 分档阈值；`src/content/jamSongs.json` harmony metadata 准确性（宁缺毋滥）；`src/ui/PhrasesView.tsx` 用 `history.replaceState` 同步 hash 与进度保存 effect；Part 2 课文与 alphaTab 谱面/音频时序一致性（单测校验总拍数与和弦分配）。

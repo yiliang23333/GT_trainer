@@ -101,7 +101,7 @@
       "offline": "External links need a network connection.",
       "newTab": "(opens in a new tab)",
       "letItBe": {
-        "fact": "Hooktheory lists the chorus key as C major and tags the verse I–V–vi–IV (C–G–Am–F): the same chords as this preset in a different order.",
+        "fact": "Hooktheory lists the chorus key as C major and tags the verse I–V–vi–IV (C–G–Am–F).",
         "listen": "Hear how Am (the vi) sounds darker inside a bright C major song; hum an A over it."
       },
       "imagine": {
@@ -114,10 +114,10 @@
       },
       "prideAndJoy": {
         "fact": "Wikipedia: “a classic Texas shuffle” with a twelve-bar blues arrangement, notated in E; Vaughan tuned down a half step, so it sounds lower.",
-        "listen": "Count the 12 bars and feel the triplet shuffle; then play the shuffle preset and move it by ear."
+        "listen": "Count the 12 bars and feel the triplet shuffle; then practise on Jam’s A blues shuffle preset and move it by ear."
       },
       "thrillIsGone": {
-        "fact": "Wikipedia: B.B. King’s version is a slow 12-bar blues notated in B minor (a minor blues, unlike the shuffle preset).",
+        "fact": "Wikipedia: B.B. King’s version is a slow 12-bar blues notated in B minor (a minor blues).",
         "listen": "Notice the minor chords; try B minor pentatonic and leave space between phrases."
       },
       "redHouse": {
@@ -134,7 +134,7 @@
       },
       "sultansOfSwing": {
         "fact": "Wikipedia: in D minor; the verses use Dm–C–B♭–A, an Andalusian cadence.",
-        "listen": "The same pattern as this preset a 4th higher: set the key to D to match."
+        "listen": "The verse descends i–♭VII–♭VI–V in minor: on Jam’s minor rock preset (i–♭VII–♭VI–V), set the key to D to practise this section."
       },
       "chameleon": {
         "fact": "Wikipedia: built on a two-chord vamp, i–IV in B♭ Dorian (B♭m7 and E♭7), with a funk beat.",
@@ -154,15 +154,15 @@
       },
       "tuneUp": {
         "fact": "Wikipedia: typically in D major with four ii–V–I cadences moving through D, C and B♭; composed by Eddie Vinson, traditionally credited to Miles Davis, who first recorded it in 1953.",
-        "listen": "Each ii–V–I is this preset’s pattern moved to a new key."
+        "listen": "Each ii–V–I lands on a new key centre: on Jam’s jazz ii–V–I preset, set the key to D, then C, then B♭."
       },
       "satinDoll": {
         "fact": "Wikipedia: its chord progression is known for opening with a ii–V–I turnaround.",
-        "listen": "Hear the ii–V movement at the start and compare it with the preset."
+        "listen": "Hear the ii–V movement at the start, then practise the same ii–V on Jam’s jazz ii–V–I preset."
       },
       "misirlou": {
         "fact": "Wikipedia: the melody goes up and down the double harmonic (Hijaz Kar) scale, which shares Phrygian’s flat 2nd. It is surf rock, not metal.",
-        "listen": "Listen for the half step above the root (♭2): the same tension as F over E in the preset."
+        "listen": "Listen for the half step above the root (♭2); on Jam’s E Phrygian metal preset that is F over E."
       },
       "symphonyOfDestruction": {
         "fact": "Wikipedia’s Phrygian mode article lists it as a metal example of the Phrygian mode (with a cited source).",
@@ -170,11 +170,11 @@
       },
       "whereverIMayRoam": {
         "fact": "Wikipedia’s Phrygian mode article lists it among rock and metal Phrygian examples (with a cited source).",
-        "listen": "Listen for the exotic colour of the half step above the root; play low-string pedal-note ideas over the preset."
+        "listen": "Listen for the exotic colour of the half step above the root; play low-string pedal-note ideas over Jam’s E Phrygian metal preset."
       },
       "rememberTomorrow": {
         "fact": "Wikipedia’s Phrygian mode article lists this song from Iron Maiden’s 1980 debut album as a Phrygian example (with cited sources).",
-        "listen": "Compare its darker sections with the preset’s E–F movement, then write your own slow Phrygian phrase."
+        "listen": "Compare its darker sections with the E–F movement in Jam’s E Phrygian metal preset, then write your own slow Phrygian phrase."
       },
       "maidenVoyage": {
         "fact": "Wikipedia: its opening vamp is a sus chord in D Dorian (some sources call it Mixolydian); a jazz standard from Hancock’s 1965 album.",
@@ -189,8 +189,8 @@
         "listen": "Listen for the Dorian 6th (C♯) in the melody against E minor; try Dorian ideas from E."
       },
       "summary": "Recommended for the chords playing now: {{chords}}",
-      "inspirationLabel": "Same key, mode or style (not the same chords)",
-      "inspirationHint": "These songs share only the key, scale colour or style; their chord changes are different, so use them for feel, not as a chord-for-chord match.",
+      "inspirationLabel": "Same key, mode or style (no matching progression)",
+      "inspirationHint": "These songs relate only by key, scale colour or style; none has a verified chord stretch that matches your current progression (some have no verified chords at all). Use them for feel, not as a chord-for-chord match.",
       "noMatch": "No reference song with verified chords matches this progression. The suggestions below share only key, scale colour or style.",
       "empty": "No reference song fits this key, scale or style yet. Use “Browse all” to explore.",
       "browseAll": "Browse all {{count}} reference songs",
@@ -203,7 +203,9 @@
         "segment": "Shares a stretch",
         "key": "Same key",
         "color": "Same scale colour",
-        "style": "Same style"
+        "style": "Same style",
+        "segmentApprox": "Shares a similar skeleton",
+        "form": "Same form"
       },
       "why": {
         "exact": "Its {{section}} uses the same degree order ({{pattern}}).",
@@ -211,9 +213,12 @@
         "extended": "Its {{section}} ({{pattern}}) has the same order; some chords last a different number of bars.",
         "skeleton": "Its {{section}} ({{pattern}}) has the same root movement, but chord qualities or sevenths differ.",
         "segment": "{{count}} chords in a row match its {{section}} ({{pattern}}); the rest of your progression differs.",
-        "key": "Same key ({{key}}), different chords — listen for the tonic.",
+        "key": "Same key ({{key}}), but its verified section uses a different progression from yours — listen for the tonic and the key colour.",
         "color": "Uses the {{scale}} colour you are practising.",
-        "style": "Same style ({{style}}); listen for groove and phrasing."
+        "style": "Same style ({{style}}); listen for groove and phrasing.",
+        "segmentApprox": "{{count}} chords in a row follow the same root movement as its {{section}} ({{pattern}}), but chord qualities or sevenths differ (e.g. triads vs sevenths): a similar skeleton only.",
+        "form": "The sources only verify that it is a twelve-bar blues form; your current backing loops that form too. They do not give each bar’s chord or quality, so this is not “the same progression” — check by ear.",
+        "keyUnverified": "Same key ({{key}}); its chord progression is not verified here — listen for the tonic and the key colour."
       },
       "section": {
         "verse": "verse",
@@ -226,15 +231,14 @@
         "opening": "opening"
       },
       "match": {
-        "approx": "approximate",
-        "samePitch": "Same key as your backing.",
-        "transpose": "Recording is in {{song}}: your backing is {{count}} semitone(s) {{direction}} — find the root by ear.",
+        "samePitch": "The matched stretch uses the same chord pitches as your backing (that stretch only; it does not mean the whole song or every recording is in this key).",
+        "transpose": "The sources put this section in {{song}}: your backing is {{count}} semitone(s) {{direction}} than that section (this section only; recordings may differ by tuning) — find the root by ear.",
         "higher": "higher",
         "lower": "lower",
-        "keyUnknown": "The sources give the pattern, not the key — find the root by ear.",
-        "formOnly": "Only the form is verified, not every chord quality."
+        "keyUnknown": "The sources give this section’s degrees but not its key — find the root by ear."
       },
-      "intro": "Listen to these recordings to hear the same idea in context. We only link to search pages and sources; no tabs, lyrics or recordings are included."
+      "intro": "Listen to these recordings to hear the same idea in context. We only link to search pages and sources; no tabs, lyrics or recordings are included.",
+      "formLabel": "Same form (chords not verified bar by bar)"
     },
     "presets": {
       "cMajorAMinor": {
