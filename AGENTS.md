@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱；第一/第二部分分阶段课程，本地候选）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已实现并部署；指板页「听我练」（Phase 2 最小版）与统一 UI 工作台（分组导航、深色主题）也已部署。Jam 伴奏（`#/jam`，合成伴奏、预设/自建进行、参考乐曲卡、干声录音）与录音室设备检查为本地候选。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱；第一/第二部分分阶段课程）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已实现并部署；指板页「听我练」（Phase 2 最小版）与统一 UI 工作台（分组导航、深色主题）也已部署。Jam 伴奏（`#/jam`，合成伴奏、预设/自建进行、参考乐曲卡、干声录音）与录音室设备检查已部署。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
 
 ## 先读顺序 / Read First
 

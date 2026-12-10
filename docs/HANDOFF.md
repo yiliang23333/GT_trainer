@@ -1,10 +1,12 @@
 # 项目交接 / Handoff
 
-更新：2026-12（学习体验修订：乐句 Part 1/Part 2 分阶段课程 + 参考乐曲按当前和弦推荐；与上一轮 Jam 一起为本地候选，未推送；已发布版本仍为 e518896）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12（学习体验修订：乐句 Part 1/Part 2 分阶段课程 + 参考乐曲按当前和弦推荐；与上一轮 Jam 一起已于 2026-12-10 发布，线上为 68a4944）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：乐句分阶段学习与随进行变化的参考乐曲（本地候选，未推送）
+## 0. 最新一轮：乐句分阶段学习与随进行变化的参考乐曲（已推送并部署）
 
-基线：本地 `d70954c`（Jam 轮候选），先提交 `a9a4a11`，再按审阅修正速度贯通与推荐措辞（本节已合并描述）。本轮未推送、未部署；**当前行为以本节为准**，0.J 为同样未发布的上一轮。
+已发布：`68a4944` 于 2026-12-10 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（自 e518896，无强推）；CI 三分支与 Deploy GitHub Pages（run 48550760916）均 success，公网 https://yiliang23333.github.io/GT_trainer/ 返回 200，加载的 index 脚本与本地构建内容一致（换行规范化后）。
+
+基线：本地 `d70954c`（Jam 轮候选），先提交 `a9a4a11`，再按审阅修正速度贯通与推荐措辞（本节已合并描述）。**当前行为以本节为准**，0.J 为同批发布的上一轮。
 
 - **根因修复**：原 `JamView` 只按来源 presetId 过滤参考乐曲；在自建/已存/乐句来源时退回全部 22 首（例如默认 Am–F–C–G 改第 1 小节为 ii 后列表变成 22 首）。现在推荐只依据经 `jamChords` 解析后的实际和弦（调号、大小调、小节、voicing），与来源无关。
 - **纯匹配函数** `src/theory/progressionMatch.ts`：按级数（相对主音半音）+ 和弦性质（大/小/属七/大七/减/五度和弦等）比较，保留顺序；分档 exact（同型，可移调）、rotation（循环起点不同）、extended（重复/延长小节）、skeleton（三和弦/七和弦骨架相近）、segment（曲中某段含该进行）。`src/content/songRecommend.ts` 在此之上排序，返回三组：harmony（已核实的和弦片段匹配）、form（仅曲式证据）、inspiration；只有调式/风格证据的曲目放在分开的“同调式/风格灵感”档（key/color/style），不称为同进行。`jamSongs.json` 新增曲段级 `harmony` metadata（带来源）；未核实的曲目不编进行（例如 Imagine 只核实 C 调，只能作灵感）。
@@ -33,9 +35,9 @@
 
 风险位置：`src/theory/progressionMatch.ts` 分档阈值；`src/content/jamSongs.json` harmony metadata 准确性（宁缺毋滥）；`src/ui/PhrasesView.tsx` 用 `history.replaceState` 同步 hash 与进度保存 effect；Part 2 课文与 alphaTab 谱面/音频时序一致性（单测校验总拍数与和弦分配）。
 
-## 0.J 上一轮：Jam 伴奏、参考乐曲与设备检查（本地候选，未推送）
+## 0.J 上一轮：Jam 伴奏、参考乐曲与设备检查（随 68a4944 一并推送并部署）
 
-基线：已发布的 `e518896`。用户确认声卡为 PreSonus（型号未知），并希望乐句部分有伴奏、能在 C 调和弦上做 A 小调（vi 级）Jam、不同风格的 Jam 例子、可换和弦伴奏、附实际乐曲例子与链接。本轮只做本地提交与本地预览，**未推送、未部署**，等待审阅与用户授权。下方 0.0 起为历史记录。
+基线：已发布的 `e518896`。用户确认声卡为 PreSonus（型号未知），并希望乐句部分有伴奏、能在 C 调和弦上做 A 小调（vi 级）Jam、不同风格的 Jam 例子、可换和弦伴奏、附实际乐曲例子与链接。当时为本地候选；已随 68a4944 经用户授权发布。下方 0.0 起为历史记录。
 
 - **Jam 伴奏 `#/jam`**（导航“录音”组；`src/ui/JamView.tsx`、`src/audio/jamPlayer.ts`、`src/audio/jamPattern.ts`、`src/theory/jam.ts`、`src/content/jam.json`）：Web Audio 合成鼓/贝斯/和弦，无采样/录音素材。7 个原创预设：C 大调 vi–IV–I–V 上 A 小调五声 Jam、A 布鲁斯 shuffle（12 小节）、A 小调摇滚（i–♭VII–♭VI–V）、E 多利亚放克 vamp、C 爵士 ii–V–I 摇摆、E 弗里几亚金属奔马（I5–♭II5）、D 多利亚 vamp。可改调（移位）、大/小调、速度、各声部音量/静音、comping（扫弦/分解/力和弦/pad）、voicing（三和弦/七和弦/按原样）；有预备拍、循环不断；逐小节显示当前和弦、和弦音、可用音阶，并在指板高亮。不自动播放、不开麦。
 - **自建进行**：每小节从调内级数（复用 `theory/keys`）选择，可增删小节；存本机 localStorage `gt-trainer.jam.v1`（`src/storage/jamLibrary.ts`，逐项校验、上限 50、失败可见），删除需二次确认；未改 Dexie 版本，v2 迁移不受影响。
