@@ -319,13 +319,27 @@ test('a phrase lesson goes listen → slow → Jam at the slow tempo, returns to
 });
 
 test('switching to slow practice while the demo plays stops every scheduled note instead of playing on at the old tempo', async ({ page }) => {
+  type Voice = { when: number; ended: boolean; cut: boolean };
+  type Probe = { voices: Voice[] };
   await page.addInitScript(() => {
-    const w = window as unknown as { __oscStarted: number; __oscStopped: number };
-    w.__oscStarted = 0; w.__oscStopped = 0;
+    const w = window as unknown as { __osc: Probe };
+    w.__osc = { voices: [] };
     const start = OscillatorNode.prototype.start;
     const stop = OscillatorNode.prototype.stop;
-    OscillatorNode.prototype.start = function (...args: [number?]) { w.__oscStarted += 1; return start.apply(this, args); };
-    OscillatorNode.prototype.stop = function (...args: [number?]) { if (args.length === 0) w.__oscStopped += 1; return stop.apply(this, args); };
+    const meta = new WeakMap<OscillatorNode, Voice>();
+    OscillatorNode.prototype.start = function (this: OscillatorNode, ...args: [number?]) {
+      const voice: Voice = { when: args[0] ?? 0, ended: false, cut: false };
+      meta.set(this, voice);
+      w.__osc.voices.push(voice);
+      this.addEventListener('ended', () => { voice.ended = true; });
+      return start.apply(this, args);
+    };
+    // A no-argument stop() silences the voice immediately; the scheduled stop(end) passes a time.
+    OscillatorNode.prototype.stop = function (this: OscillatorNode, ...args: [number?]) {
+      const voice = meta.get(this);
+      if (voice && args.length === 0 && !voice.ended) voice.cut = true;
+      return stop.apply(this, args);
+    };
   });
   await page.goto('./#/phrases?id=jazz-ii-v-i-guide-tones&step=listen');
   const card = page.getByTestId('phrase-card');
@@ -333,17 +347,25 @@ test('switching to slow practice while the demo plays stops every scheduled note
   const written = await page.getByTestId('phrase-tempo').inputValue();
   await page.getByTestId('phrase-play').click();
   await expect(page.getByTestId('phrase-stop')).toBeEnabled();
-  const started = await page.evaluate(() => (window as unknown as { __oscStarted: number }).__oscStarted);
-  expect(started).toBeGreaterThan(0);
+  const before = await page.evaluate(() => {
+    const w = window as unknown as { __osc: Probe };
+    return { started: w.__osc.voices.length, pendingFuture: w.__osc.voices.filter((v) => !v.ended).length };
+  });
+  expect(before.started).toBeGreaterThan(1);
+  // Several notes are still waiting at the old tempo, so the check below is meaningful.
+  expect(before.pendingFuture).toBeGreaterThan(1);
 
   await page.getByTestId('phrase-step-slow').click();
   await expect(card).toHaveAttribute('data-step', 'slow');
   await expect(page.getByTestId('phrase-stop')).toBeDisabled();
   await expect(page.getByTestId('phrase-play')).toHaveText(/(播放|Play)$/);
   expect(await page.getByTestId('phrase-tempo').inputValue()).not.toBe(written);
-  // The scheduled voices (still pending at the old tempo) are cut immediately, and nothing new is scheduled.
-  const counts = await page.evaluate(() => { const w = window as unknown as { __oscStarted: number; __oscStopped: number }; return [w.__oscStarted, w.__oscStopped]; });
-  expect(counts[1]).toBeGreaterThan(0);
-  expect(counts[0]).toBe(started);
+  // Every voice scheduled at the old tempo is either already finished or cut immediately; none is left to sound,
+  // and nothing new is scheduled.
+  const after = await page.evaluate(() => (window as unknown as { __osc: Probe }).__osc.voices.map((v) => ({ ...v })));
+  expect(after.length).toBe(before.started);
+  const survivors = after.filter((v) => !v.ended && !v.cut);
+  expect(survivors).toEqual([]);
+  expect(after.filter((v) => v.cut).length).toBeGreaterThanOrEqual(before.pendingFuture - 1);
   await expect(page.getByTestId('phrase-score-tempo')).toContainText(written);
 });
