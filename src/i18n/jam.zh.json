@@ -91,7 +91,6 @@
     },
     "songs": {
       "label": "可以学习的实际乐曲",
-      "intro": "听这些录音，在真实音乐里感受同样的思路。这里只链接搜索页和资料来源，不包含谱、歌词或录音。",
       "how": "练法：1）循环上面对应的伴奏；2）播放原曲，用耳朵找主音和和弦变化；3）在上面即兴，或写一个你自己的原创变奏。",
       "versionsNote": "不同版本和调弦可能不同——请用耳朵确认调。",
       "sources": "来源",
@@ -101,7 +100,6 @@
       "appleMusic": "Apple Music",
       "offline": "外部链接需要联网。",
       "newTab": "（在新标签页打开）",
-      "noMetal": "未能从可靠来源核实一首弗里几亚调式的金属歌曲，因此只列出相关例子。",
       "letItBe": {
         "fact": "Hooktheory 标注副歌为 C 大调，主歌为 I–V–vi–IV（C–G–Am–F）：与本预设和弦相同，只是顺序不同。",
         "listen": "听 Am（vi 级）在明亮的 C 大调歌曲里如何显得更暗；在它上面哼一个 A。"
@@ -189,7 +187,54 @@
       "eleanorRigby": {
         "fact": "Wikipedia：E 小调，基于 Em–C，主歌旋律用多利亚调式（调式混合）。",
         "listen": "听旋律里与 E 小调对比的多利亚 6 音（C♯）；试从 E 开始的多利亚乐句。"
-      }
+      },
+      "summary": "根据当前和弦推荐：{{chords}}",
+      "inspirationLabel": "同调 / 同调式 / 同风格（和弦并不相同）",
+      "inspirationHint": "这些歌只是调、音阶色彩或风格相同，和弦走向不同；用来找感觉，不是逐和弦对应。",
+      "noMatch": "没有和弦经过核实的参考乐曲与这个进行相符。下面的建议只在调、音阶色彩或风格上相关。",
+      "empty": "暂时没有与这个调、音阶或风格相关的参考乐曲。可用“浏览全部”自行查看。",
+      "browseAll": "浏览全部 {{count}} 首参考乐曲",
+      "hideAll": "收起完整列表",
+      "tier": {
+        "exact": "同一进行",
+        "rotation": "同一循环，起点不同",
+        "extended": "顺序相同，和弦时长不同",
+        "skeleton": "骨架相似",
+        "segment": "包含一段相同进行",
+        "key": "同调",
+        "color": "同音阶色彩",
+        "style": "同风格"
+      },
+      "why": {
+        "exact": "它的{{section}}使用相同的级数顺序（{{pattern}}）。",
+        "rotation": "它的{{section}}循环（{{pattern}}）与你的进行是同一个循环，只是从不同和弦开始。",
+        "extended": "它的{{section}}（{{pattern}}）顺序相同，只是部分和弦持续的小节数不同。",
+        "skeleton": "它的{{section}}（{{pattern}}）根音走向相同，但和弦性质或七音不同。",
+        "segment": "你的进行中有连续 {{count}} 个和弦与它的{{section}}（{{pattern}}）相同，其余部分不同。",
+        "key": "同调（{{key}}），但和弦不同——听主音。",
+        "color": "使用你正在练的{{scale}}色彩。",
+        "style": "同风格（{{style}}）；听律动和乐句。"
+      },
+      "section": {
+        "verse": "主歌",
+        "form": "曲式",
+        "cadence": "终止进行",
+        "bass": "贝斯线",
+        "vamp": "循环段",
+        "sequences": "和弦序列",
+        "cadences": "终止式",
+        "opening": "开头"
+      },
+      "match": {
+        "approx": "近似",
+        "samePitch": "与你的伴奏同调。",
+        "transpose": "原曲为 {{song}}：你的伴奏{{direction}} {{count}} 个半音——用耳朵找根音。",
+        "higher": "高",
+        "lower": "低",
+        "keyUnknown": "资料只给出进行，未给出调——用耳朵找根音。",
+        "formOnly": "只核实了曲式，未核实每个和弦性质。"
+      },
+      "intro": "听这些录音，在真实音乐里感受同样的思路。这里只链接搜索页和资料来源，不包含谱、歌词或录音。"
     },
     "presets": {
       "cMajorAMinor": {

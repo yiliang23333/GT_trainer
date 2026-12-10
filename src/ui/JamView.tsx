@@ -4,8 +4,10 @@ import { JamPlayer } from '../audio/jamPlayer';
 import { barOfStep, clampJamBpm, COMP_STYLES, GROOVE_IDS, GROOVES, JAM_MAX_BPM, JAM_MIN_BPM, JAM_PARTS, type JamPart, type JamSetup } from '../audio/jamPattern';
 import { formatSeconds } from '../audio/studioDsp';
 import { phrases } from '../content';
-import { jamFromPhrase, jamPresets, listenLinks, MAX_JAM_BARS, referenceSongs, type JamConfig, type JamPreset, type ScaleChoice } from '../content/jam';
+import { jamFromPhrase, jamPresets, MAX_JAM_BARS, referenceSongs, type JamConfig, type JamPreset, type ScaleChoice } from '../content/jam';
+import { recommendSongs, GROOVE_STYLE } from '../content/songRecommend';
 import { applyVoicing, diatonicDegree, diatonicNumerals, jamChords, switchMode, transposeRoot, type JamChord } from '../theory/jam';
+import { tokenize } from '../theory/progressionMatch';
 import { displayNumeral, type KeyMode } from '../theory/keys';
 import { chroma, positionKey, ROOTS, type Root } from '../theory/neck';
 import { getScale, scaleOnFretboard } from '../theory/scales';
@@ -13,6 +15,7 @@ import { cleanJamName, loadJamLibrary, saveJamLibrary, type SavedJam } from '../
 import { Fretboard, type BoardMark } from './Fretboard';
 import { Icon } from './Icon';
 import { hashQuery } from './Nav';
+import { SongRecommendations } from './SongRecommendations';
 import { useStudio } from './useStudio';
 import './studio.css';
 import './jam.css';
@@ -26,7 +29,11 @@ function initial(): { source: Source; config: JamConfig } {
   const phraseId = hashQuery().get('phrase');
   const phrase = phrases.find(item => item.id === phraseId);
   if (phrase) {
-    try { return { source: { kind: 'phrase', id: phrase.id }, config: jamFromPhrase(phrase) }; } catch { /* fall back to the first preset */ }
+    try {
+      const config = jamFromPhrase(phrase);
+      const bpm = Number(hashQuery().get('bpm'));
+      return { source: { kind: 'phrase', id: phrase.id }, config: Number.isFinite(bpm) && bpm > 0 ? { ...config, bpm: clampJamBpm(bpm) } : config };
+    } catch { /* fall back to the first preset */ }
   }
   const presetId = hashQuery().get('preset');
   const preset = jamPresets.find(item => item.id === presetId) ?? jamPresets[0]!;
@@ -149,8 +156,10 @@ export function JamView() {
   const preset = source.kind === 'preset' ? jamPresets.find(item => item.id === source.id) : undefined;
   const phrase = source.kind === 'phrase' ? phrases.find(item => item.id === source.id) : undefined;
   const saved = source.kind === 'saved' ? library.items.find(item => item.id === source.id) : undefined;
-  const songPreset = preset?.id ?? null;
-  const songs = songPreset ? referenceSongs.filter(song => song.presetId === songPreset) : referenceSongs;
+  const recommendations = useMemo(() => recommendSongs({
+    tokens: tokenize(chords), tonic: config.tonic, mode: config.mode,
+    scaleIds: [config.scale.id, ...config.altScales.map(item => item.id)], style: GROOVE_STYLE[config.groove]
+  }, referenceSongs), [chords, config.tonic, config.mode, config.scale.id, config.altScales, config.groove]);
 
   const persist = (items: SavedJam[]): boolean => {
     const ok = saveJamLibrary(items);
@@ -183,7 +192,7 @@ export function JamView() {
 
       {phrase && <p className="callout" data-testid="jam-phrase-banner">
         <Icon name="phrases" />{t('jam.fromPhrase', { title: t(phrase.titleKey) })}{' '}
-        <a href={`#/phrases?id=${encodeURIComponent(phrase.id)}`} data-testid="jam-back-phrase">{t('jam.backToPhrase')}</a>
+        <a href={`#/phrases?id=${encodeURIComponent(phrase.id)}&step=apply`} data-testid="jam-back-phrase">{t('jam.backToPhrase')}</a>
       </p>}
 
       <div className="btn-row chips" role="group" aria-label={t('jam.presetLabel')} data-testid="jam-presets">
@@ -381,29 +390,7 @@ export function JamView() {
         </p>}
       </details>
 
-      <section className="panel" aria-labelledby="jam-songs" data-testid="jam-songs">
-        <h2 id="jam-songs">{t('jam.songs.label')}</h2>
-        <p className="hint">{t('jam.songs.intro')}</p>
-        <p className="hint">{t('jam.songs.how')}</p>
-        <p className="hint"><Icon name="alert" />{t('jam.songs.offline')}</p>
-        {preset?.id === 'metal-e-phrygian' && <p className="hint">{t('jam.songs.noMetal')}</p>}
-        <ul className="song-cards">
-          {songs.map(song => <li key={song.id} className="card song-card" data-testid="jam-song" data-song={song.id}>
-            <h3>{song.title} <small>— {song.artist}{song.year ? `, ${song.year}` : ''}</small></h3>
-            <p>{t(song.factKey)}</p>
-            <p className="hint">{t(song.listenKey)}</p>
-            {song.versionsNote && <p className="hint"><Icon name="alert" />{t('jam.songs.versionsNote')}</p>}
-            <p className="song-links">
-              <span>{t('jam.songs.sources')}: </span>
-              {song.sources.map(url => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{new URL(url).host.replace(/^www\./, '')}<span className="visually-hidden"> {t('jam.songs.newTab')}</span></a>)}
-            </p>
-            <p className="song-links">
-              <span>{t('jam.songs.listen')} </span>
-              {listenLinks(song).map(link => <a key={link.service} href={link.url} target="_blank" rel="noopener noreferrer">{t(`jam.songs.${link.service}`)}<span className="visually-hidden"> {t('jam.songs.newTab')}</span></a>)}
-            </p>
-          </li>)}
-        </ul>
-      </section>
+      <SongRecommendations chords={chords} tonic={config.tonic} harmony={recommendations.harmony} inspiration={recommendations.inspiration} />
     </div>
   );
 }

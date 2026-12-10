@@ -32,7 +32,11 @@
         { "rest": true, "beats": 0.5 },
         { "string": 4, "fret": 5, "beats": 0.5 },
         { "string": 4, "fret": 7, "beats": 2 }
-      ]
+      ],
+      "part": 1,
+      "difficulty": 1,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.bluesABoxCall"
     },
     {
       "id": "blues-e-open-turn",
@@ -55,7 +59,11 @@
         { "string": 5, "fret": 0, "beats": 1 },
         { "string": 6, "fret": 3, "beats": 1 },
         { "string": 6, "fret": 0, "beats": 3 }
-      ]
+      ],
+      "part": 1,
+      "difficulty": 1,
+      "prerequisite": "blues-a-box-call",
+      "lessonKey": "content.lessons.bluesEOpenTurn"
     },
     {
       "id": "rock-a-pentatonic-run",
@@ -81,7 +89,11 @@
         { "string": 4, "fret": 7, "beats": 0.5 },
         { "string": 3, "fret": 5, "beats": 0.5 },
         { "string": 4, "fret": 7, "beats": 2 }
-      ]
+      ],
+      "part": 1,
+      "difficulty": 1,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.rockAPentatonicRun"
     },
     {
       "id": "jazz-ii-v-i-line",
@@ -116,7 +128,11 @@
         { "string": 4, "fret": 10, "beats": 1 },
         { "string": 3, "fret": 9, "beats": 1 },
         { "string": 4, "fret": 9, "beats": 2 }
-      ]
+      ],
+      "part": 1,
+      "difficulty": 2,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.jazzIiVILine"
     },
     {
       "id": "funk-e-dorian-sixteenths",
@@ -151,7 +167,11 @@
         { "string": 4, "fret": 4, "beats": 0.25 },
         { "string": 5, "fret": 7, "beats": 0.5 },
         { "rest": true, "beats": 1 }
-      ]
+      ],
+      "part": 1,
+      "difficulty": 2,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.funkEDorianSixteenths"
     },
     {
       "id": "metal-e-phrygian-gallop",
@@ -180,6 +200,386 @@
         { "string": 6, "fret": 3, "beats": 0.5 },
         { "string": 6, "fret": 1, "beats": 0.5 },
         { "string": 6, "fret": 0, "beats": 2 }
+      ],
+      "part": 1,
+      "difficulty": 1,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.metalEPhrygianGallop"
+    },
+    {
+      "id": "blues-a-call-response",
+      "style": "blues",
+      "titleKey": "content.phrases.bluesACallResponse.title",
+      "noteKey": "content.phrases.bluesACallResponse.note",
+      "root": "A",
+      "scale": "blues",
+      "chords": [
+        "A7",
+        "A7",
+        "D7",
+        "A7"
+      ],
+      "bpm": 76,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "blues-a-box-call",
+      "lessonKey": "content.lessons.bluesACallResponse",
+      "events": [
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 8, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 1 },
+        { "rest": true, "beats": 1 },
+        { "rest": true, "beats": 1 },
+        { "string": 4, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 0.5 },
+        { "string": 5, "fret": 7, "beats": 1 },
+        { "string": 6, "fret": 5, "beats": 1 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 2, "fret": 7, "beats": 1, "outside": true },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "rest": true, "beats": 1.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 0.5 },
+        { "string": 4, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 2 },
+        { "rest": true, "beats": 0.5 }
+      ]
+    },
+    {
+      "id": "blues-a-turnaround",
+      "style": "blues",
+      "titleKey": "content.phrases.bluesATurnaround.title",
+      "noteKey": "content.phrases.bluesATurnaround.note",
+      "root": "A",
+      "scale": "blues",
+      "chords": [
+        "A7",
+        "E7"
+      ],
+      "bpm": 72,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "blues-a-call-response",
+      "lessonKey": "content.lessons.bluesATurnaround",
+      "events": [
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 7, "beats": 0.5, "outside": true },
+        { "string": 2, "fret": 6, "beats": 0.5, "outside": true },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 7, "beats": 1 },
+        { "string": 4, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 6, "beats": 0.5, "outside": true },
+        { "string": 5, "fret": 7, "beats": 1 },
+        { "string": 6, "fret": 7, "beats": 1, "outside": true },
+        { "rest": true, "beats": 1 }
+      ]
+    },
+    {
+      "id": "rock-a-pentatonic-threes",
+      "style": "rock",
+      "titleKey": "content.phrases.rockAPentatonicThrees.title",
+      "noteKey": "content.phrases.rockAPentatonicThrees.note",
+      "root": "A",
+      "scale": "minorPentatonic",
+      "chords": [
+        "Am",
+        "G"
+      ],
+      "bpm": 92,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "rock-a-pentatonic-run",
+      "lessonKey": "content.lessons.rockAPentatonicThrees",
+      "events": [
+        { "string": 1, "fret": 8, "beats": 0.5 },
+        { "string": 1, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 1, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 8, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 7, "beats": 0.5 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 4, "fret": 5, "beats": 2 }
+      ]
+    },
+    {
+      "id": "rock-e-motif-shift",
+      "style": "rock",
+      "titleKey": "content.phrases.rockEMotifShift.title",
+      "noteKey": "content.phrases.rockEMotifShift.note",
+      "root": "E",
+      "scale": "minorPentatonic",
+      "chords": [
+        "Em",
+        "D",
+        "C",
+        "D"
+      ],
+      "bpm": 96,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "rock-a-pentatonic-run",
+      "lessonKey": "content.lessons.rockEMotifShift",
+      "events": [
+        { "string": 2, "fret": 12, "beats": 0.5 },
+        { "string": 1, "fret": 12, "beats": 0.5 },
+        { "string": 2, "fret": 12, "beats": 1 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 3, "fret": 14, "beats": 0.5 },
+        { "string": 3, "fret": 12, "beats": 1 },
+        { "string": 2, "fret": 15, "beats": 0.5 },
+        { "string": 3, "fret": 14, "beats": 0.5 },
+        { "string": 2, "fret": 15, "beats": 1 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 2, "fret": 12, "beats": 0.5 },
+        { "string": 3, "fret": 14, "beats": 1 },
+        { "string": 3, "fret": 12, "beats": 0.5 },
+        { "string": 1, "fret": 12, "beats": 0.5 },
+        { "string": 3, "fret": 12, "beats": 1 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 4, "fret": 14, "beats": 0.5 },
+        { "string": 3, "fret": 12, "beats": 1 },
+        { "string": 2, "fret": 15, "beats": 0.5 },
+        { "string": 3, "fret": 14, "beats": 0.5 },
+        { "string": 2, "fret": 15, "beats": 1 },
+        { "string": 4, "fret": 12, "beats": 2 }
+      ]
+    },
+    {
+      "id": "jazz-ii-v-i-guide-tones",
+      "style": "jazz",
+      "titleKey": "content.phrases.jazzIiVIGuideTones.title",
+      "noteKey": "content.phrases.jazzIiVIGuideTones.note",
+      "root": "C",
+      "scale": "major",
+      "chords": [
+        "Dm7",
+        "G7",
+        "Cmaj7",
+        "Cmaj7"
+      ],
+      "bpm": 88,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "jazz-ii-v-i-line",
+      "lessonKey": "content.lessons.jazzIiVIGuideTones",
+      "events": [
+        { "string": 2, "fret": 6, "beats": 1 },
+        { "string": 2, "fret": 3, "beats": 1 },
+        { "string": 2, "fret": 1, "beats": 2 },
+        { "string": 2, "fret": 0, "beats": 2 },
+        { "string": 2, "fret": 3, "beats": 0.5 },
+        { "string": 2, "fret": 6, "beats": 1.5 },
+        { "string": 1, "fret": 0, "beats": 2 },
+        { "string": 1, "fret": 3, "beats": 1 },
+        { "string": 2, "fret": 0, "beats": 1 },
+        { "string": 2, "fret": 5, "beats": 4 }
+      ]
+    },
+    {
+      "id": "jazz-c-enclosures",
+      "style": "jazz",
+      "titleKey": "content.phrases.jazzCEnclosures.title",
+      "noteKey": "content.phrases.jazzCEnclosures.note",
+      "root": "C",
+      "scale": "major",
+      "chords": [
+        "Cmaj7",
+        "Am7",
+        "Dm7",
+        "G7"
+      ],
+      "bpm": 84,
+      "part": 2,
+      "difficulty": 3,
+      "prerequisite": "jazz-ii-v-i-guide-tones",
+      "lessonKey": "content.lessons.jazzCEnclosures",
+      "events": [
+        { "string": 2, "fret": 6, "beats": 0.5 },
+        { "string": 2, "fret": 4, "beats": 0.5, "outside": true },
+        { "string": 2, "fret": 5, "beats": 2 },
+        { "rest": true, "beats": 1 },
+        { "string": 2, "fret": 3, "beats": 0.5 },
+        { "string": 2, "fret": 0, "beats": 0.5 },
+        { "string": 2, "fret": 1, "beats": 2 },
+        { "rest": true, "beats": 1 },
+        { "string": 1, "fret": 3, "beats": 0.5 },
+        { "string": 1, "fret": 0, "beats": 0.5 },
+        { "string": 1, "fret": 1, "beats": 2 },
+        { "rest": true, "beats": 1 },
+        { "string": 3, "fret": 5, "beats": 0.5 },
+        { "string": 3, "fret": 3, "beats": 0.5, "outside": true },
+        { "string": 3, "fret": 4, "beats": 2 },
+        { "rest": true, "beats": 1 }
+      ]
+    },
+    {
+      "id": "funk-e-dorian-sixth",
+      "style": "funk",
+      "titleKey": "content.phrases.funkEDorianSixth.title",
+      "noteKey": "content.phrases.funkEDorianSixth.note",
+      "root": "E",
+      "scale": "dorian",
+      "chords": [
+        "Em7",
+        "A7"
+      ],
+      "bpm": 92,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "funk-e-dorian-sixteenths",
+      "lessonKey": "content.lessons.funkEDorianSixth",
+      "events": [
+        { "string": 4, "fret": 2, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 4, "fret": 2, "beats": 0.25 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 3, "fret": 4, "beats": 0.25 },
+        { "string": 3, "fret": 6, "beats": 0.25 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 3, "fret": 4, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 4, "fret": 5, "beats": 0.5 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 3, "fret": 6, "beats": 0.5 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 3, "fret": 6, "beats": 0.25 },
+        { "string": 3, "fret": 7, "beats": 0.25 },
+        { "string": 3, "fret": 6, "beats": 0.25 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 3, "fret": 2, "beats": 0.5 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 4, "fret": 5, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 4, "fret": 2, "beats": 0.5 }
+      ]
+    },
+    {
+      "id": "funk-a-mixolydian-space",
+      "style": "funk",
+      "titleKey": "content.phrases.funkAMixolydianSpace.title",
+      "noteKey": "content.phrases.funkAMixolydianSpace.note",
+      "root": "A",
+      "scale": "mixolydian",
+      "chords": [
+        "A7"
+      ],
+      "bpm": 96,
+      "part": 2,
+      "difficulty": 1,
+      "prerequisite": null,
+      "lessonKey": "content.lessons.funkAMixolydianSpace",
+      "events": [
+        { "rest": true, "beats": 0.5 },
+        { "string": 2, "fret": 2, "beats": 0.25 },
+        { "string": 2, "fret": 3, "beats": 0.25 },
+        { "string": 2, "fret": 2, "beats": 0.25 },
+        { "rest": true, "beats": 0.75 },
+        { "string": 3, "fret": 2, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 1, "fret": 0, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 2, "fret": 2, "beats": 0.5 },
+        { "rest": true, "beats": 0.5 },
+        { "rest": true, "beats": 1 },
+        { "string": 3, "fret": 0, "beats": 0.25 },
+        { "string": 3, "fret": 2, "beats": 0.25 },
+        { "rest": true, "beats": 0.5 },
+        { "string": 2, "fret": 2, "beats": 0.25 },
+        { "rest": true, "beats": 0.25 },
+        { "string": 3, "fret": 2, "beats": 0.5 },
+        { "rest": true, "beats": 1 }
+      ]
+    },
+    {
+      "id": "metal-e-pedal-tone",
+      "style": "metal",
+      "titleKey": "content.phrases.metalEPedalTone.title",
+      "noteKey": "content.phrases.metalEPedalTone.note",
+      "root": "E",
+      "scale": "phrygian",
+      "chords": [
+        "E5"
+      ],
+      "bpm": 112,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "metal-e-phrygian-gallop",
+      "lessonKey": "content.lessons.metalEPedalTone",
+      "events": [
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 2, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 2, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 1, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 5, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 6, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 2, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 5, "beats": 0.25 },
+        { "string": 6, "fret": 0, "beats": 0.25 },
+        { "string": 5, "fret": 3, "beats": 0.25 },
+        { "string": 6, "fret": 1, "beats": 1 },
+        { "string": 6, "fret": 0, "beats": 1 }
+      ]
+    },
+    {
+      "id": "metal-e-phrygian-lead",
+      "style": "metal",
+      "titleKey": "content.phrases.metalEPhrygianLead.title",
+      "noteKey": "content.phrases.metalEPhrygianLead.note",
+      "root": "E",
+      "scale": "phrygian",
+      "chords": [
+        "E5",
+        "F5",
+        "G5",
+        "F5"
+      ],
+      "bpm": 100,
+      "part": 2,
+      "difficulty": 2,
+      "prerequisite": "metal-e-phrygian-gallop",
+      "lessonKey": "content.lessons.metalEPhrygianLead",
+      "events": [
+        { "string": 2, "fret": 5, "beats": 1 },
+        { "string": 2, "fret": 1, "beats": 0.5 },
+        { "string": 2, "fret": 0, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 2 },
+        { "string": 2, "fret": 6, "beats": 1 },
+        { "string": 2, "fret": 1, "beats": 0.5 },
+        { "string": 2, "fret": 3, "beats": 0.5 },
+        { "string": 2, "fret": 1, "beats": 2 },
+        { "string": 1, "fret": 3, "beats": 1 },
+        { "string": 2, "fret": 3, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 3, "beats": 2 },
+        { "string": 2, "fret": 6, "beats": 1 },
+        { "string": 2, "fret": 5, "beats": 0.5 },
+        { "string": 2, "fret": 6, "beats": 0.5 },
+        { "string": 2, "fret": 5, "beats": 2 }
       ]
     }
   ]

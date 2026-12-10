@@ -3,118 +3,627 @@
   "kind": "jamReferenceSongs",
   "provenance": {
     "type": "reference-metadata",
-    "note": "Metadata only (title, artist, year, a short general description of key/form with its public source). No tabs, notation, lyrics, recordings or solo notes. Facts were checked against the listed public pages during development (see docs/HANDOFF.md); recorded versions and tunings may differ, verify by ear."
+    "note": "Metadata only (title, artist, year, a short general description of key/form with its public source). No tabs, notation, lyrics, recordings or solo notes. Facts were checked against the listed public pages during development (see docs/HANDOFF.md); recorded versions and tunings may differ, verify by ear. Harmony entries are section-level generic patterns (Roman numerals) taken only from the cited page; key, mode colour and style tags are separate, weaker evidence. A null tonic means the page does not state the key of that section."
   },
   "songs": [
     {
-      "id": "let-it-be", "presetId": "c-major-a-minor", "title": "Let It Be", "artist": "The Beatles", "year": 1970,
-      "factKey": "jam.songs.letItBe.fact", "listenKey": "jam.songs.letItBe.listen", "versionsNote": false,
-      "sources": ["https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be", "https://en.wikipedia.org/wiki/Let_It_Be_(Beatles_song)"]
+      "id": "let-it-be",
+      "presetId": "c-major-a-minor",
+      "title": "Let It Be",
+      "artist": "The Beatles",
+      "year": 1970,
+      "factKey": "jam.songs.letItBe.fact",
+      "listenKey": "jam.songs.letItBe.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be",
+        "https://en.wikipedia.org/wiki/Let_It_Be_(Beatles_song)"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "key": {
+        "tonic": "C",
+        "mode": "major"
+      },
+      "harmony": [
+        {
+          "section": "verse",
+          "tonic": "C",
+          "mode": "major",
+          "bars": [
+            "I",
+            "V",
+            "vi",
+            "IV"
+          ],
+          "loop": true,
+          "source": "https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be"
+        }
+      ]
     },
     {
-      "id": "imagine", "presetId": "c-major-a-minor", "title": "Imagine", "artist": "John Lennon", "year": 1971,
-      "factKey": "jam.songs.imagine.fact", "listenKey": "jam.songs.imagine.listen", "versionsNote": true,
-      "sources": ["https://www.hooktheory.com/theorytab/view/john-lennon/imagine", "https://en.wikipedia.org/wiki/Imagine_(John_Lennon_song)"]
+      "id": "imagine",
+      "presetId": "c-major-a-minor",
+      "title": "Imagine",
+      "artist": "John Lennon",
+      "year": 1971,
+      "factKey": "jam.songs.imagine.fact",
+      "listenKey": "jam.songs.imagine.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://www.hooktheory.com/theorytab/view/john-lennon/imagine",
+        "https://en.wikipedia.org/wiki/Imagine_(John_Lennon_song)"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "key": {
+        "tonic": "C",
+        "mode": "major"
+      }
     },
     {
-      "id": "hallelujah", "presetId": "c-major-a-minor", "title": "Hallelujah", "artist": "Leonard Cohen", "year": 1984,
-      "factKey": "jam.songs.hallelujah.fact", "listenKey": "jam.songs.hallelujah.listen", "versionsNote": true,
-      "sources": ["https://www.hooktheory.com/theorytab/view/leonard-cohen/hallelujah", "https://en.wikipedia.org/wiki/Hallelujah_(Leonard_Cohen_song)"]
+      "id": "hallelujah",
+      "presetId": "c-major-a-minor",
+      "title": "Hallelujah",
+      "artist": "Leonard Cohen",
+      "year": 1984,
+      "factKey": "jam.songs.hallelujah.fact",
+      "listenKey": "jam.songs.hallelujah.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://www.hooktheory.com/theorytab/view/leonard-cohen/hallelujah",
+        "https://en.wikipedia.org/wiki/Hallelujah_(Leonard_Cohen_song)"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "key": {
+        "tonic": "C",
+        "mode": "major"
+      }
     },
     {
-      "id": "pride-and-joy", "presetId": "blues-a-shuffle", "title": "Pride and Joy", "artist": "Stevie Ray Vaughan and Double Trouble", "year": 1983,
-      "factKey": "jam.songs.prideAndJoy.fact", "listenKey": "jam.songs.prideAndJoy.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Pride_and_Joy_(Stevie_Ray_Vaughan_song)"]
+      "id": "pride-and-joy",
+      "presetId": "blues-a-shuffle",
+      "title": "Pride and Joy",
+      "artist": "Stevie Ray Vaughan and Double Trouble",
+      "year": 1983,
+      "factKey": "jam.songs.prideAndJoy.fact",
+      "listenKey": "jam.songs.prideAndJoy.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pride_and_Joy_(Stevie_Ray_Vaughan_song)"
+      ],
+      "styles": [
+        "blues"
+      ],
+      "key": {
+        "tonic": "E",
+        "mode": "major"
+      },
+      "harmony": [
+        {
+          "section": "form",
+          "tonic": "E",
+          "mode": "major",
+          "bars": [
+            "I7",
+            "I7",
+            "I7",
+            "I7",
+            "IV7",
+            "IV7",
+            "I7",
+            "I7",
+            "V7",
+            "IV7",
+            "I7",
+            "V7"
+          ],
+          "loop": true,
+          "source": "https://en.wikipedia.org/wiki/Pride_and_Joy_(Stevie_Ray_Vaughan_song)",
+          "formOnly": true
+        }
+      ]
     },
     {
-      "id": "thrill-is-gone", "presetId": "blues-a-shuffle", "title": "The Thrill Is Gone", "artist": "B.B. King", "year": 1969,
-      "factKey": "jam.songs.thrillIsGone.fact", "listenKey": "jam.songs.thrillIsGone.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/The_Thrill_Is_Gone"]
+      "id": "thrill-is-gone",
+      "presetId": "blues-a-shuffle",
+      "title": "The Thrill Is Gone",
+      "artist": "B.B. King",
+      "year": 1969,
+      "factKey": "jam.songs.thrillIsGone.fact",
+      "listenKey": "jam.songs.thrillIsGone.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Thrill_Is_Gone"
+      ],
+      "styles": [
+        "blues"
+      ],
+      "key": {
+        "tonic": "B",
+        "mode": "minor"
+      }
     },
     {
-      "id": "red-house", "presetId": "blues-a-shuffle", "title": "Red House", "artist": "The Jimi Hendrix Experience", "year": 1967,
-      "factKey": "jam.songs.redHouse.fact", "listenKey": "jam.songs.redHouse.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Red_House_(song)"]
+      "id": "red-house",
+      "presetId": "blues-a-shuffle",
+      "title": "Red House",
+      "artist": "The Jimi Hendrix Experience",
+      "year": 1967,
+      "factKey": "jam.songs.redHouse.fact",
+      "listenKey": "jam.songs.redHouse.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Red_House_(song)"
+      ],
+      "styles": [
+        "blues"
+      ],
+      "harmony": [
+        {
+          "section": "form",
+          "tonic": null,
+          "mode": "major",
+          "bars": [
+            "I7",
+            "I7",
+            "I7",
+            "I7",
+            "IV7",
+            "IV7",
+            "I7",
+            "I7",
+            "V7",
+            "IV7",
+            "I7",
+            "V7"
+          ],
+          "loop": true,
+          "source": "https://en.wikipedia.org/wiki/Red_House_(song)",
+          "formOnly": true
+        }
+      ]
     },
     {
-      "id": "runaway", "presetId": "rock-a-minor", "title": "Runaway", "artist": "Del Shannon", "year": 1961,
-      "factKey": "jam.songs.runaway.fact", "listenKey": "jam.songs.runaway.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Andalusian_cadence", "https://en.wikipedia.org/wiki/Runaway_(Del_Shannon_song)"]
+      "id": "runaway",
+      "presetId": "rock-a-minor",
+      "title": "Runaway",
+      "artist": "Del Shannon",
+      "year": 1961,
+      "factKey": "jam.songs.runaway.fact",
+      "listenKey": "jam.songs.runaway.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Andalusian_cadence",
+        "https://en.wikipedia.org/wiki/Runaway_(Del_Shannon_song)"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "harmony": [
+        {
+          "section": "cadence",
+          "tonic": null,
+          "mode": "minor",
+          "bars": [
+            "i",
+            "bVII",
+            "bVI",
+            "V"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Andalusian_cadence"
+        }
+      ]
     },
     {
-      "id": "walk-dont-run", "presetId": "rock-a-minor", "title": "Walk, Don't Run", "artist": "The Ventures", "year": 1960,
-      "factKey": "jam.songs.walkDontRun.fact", "listenKey": "jam.songs.walkDontRun.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Andalusian_cadence", "https://en.wikipedia.org/wiki/Walk,_Don%27t_Run_(instrumental)"]
+      "id": "walk-dont-run",
+      "presetId": "rock-a-minor",
+      "title": "Walk, Don't Run",
+      "artist": "The Ventures",
+      "year": 1960,
+      "factKey": "jam.songs.walkDontRun.fact",
+      "listenKey": "jam.songs.walkDontRun.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Andalusian_cadence",
+        "https://en.wikipedia.org/wiki/Walk,_Don%27t_Run_(instrumental)"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "harmony": [
+        {
+          "section": "bass",
+          "tonic": null,
+          "mode": "minor",
+          "bars": [
+            "i",
+            "bVII",
+            "bVI",
+            "V"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Andalusian_cadence"
+        }
+      ]
     },
     {
-      "id": "sultans-of-swing", "presetId": "rock-a-minor", "title": "Sultans of Swing", "artist": "Dire Straits", "year": 1978,
-      "factKey": "jam.songs.sultansOfSwing.fact", "listenKey": "jam.songs.sultansOfSwing.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/Sultans_of_Swing"]
+      "id": "sultans-of-swing",
+      "presetId": "rock-a-minor",
+      "title": "Sultans of Swing",
+      "artist": "Dire Straits",
+      "year": 1978,
+      "factKey": "jam.songs.sultansOfSwing.fact",
+      "listenKey": "jam.songs.sultansOfSwing.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sultans_of_Swing"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "key": {
+        "tonic": "D",
+        "mode": "minor"
+      },
+      "harmony": [
+        {
+          "section": "verse",
+          "tonic": "D",
+          "mode": "minor",
+          "bars": [
+            "i",
+            "bVII",
+            "bVI",
+            "V"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Sultans_of_Swing"
+        }
+      ]
     },
     {
-      "id": "chameleon", "presetId": "funk-e-dorian", "title": "Chameleon", "artist": "Herbie Hancock", "year": 1973,
-      "factKey": "jam.songs.chameleon.fact", "listenKey": "jam.songs.chameleon.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/Chameleon_(composition)"]
+      "id": "chameleon",
+      "presetId": "funk-e-dorian",
+      "title": "Chameleon",
+      "artist": "Herbie Hancock",
+      "year": 1973,
+      "factKey": "jam.songs.chameleon.fact",
+      "listenKey": "jam.songs.chameleon.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Chameleon_(composition)"
+      ],
+      "styles": [
+        "funk",
+        "jazz"
+      ],
+      "key": {
+        "tonic": "Bb",
+        "mode": "minor"
+      },
+      "colors": [
+        "dorian"
+      ],
+      "harmony": [
+        {
+          "section": "vamp",
+          "tonic": "Bb",
+          "mode": "minor",
+          "bars": [
+            "i7",
+            "IV7"
+          ],
+          "loop": true,
+          "source": "https://en.wikipedia.org/wiki/Chameleon_(composition)"
+        }
+      ]
     },
     {
-      "id": "oye-como-va", "presetId": "funk-e-dorian", "title": "Oye Como Va", "artist": "Santana", "year": 1970,
-      "factKey": "jam.songs.oyeComoVa.fact", "listenKey": "jam.songs.oyeComoVa.listen", "versionsNote": true,
-      "sources": ["https://www.hooktheory.com/theorytab/view/santana/oye-como-va", "https://en.wikipedia.org/wiki/Oye_Como_Va"]
+      "id": "oye-como-va",
+      "presetId": "funk-e-dorian",
+      "title": "Oye Como Va",
+      "artist": "Santana",
+      "year": 1970,
+      "factKey": "jam.songs.oyeComoVa.fact",
+      "listenKey": "jam.songs.oyeComoVa.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://www.hooktheory.com/theorytab/view/santana/oye-como-va",
+        "https://en.wikipedia.org/wiki/Oye_Como_Va"
+      ],
+      "styles": [
+        "funk",
+        "rock"
+      ],
+      "key": {
+        "tonic": "A",
+        "mode": "minor"
+      },
+      "colors": [
+        "dorian"
+      ]
     },
     {
-      "id": "another-brick", "presetId": "funk-e-dorian", "title": "Another Brick in the Wall, Part 2", "artist": "Pink Floyd", "year": 1979,
-      "factKey": "jam.songs.anotherBrick.fact", "listenKey": "jam.songs.anotherBrick.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Another_Brick_in_the_Wall"]
+      "id": "another-brick",
+      "presetId": "funk-e-dorian",
+      "title": "Another Brick in the Wall, Part 2",
+      "artist": "Pink Floyd",
+      "year": 1979,
+      "factKey": "jam.songs.anotherBrick.fact",
+      "listenKey": "jam.songs.anotherBrick.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Another_Brick_in_the_Wall"
+      ],
+      "styles": [
+        "rock",
+        "funk"
+      ],
+      "colors": [
+        "dorian"
+      ]
     },
     {
-      "id": "autumn-leaves", "presetId": "jazz-ii-v-i", "title": "Autumn Leaves", "artist": "Joseph Kosma", "year": 1945,
-      "factKey": "jam.songs.autumnLeaves.fact", "listenKey": "jam.songs.autumnLeaves.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Autumn_Leaves_(1945_song)"]
+      "id": "autumn-leaves",
+      "presetId": "jazz-ii-v-i",
+      "title": "Autumn Leaves",
+      "artist": "Joseph Kosma",
+      "year": 1945,
+      "factKey": "jam.songs.autumnLeaves.fact",
+      "listenKey": "jam.songs.autumnLeaves.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Autumn_Leaves_(1945_song)"
+      ],
+      "styles": [
+        "jazz"
+      ],
+      "key": {
+        "tonic": "G",
+        "mode": "minor"
+      },
+      "harmony": [
+        {
+          "section": "sequences",
+          "tonic": null,
+          "mode": "major",
+          "bars": [
+            "ii7",
+            "V7",
+            "Imaj7"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Autumn_Leaves_(1945_song)"
+        }
+      ]
     },
     {
-      "id": "tune-up", "presetId": "jazz-ii-v-i", "title": "Tune Up", "artist": "Miles Davis", "year": 1953,
-      "factKey": "jam.songs.tuneUp.fact", "listenKey": "jam.songs.tuneUp.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/Tune_Up"]
+      "id": "tune-up",
+      "presetId": "jazz-ii-v-i",
+      "title": "Tune Up",
+      "artist": "Miles Davis",
+      "year": 1953,
+      "factKey": "jam.songs.tuneUp.fact",
+      "listenKey": "jam.songs.tuneUp.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Tune_Up"
+      ],
+      "styles": [
+        "jazz"
+      ],
+      "key": {
+        "tonic": "D",
+        "mode": "major"
+      },
+      "harmony": [
+        {
+          "section": "cadences",
+          "tonic": "D",
+          "mode": "major",
+          "bars": [
+            "ii7",
+            "V7",
+            "Imaj7"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Tune_Up"
+        }
+      ]
     },
     {
-      "id": "satin-doll", "presetId": "jazz-ii-v-i", "title": "Satin Doll", "artist": "Duke Ellington & Billy Strayhorn", "year": 1953,
-      "factKey": "jam.songs.satinDoll.fact", "listenKey": "jam.songs.satinDoll.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/Satin_Doll"]
+      "id": "satin-doll",
+      "presetId": "jazz-ii-v-i",
+      "title": "Satin Doll",
+      "artist": "Duke Ellington & Billy Strayhorn",
+      "year": 1953,
+      "factKey": "jam.songs.satinDoll.fact",
+      "listenKey": "jam.songs.satinDoll.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Satin_Doll"
+      ],
+      "styles": [
+        "jazz"
+      ],
+      "harmony": [
+        {
+          "section": "opening",
+          "tonic": null,
+          "mode": "major",
+          "bars": [
+            "ii7",
+            "V7"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Satin_Doll"
+        }
+      ]
     },
     {
-      "id": "misirlou", "presetId": "metal-e-phrygian", "title": "Misirlou", "artist": "Dick Dale and His Del-Tones", "year": 1962,
-      "factKey": "jam.songs.misirlou.fact", "listenKey": "jam.songs.misirlou.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Misirlou"]
+      "id": "misirlou",
+      "presetId": "metal-e-phrygian",
+      "title": "Misirlou",
+      "artist": "Dick Dale and His Del-Tones",
+      "year": 1962,
+      "factKey": "jam.songs.misirlou.fact",
+      "listenKey": "jam.songs.misirlou.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Misirlou"
+      ],
+      "styles": [
+        "rock"
+      ]
     },
     {
-      "id": "symphony-of-destruction", "presetId": "metal-e-phrygian", "title": "Symphony of Destruction", "artist": "Megadeth", "year": 1992,
-      "factKey": "jam.songs.symphonyOfDestruction.fact", "listenKey": "jam.songs.symphonyOfDestruction.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Symphony_of_Destruction"]
+      "id": "symphony-of-destruction",
+      "presetId": "metal-e-phrygian",
+      "title": "Symphony of Destruction",
+      "artist": "Megadeth",
+      "year": 1992,
+      "factKey": "jam.songs.symphonyOfDestruction.fact",
+      "listenKey": "jam.songs.symphonyOfDestruction.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Phrygian_mode",
+        "https://en.wikipedia.org/wiki/Symphony_of_Destruction"
+      ],
+      "styles": [
+        "metal"
+      ],
+      "colors": [
+        "phrygian"
+      ]
     },
     {
-      "id": "wherever-i-may-roam", "presetId": "metal-e-phrygian", "title": "Wherever I May Roam", "artist": "Metallica", "year": 1991,
-      "factKey": "jam.songs.whereverIMayRoam.fact", "listenKey": "jam.songs.whereverIMayRoam.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Wherever_I_May_Roam"]
+      "id": "wherever-i-may-roam",
+      "presetId": "metal-e-phrygian",
+      "title": "Wherever I May Roam",
+      "artist": "Metallica",
+      "year": 1991,
+      "factKey": "jam.songs.whereverIMayRoam.fact",
+      "listenKey": "jam.songs.whereverIMayRoam.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Phrygian_mode",
+        "https://en.wikipedia.org/wiki/Wherever_I_May_Roam"
+      ],
+      "styles": [
+        "metal"
+      ],
+      "colors": [
+        "phrygian"
+      ]
     },
     {
-      "id": "remember-tomorrow", "presetId": "metal-e-phrygian", "title": "Remember Tomorrow", "artist": "Iron Maiden", "year": 1980,
-      "factKey": "jam.songs.rememberTomorrow.fact", "listenKey": "jam.songs.rememberTomorrow.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Iron_Maiden_(album)"]
+      "id": "remember-tomorrow",
+      "presetId": "metal-e-phrygian",
+      "title": "Remember Tomorrow",
+      "artist": "Iron Maiden",
+      "year": 1980,
+      "factKey": "jam.songs.rememberTomorrow.fact",
+      "listenKey": "jam.songs.rememberTomorrow.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Phrygian_mode",
+        "https://en.wikipedia.org/wiki/Iron_Maiden_(album)"
+      ],
+      "styles": [
+        "metal"
+      ],
+      "colors": [
+        "phrygian"
+      ]
     },
     {
-      "id": "maiden-voyage", "presetId": "d-dorian-vamp", "title": "Maiden Voyage", "artist": "Herbie Hancock", "year": 1965,
-      "factKey": "jam.songs.maidenVoyage.fact", "listenKey": "jam.songs.maidenVoyage.listen", "versionsNote": true,
-      "sources": ["https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)", "https://en.wikipedia.org/wiki/Dorian_mode"]
+      "id": "maiden-voyage",
+      "presetId": "d-dorian-vamp",
+      "title": "Maiden Voyage",
+      "artist": "Herbie Hancock",
+      "year": 1965,
+      "factKey": "jam.songs.maidenVoyage.fact",
+      "listenKey": "jam.songs.maidenVoyage.listen",
+      "versionsNote": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)",
+        "https://en.wikipedia.org/wiki/Dorian_mode"
+      ],
+      "styles": [
+        "jazz"
+      ],
+      "key": {
+        "tonic": "D",
+        "mode": "minor"
+      },
+      "colors": [
+        "dorian"
+      ]
     },
     {
-      "id": "so-what", "presetId": "d-dorian-vamp", "title": "So What", "artist": "Miles Davis", "year": 1959,
-      "factKey": "jam.songs.soWhat.fact", "listenKey": "jam.songs.soWhat.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)"]
+      "id": "so-what",
+      "presetId": "d-dorian-vamp",
+      "title": "So What",
+      "artist": "Miles Davis",
+      "year": 1959,
+      "factKey": "jam.songs.soWhat.fact",
+      "listenKey": "jam.songs.soWhat.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)"
+      ],
+      "styles": [
+        "jazz"
+      ],
+      "key": {
+        "tonic": "D",
+        "mode": "minor"
+      },
+      "colors": [
+        "dorian"
+      ]
     },
     {
-      "id": "eleanor-rigby", "presetId": "d-dorian-vamp", "title": "Eleanor Rigby", "artist": "The Beatles", "year": 1966,
-      "factKey": "jam.songs.eleanorRigby.fact", "listenKey": "jam.songs.eleanorRigby.listen", "versionsNote": false,
-      "sources": ["https://en.wikipedia.org/wiki/Eleanor_Rigby"]
+      "id": "eleanor-rigby",
+      "presetId": "d-dorian-vamp",
+      "title": "Eleanor Rigby",
+      "artist": "The Beatles",
+      "year": 1966,
+      "factKey": "jam.songs.eleanorRigby.fact",
+      "listenKey": "jam.songs.eleanorRigby.listen",
+      "versionsNote": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Eleanor_Rigby"
+      ],
+      "styles": [
+        "rock"
+      ],
+      "key": {
+        "tonic": "E",
+        "mode": "minor"
+      },
+      "colors": [
+        "dorian"
+      ],
+      "harmony": [
+        {
+          "section": "vamp",
+          "tonic": "E",
+          "mode": "minor",
+          "bars": [
+            "i",
+            "bVI"
+          ],
+          "loop": false,
+          "source": "https://en.wikipedia.org/wiki/Eleanor_Rigby"
+        }
+      ]
     }
   ]
 }

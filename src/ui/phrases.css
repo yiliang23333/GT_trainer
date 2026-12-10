@@ -1,0 +1,24 @@
+.phrases .phrase-notice { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; border: 2px dashed var(--danger); background: var(--danger-bg); }
+.phrases .part-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.phrases .part-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 12px 14px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
+.phrases .part-tab span { color: var(--muted); font-size: .88rem; }
+.phrases .part-tab .part-count { font-size: .8rem; font-weight: 600; }
+.phrases .part-tab[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); box-shadow: var(--shadow); }
+.phrases .part-tab[aria-pressed="true"] strong::before { content: "● "; color: var(--brand); }
+.phrases .lesson-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.phrases .lesson-list .icon, .phrases .lesson-nav .icon { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.phrases .lesson-goal { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line-soft); }
+.phrases .lesson-goal .icon { flex: none; width: 20px; height: 20px; color: var(--brand); }
+.phrases .link-button { font: inherit; color: var(--brand); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; min-height: 0; }
+.phrases .lesson-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; margin: 14px 0 8px; border-radius: var(--r); background: var(--sunk); }
+.phrases .lesson-steps button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; font: inherit; font-size: .9rem; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer; }
+.phrases .lesson-steps button[aria-current="step"] { background: var(--raised); border-color: var(--brand); font-weight: 700; box-shadow: var(--shadow); }
+.phrases .step-number { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; font-size: .78rem; background: var(--line-soft); }
+.phrases .lesson-steps button[aria-current="step"] .step-number { background: var(--brand); color: var(--on-brand); }
+.phrases .lesson-step { padding: 12px 14px; border-left: 3px solid var(--brand); background: var(--surface-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; margin-bottom: 12px; }
+.phrases .lesson-step h3 { margin: 0 0 6px; font-size: 1rem; }
+.phrases .lesson-step p { margin: 6px 0 0; }
+.phrases .lesson-nav { margin-top: 8px; }
+@media (max-width: 420px) {
+  .phrases .lesson-steps button { flex-direction: column; gap: 2px; font-size: .8rem; }
+}

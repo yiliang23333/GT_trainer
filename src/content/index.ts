@@ -125,6 +125,11 @@ export const progressions: ProgressionDef[] = parseProgressions(progressionsJson
 /** All bundled phrases are in 4/4. */
 export const PHRASE_BEATS_PER_BAR = 4;
 
+export const PHRASE_PARTS = [1, 2] as const;
+export type PhrasePart = typeof PHRASE_PARTS[number];
+/** Lesson text keys under `lessonKey`: what to learn, why the notes fit, how to slow-practise, and an original variation task. */
+export const LESSON_TEXTS = ['goal', 'why', 'slow', 'variation'] as const;
+
 export interface PhraseDef {
   id: string;
   style: Style;
@@ -135,6 +140,12 @@ export interface PhraseDef {
   chords: string[];
   bpm: number;
   events: PhraseEvent[];
+  /** Part 1 = basic vocabulary, Part 2 = applying it to chord changes. */
+  part: PhrasePart;
+  difficulty: 1 | 2 | 3;
+  /** Suggested earlier lesson (advice only; nothing is locked). */
+  prerequisite: string | null;
+  lessonKey: string;
 }
 
 function parseEvent(raw: unknown, field: string, scaleChromas: Set<number>): PhraseEvent {
@@ -157,7 +168,7 @@ export function parsePhrases(value: unknown): PhraseDef[] {
   const beatsPerBar = root.beatsPerBar;
   if (beatsPerBar !== PHRASE_BEATS_PER_BAR) throw new ContentError('phraseSet.beatsPerBar must be 4');
   const seen = new Set<string>();
-  return expectArray(root.phrases, 'phrases').map((raw, index) => {
+  const parsed = expectArray(root.phrases, 'phrases').map((raw, index): PhraseDef => {
     const item = expectRecord(raw, `phrases[${index}]`);
     const id = expectString(item.id, 'id');
     if (seen.has(id)) throw new ContentError(`Duplicate id ${id}`);
@@ -177,12 +188,26 @@ export function parsePhrases(value: unknown): PhraseDef[] {
     });
     const scaleChromas = new Set(getScale(tonic, scale).notes.map(chroma));
     const events = expectArray(item.events, `${id}.events`).map((event, at) => parseEvent(event, `${id}.events[${at}]`, scaleChromas));
-    try { splitBars(events, beatsPerBar); } catch (error) { throw new ContentError(`${id}: ${(error as Error).message}`); }
+    let bars: number;
+    try { bars = splitBars(events, beatsPerBar).length; } catch (error) { throw new ContentError(`${id}: ${(error as Error).message}`); }
+    // Backing spreads chords evenly over the bars; an uneven split would put the wrong chord under the notes.
+    if (chords.length === 0 || bars % chords.length !== 0) throw new ContentError(`${id}: ${bars} bars cannot be split evenly over ${chords.length} chords`);
+    const part: PhrasePart = item.part === 1 || item.part === 2 ? item.part : (() => { throw new ContentError(`${id}: part must be 1 or 2`); })();
+    const difficulty = item.difficulty;
+    if (difficulty !== 1 && difficulty !== 2 && difficulty !== 3) throw new ContentError(`${id}: difficulty must be 1–3`);
+    const prerequisite = item.prerequisite === null ? null : expectString(item.prerequisite, `${id}.prerequisite`);
     return {
-      id, style: style as Style, root: tonic, scale, chords, bpm, events,
-      titleKey: expectString(item.titleKey, `${id}.titleKey`), noteKey: expectString(item.noteKey, `${id}.noteKey`)
+      id, style: style as Style, root: tonic, scale, chords, bpm, events, part, difficulty, prerequisite,
+      titleKey: expectString(item.titleKey, `${id}.titleKey`), noteKey: expectString(item.noteKey, `${id}.noteKey`),
+      lessonKey: expectString(item.lessonKey, `${id}.lessonKey`)
     };
   });
+  for (const phrase of parsed) {
+    if (phrase.prerequisite !== null && (phrase.prerequisite === phrase.id || !seen.has(phrase.prerequisite))) {
+      throw new ContentError(`${phrase.id}: unknown prerequisite ${phrase.prerequisite}`);
+    }
+  }
+  return parsed;
 }
 
 export const phrases: PhraseDef[] = parsePhrases(phrasesJson);

@@ -78,7 +78,7 @@ test('a phrase opens Jam with its key and links back to the same phrase', async 
   await expect(page.getByTestId('jam-current')).not.toHaveAttribute('data-symbol', '');
   expect(await page.getByTestId('jam-status').getAttribute('data-playing')).toBe('false');
   await page.getByTestId('jam-back-phrase').click();
-  await expect(page).toHaveURL(/#\/phrases\?id=/);
+  await expect(page).toHaveURL(/#\/phrases\?id=.*step=apply/);
   await expect(page.getByTestId('phrase-scale')).toHaveText(scale ?? '');
   await expect(page.getByTestId('phrase-card').locator('h2, h3').first()).toHaveText(title ?? '');
 });
@@ -204,4 +204,72 @@ test('records a dry guitar take over the backing into the local library', async 
   await page.getByTestId('jam-stop').click();
   await page.evaluate(() => { window.location.hash = '#/studio'; });
   await expect(page.getByTestId('library-item').first()).toBeVisible();
+});
+
+const shownSongs = (page: Page) => page.getByTestId('jam-songs').getByTestId('jam-song');
+
+test('reference songs follow the chords actually on screen, not the preset they came from', async ({ page }) => {
+  await page.goto('./#/jam?preset=c-major-a-minor');
+  await expect(page.getByTestId('jam-songs-summary')).toHaveAttribute('data-chords', 'Am F C G');
+  const letItBe = page.getByTestId('jam-song-matches').locator('[data-song="let-it-be"]');
+  await expect(letItBe).toHaveAttribute('data-tier', 'rotation');
+  await expect(letItBe.getByTestId('jam-song-why')).toContainText(/I–V–vi–IV|I-V-vi-IV/);
+
+  // Editing a bar turns the source into a custom progression; the list must be recomputed, never fall back to all songs.
+  await page.getByTestId('jam-editor').locator('summary').click();
+  await page.getByTestId('jam-bar-0').selectOption('ii');
+  await expect(page.getByTestId('jam-songs-summary')).toHaveAttribute('data-chords', 'Dm F C G');
+  await expect(page.getByTestId('jam-song-library')).toHaveCount(0);
+  expect(await shownSongs(page).count()).toBeLessThan(22);
+  await expect(page.getByTestId('jam-song-matches').locator('[data-song="let-it-be"][data-tier="rotation"]')).toHaveCount(0);
+
+  await page.getByTestId('jam-bar-0').selectOption('vi');
+  await expect(page.getByTestId('jam-song-matches').locator('[data-song="let-it-be"]')).toHaveAttribute('data-tier', 'rotation');
+
+  // Browsing the whole library is a separate, explicit action.
+  await page.getByTestId('jam-songs-all').click();
+  await expect(page.getByTestId('jam-songs-all')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('jam-song-library').getByTestId('jam-song')).toHaveCount(22);
+});
+
+test('a ii–V–I puts the jazz cadence references first, in any key', async ({ page }) => {
+  await page.goto('./#/jam?preset=jazz-ii-v-i');
+  const first = page.getByTestId('jam-song-matches').getByTestId('jam-song').first();
+  await expect(first).toHaveAttribute('data-song', /autumn-leaves|tune-up/);
+  const before = await page.getByTestId('jam-song-matches').getByTestId('jam-song').evaluateAll(cards => cards.map(card => card.getAttribute('data-song')));
+  await page.getByTestId('jam-settings').locator('summary').click();
+  await page.getByTestId('jam-tonic').selectOption('F');
+  await expect(page.getByTestId('jam-songs-summary')).toHaveAttribute('data-chords', /^Gm7 C7 Fmaj7/);
+  const after = await page.getByTestId('jam-song-matches').getByTestId('jam-song').evaluateAll(cards => cards.map(card => card.getAttribute('data-song')));
+  expect(after).toEqual(before);
+});
+
+test('a phrase lesson goes listen → slow → Jam at the slow tempo, returns to the same step and remembers progress', async ({ page }) => {
+  await page.goto('./#/phrases');
+  await page.getByTestId('phrase-part-2').click();
+  await page.getByRole('button', { name: /^(爵士|Jazz)$/ }).click();
+  const card = page.getByTestId('phrase-card');
+  const id = await card.getAttribute('data-phrase');
+  expect(id).toMatch(/^jazz-/);
+  await expect(page).toHaveURL(new RegExp(`#/phrases\\?id=${id}&step=listen`));
+  await page.getByTestId('phrase-next-step').click();
+  await expect(card).toHaveAttribute('data-step', 'slow');
+  const tempo = await page.getByTestId('phrase-tempo').inputValue();
+  await page.getByTestId('phrase-next-step').click();
+  await expect(card).toHaveAttribute('data-step', 'apply');
+  await page.getByTestId('phrase-jam').click();
+  await expect(page).toHaveURL(new RegExp(`#/jam\\?phrase=${id}&bpm=${tempo}`));
+  await expect(page.getByTestId('jam-bpm')).toHaveValue(tempo);
+  await page.getByTestId('jam-back-phrase').click();
+  await expect(card).toHaveAttribute('data-phrase', id!);
+  await expect(card).toHaveAttribute('data-step', 'apply');
+  await page.getByTestId('phrase-practised').click();
+  await expect(page.getByTestId('phrase-practised')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('./#/phrases');
+  await page.reload();
+  await expect(card).toHaveAttribute('data-phrase', id!);
+  await expect(card).toHaveAttribute('data-step', 'apply');
+  await expect(page.getByTestId('phrase-practised')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-testid="phrase-lesson"][data-phrase="${id}"] .icon`)).toHaveCount(1);
 });

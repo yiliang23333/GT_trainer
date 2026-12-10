@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12（Jam 伴奏、参考乐曲、设备检查；本地候选）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12（Jam 伴奏、参考乐曲、设备检查；乐句 Part 1/2 课程与按当前和弦推荐参考曲；本地候选）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **149 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **157 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -177,5 +177,13 @@
 | [src/ui/JamView.tsx](../src/ui/JamView.tsx) | Jam 伴奏页（#/jam）：预设、自建进行、混音与 comping、当前和弦/音阶指板、乐句跳转、干声录音、参考乐曲卡 |
 | [src/ui/jam.css](../src/ui/jam.css) | Jam 页样式（小节条、当前和弦、预设与参考曲卡片、响应式） |
 | [tests/jam.spec.ts](../tests/jam.spec.ts) | Jam E2E：不自动发声、换预设不叠音、离页关闭音频、乐句往返、自建进行持久化、外链属性、设备检查、伴奏下录干声 |
+| [src/content/songRecommend.test.ts](../src/content/songRecommend.test.ts) | 参考曲推荐测试：按当前和弦排序、移调/循环起点/骨架档位、未知调与灵感分组 |
+| [src/content/songRecommend.ts](../src/content/songRecommend.ts) | 参考曲推荐：用当前 Jam 实际和弦对每首曲的已核实曲段和声打分分档，另列仅调式/风格的灵感 |
+| [src/storage/phraseProgress.test.ts](../src/storage/phraseProgress.test.ts) | 乐句课程进度解析/序列化测试：版本、未知 id 与损坏数据 |
+| [src/storage/phraseProgress.ts](../src/storage/phraseProgress.ts) | 乐句课程进度（当前课/步骤、自报已练过）localStorage 读写与校验；非评分 |
+| [src/theory/progressionMatch.test.ts](../src/theory/progressionMatch.test.ts) | 进行匹配纯函数测试：同型、移调、循环起点、延长小节、三/七和弦骨架与片段 |
+| [src/theory/progressionMatch.ts](../src/theory/progressionMatch.ts) | 和弦进行匹配纯函数：保留级数顺序与和弦性质，分出同型/循环/延长/骨架/片段档位 |
+| [src/ui/SongRecommendations.tsx](../src/ui/SongRecommendations.tsx) | Jam 参考曲区：当前进行摘要、匹配卡（理由/曲段/移调说明）、灵感、空状态与显式“浏览全部” |
+| [src/ui/phrases.css](../src/ui/phrases.css) | 乐句页第一/第二部分切换、课程三步（听/慢练/应用）与进度样式 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

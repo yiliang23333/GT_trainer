@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import jamEn from '../i18n/jam.en.json';
 import jamZh from '../i18n/jam.zh.json';
-import { jamChords } from '../theory/jam';
-import { phrases } from './index';
+import { jamChords, symbolsToNumerals } from '../theory/jam';
+import { chroma } from '../theory/neck';
+import { splitBars } from '../theory/tab';
+import { PHRASE_BEATS_PER_BAR, phrases } from './index';
 import { ContentError } from './index';
 import {
   isAllowedLink, jamFromPhrase, jamPresets, listenLinks, parseJamPresets, parseReferenceSongs, referenceSongs, validateJamConfig
@@ -47,6 +49,19 @@ describe('jam content', () => {
       expect(config.tonic).toBe(phrase.root);
       expect(config.bars.length).toBeGreaterThan(0);
       expect(() => jamChords(config.tonic, config.mode, config.bars, config.voicing)).not.toThrow();
+    }
+  });
+
+  it('puts each phrase chord under its own bars, so tab, audio and backing stay in step', () => {
+    for (const phrase of phrases) {
+      const config = jamFromPhrase(phrase);
+      const bars = splitBars(phrase.events, PHRASE_BEATS_PER_BAR).length;
+      expect(config.bars, phrase.id).toHaveLength(bars);
+      const each = bars / phrase.chords.length;
+      const symbols = jamChords(config.tonic, config.mode, config.bars, config.voicing).map(chord => chroma(chord.root) + ':' + chord.semitones.join());
+      const expected = phrase.chords.flatMap(symbol => Array.from({ length: each }, () => symbol))
+        .map(symbol => { const chord = jamChords(phrase.root, 'major', symbolsToNumerals(phrase.root, [symbol]), 'asWritten')[0]!; return chroma(chord.root) + ':' + chord.semitones.join(); });
+      expect(symbols, phrase.id).toEqual(expected);
     }
   });
 });

@@ -3,8 +3,9 @@ import { isRoot, type Root } from '../theory/neck';
 import { isScaleId, type ScaleId } from '../theory/scales';
 import type { KeyMode } from '../theory/keys';
 import { fillBars, jamChords, symbolsToNumerals, type ChordVoicing } from '../theory/jam';
+import { tokenize, type ChordToken } from '../theory/progressionMatch';
 import { clampJamBpm, isCompStyle, isGrooveId, JAM_MAX_BPM, JAM_MIN_BPM, type CompStyle, type GrooveId } from '../audio/jamPattern';
-import { ContentError, expectArray, expectRecord, expectSchema, expectString, PHRASE_BEATS_PER_BAR, progressions, type PhraseDef, type Style } from './index';
+import { ContentError, expectArray, expectRecord, expectSchema, expectString, PHRASE_BEATS_PER_BAR, progressions, STYLES, type PhraseDef, type Style } from './index';
 import jamJson from './jam.json';
 import songsJson from './jamSongs.json';
 
@@ -110,6 +111,24 @@ export function jamFromPhrase(phrase: PhraseDef): JamConfig {
   };
 }
 
+export const HARMONY_SECTIONS = ['verse', 'form', 'cadence', 'bass', 'vamp', 'sequences', 'cadences', 'opening'] as const;
+export type HarmonySection = typeof HARMONY_SECTIONS[number];
+
+/** A verified, generic chord pattern from one section of a song (Roman numerals, never the full chart). */
+export interface SongHarmony {
+  section: HarmonySection;
+  /** Key of the section when the cited page states it; null means only the relative pattern is known. */
+  tonic: Root | null;
+  mode: KeyMode;
+  bars: string[];
+  /** True when the pattern repeats as a loop (so a rotated start is the same loop). */
+  loop: boolean;
+  /** True when only the form (e.g. twelve-bar blues) is verified, not the exact variant of each bar. */
+  formOnly: boolean;
+  source: string;
+  tokens: ChordToken[];
+}
+
 export interface ReferenceSong {
   id: string;
   presetId: string;
@@ -120,6 +139,11 @@ export interface ReferenceSong {
   listenKey: string;
   versionsNote: boolean;
   sources: string[];
+  styles: Style[];
+  key: { tonic: Root; mode: KeyMode } | null;
+  /** Mode colours named by a source (e.g. Dorian, Phrygian); weaker evidence than harmony. */
+  colors: ScaleId[];
+  harmony: SongHarmony[];
 }
 
 /** Hosts allowed for source and listening links. */
@@ -134,6 +158,24 @@ export function isAllowedLink(url: string): boolean {
   }
 }
 
+function parseHarmony(value: unknown, field: string, sources: readonly string[]): SongHarmony {
+  const item = expectRecord(value, field);
+  const section = expectString(item.section, `${field}.section`);
+  if (!(HARMONY_SECTIONS as readonly string[]).includes(section)) throw new ContentError(`${field}: unknown section ${section}`);
+  const tonic = item.tonic === null ? null : expectString(item.tonic, `${field}.tonic`);
+  if (tonic !== null && !isRoot(tonic)) throw new ContentError(`${field}: unknown tonic ${tonic}`);
+  if (item.mode !== 'major' && item.mode !== 'minor') throw new ContentError(`${field}: unknown mode`);
+  const bars = expectArray(item.bars, `${field}.bars`).map(bar => expectString(bar, `${field}.bar`));
+  if (bars.length < 2) throw new ContentError(`${field}: needs at least two bars`);
+  if (typeof item.loop !== 'boolean') throw new ContentError(`${field}: loop must be boolean`);
+  const source = expectString(item.source, `${field}.source`);
+  if (!sources.includes(source)) throw new ContentError(`${field}: source must be one of the song's sources`);
+  let tokens: ChordToken[];
+  // A null tonic is resolved in C only to get relative intervals; matching ignores the absolute key.
+  try { tokens = tokenize(jamChords(tonic ?? 'C', item.mode, bars, 'asWritten')); } catch { throw new ContentError(`${field}: unresolvable chord`); }
+  return { section: section as HarmonySection, tonic, mode: item.mode, bars, loop: item.loop, formOnly: item.formOnly === true, source, tokens };
+}
+
 export function parseReferenceSongs(value: unknown, presetIds: ReadonlySet<string>): ReferenceSong[] {
   const root = expectRecord(value, 'jamReferenceSongs');
   if (root.schemaVersion !== 1 || root.kind !== 'jamReferenceSongs') throw new ContentError('jamReferenceSongs: wrong schema');
@@ -145,7 +187,7 @@ export function parseReferenceSongs(value: unknown, presetIds: ReadonlySet<strin
     const id = expectString(item.id, 'id');
     if (seen.has(id)) throw new ContentError(`Duplicate id ${id}`);
     seen.add(id);
-    const allowed = new Set(['id', 'presetId', 'title', 'artist', 'year', 'factKey', 'listenKey', 'versionsNote', 'sources']);
+    const allowed = new Set(['id', 'presetId', 'title', 'artist', 'year', 'factKey', 'listenKey', 'versionsNote', 'sources', 'styles', 'key', 'colors', 'harmony']);
     for (const key of Object.keys(item)) if (!allowed.has(key)) throw new ContentError(`${id}: unexpected field ${key} (metadata only)`);
     const presetId = expectString(item.presetId, `${id}.presetId`);
     if (!presetIds.has(presetId)) throw new ContentError(`${id}: unknown preset ${presetId}`);
@@ -157,8 +199,26 @@ export function parseReferenceSongs(value: unknown, presetIds: ReadonlySet<strin
       if (!isAllowedLink(url)) throw new ContentError(`${id}: source host not allowed ${url}`);
       return url;
     });
+    const styles = expectArray(item.styles, `${id}.styles`).map(style => {
+      const name = expectString(style, `${id}.style`);
+      if (!(STYLES as readonly string[]).includes(name)) throw new ContentError(`${id}: unknown style ${name}`);
+      return name as Style;
+    });
+    let key: ReferenceSong['key'] = null;
+    if (item.key !== undefined) {
+      const raw = expectRecord(item.key, `${id}.key`);
+      const tonic = expectString(raw.tonic, `${id}.key.tonic`);
+      if (!isRoot(tonic) || (raw.mode !== 'major' && raw.mode !== 'minor')) throw new ContentError(`${id}: bad key`);
+      key = { tonic, mode: raw.mode };
+    }
+    const colors = item.colors === undefined ? [] : expectArray(item.colors, `${id}.colors`).map(color => {
+      const name = expectString(color, `${id}.color`);
+      if (!isScaleId(name)) throw new ContentError(`${id}: unknown colour ${name}`);
+      return name;
+    });
+    const harmony = item.harmony === undefined ? [] : expectArray(item.harmony, `${id}.harmony`).map((raw, at) => parseHarmony(raw, `${id}.harmony[${at}]`, sources));
     return {
-      id, presetId, year, sources, versionsNote: item.versionsNote,
+      id, presetId, year, sources, versionsNote: item.versionsNote, styles, key, colors, harmony,
       title: expectString(item.title, `${id}.title`), artist: expectString(item.artist, `${id}.artist`),
       factKey: expectString(item.factKey, `${id}.factKey`), listenKey: expectString(item.listenKey, `${id}.listenKey`)
     };

@@ -1,10 +1,35 @@
 # 项目交接 / Handoff
 
-更新：2026-12（Jam 伴奏、参考乐曲、设备检查：本地候选，未推送；已发布版本仍为 e518896）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12（学习体验修订：乐句 Part 1/Part 2 分阶段课程 + 参考乐曲按当前和弦推荐；与上一轮 Jam 一起为本地候选，未推送；已发布版本仍为 e518896）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：Jam 伴奏、参考乐曲与设备检查（本地候选，未推送）
+## 0. 最新一轮：乐句分阶段学习与随进行变化的参考乐曲（本地候选，未推送）
 
-基线：已发布的 `e518896`。用户确认声卡为 PreSonus（型号未知），并希望乐句部分有伴奏、能在 C 调和弦上做 A 小调（vi 级）Jam、不同风格的 Jam 例子、可换和弦伴奏、附实际乐曲例子与链接。本轮只做本地提交与本地预览，**未推送、未部署**，等待审阅与用户授权。**当前行为以本节为准**，下方 0.0 起为历史记录。
+基线：本地 `d70954c`（Jam 轮候选）。本轮未推送、未部署；**当前行为以本节为准**，0.J 为同样未发布的上一轮。
+
+- **根因修复**：原 `JamView` 只按来源 presetId 过滤参考乐曲；在自建/已存/乐句来源时退回全部 22 首（例如默认 Am–F–C–G 改第 1 小节为 ii 后列表变成 22 首）。现在推荐只依据经 `jamChords` 解析后的实际和弦（调号、大小调、小节、voicing），与来源无关。
+- **纯匹配函数** `src/theory/progressionMatch.ts`：按级数（相对主音半音）+ 和弦性质（大/小/属七/大七/减/五度和弦等）比较，保留顺序；分档 exact（同型，可移调）、rotation（循环起点不同）、extended（重复/延长小节）、skeleton（三和弦/七和弦骨架相近）、segment（曲中某段含该进行）。`src/content/songRecommend.ts` 在此之上排序；只有调式/风格证据的曲目放在分开的“同调式/风格灵感”档（key/color/style），不称为同进行。`jamSongs.json` 新增曲段级 `harmony` metadata（带来源）；未核实的曲目不编进行（例如 Imagine 只核实 C 调，只能作灵感）。
+- **推荐 UI** `src/ui/SongRecommendations.tsx`：显示“根据当前和弦推荐：…”摘要，每卡说明为什么相关、对应哪段、是否需要移调或仅骨架相近；首屏只显示少量最相关卡；无高匹配时明确提示并列少量较弱建议；“浏览全部”为独立显式开关；保留来源/试听搜索链接与离线提示。
+- **乐句 Part 1 / Part 2**（`src/content/phrases.json`、`src/ui/PhrasesView.tsx`、`src/ui/phrases.css`）：Part 1 原 6 条 ID、内容、深链接不变；Part 2 新增 10 条原创短乐句（五种风格各 2 条：蓝调问答/turnaround、摇滚五声动机与三音序列、爵士 ii–V–I 导音/目标音、funk 切分留白/多利亚 6 音、金属 pedal/♭2）。每课含目标、难度、先修建议（不锁课）、为什么适合这些和弦、慢练方法与原创变奏任务。不称为任何艺人原版；不模拟未支持的推弦/滑音。
+- **课程流程**：每课三步“听示范 → 慢练 → 伴奏应用/变奏”；慢练速度 = 原速×0.6（取 4 的倍数，下限 40），课文不再写死 BPM，以界面显示为准。「用伴奏练」`#/jam?phrase=<id>&bpm=<速度>` 带入当前速度；Jam 横幅返回 `#/phrases?id=<id>&step=apply`。当前课/步骤与用户自报“已练过”存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`，校验、失败可见），刷新/返回续上；明确不是自动掌握评分。未动 attempts、录音库、`gt-trainer.jam.v1`。
+- **已知限制**：已在 Jam 页时仅改 hash 到另一个 `#/jam?preset=…` 不会重新读取参数（`initial()` 只在挂载时运行，属原有行为），需刷新或先离开 Jam。
+
+验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
+
+| 检查 | 结果 |
+|---|---|
+| `npx tsc --noEmit` | 通过 |
+| `npm run test` | 28 个文件 166 项通过（新增匹配分档/顺序/移调/性质/循环起点/未知 metadata、推荐排序、新乐句解析与总拍数/和声对应、课程进度存储） |
+| `npm run build` | 通过（仅 alphaTab chunk 警告） |
+| `npm run docs:check` | 同步 |
+| E2E 移动 + 桌面 Chromium | 全量 96 项通过（课文去 BPM 后 jam/modules 32 项复跑通过）；新增：改第 1 小节为 ii 后推荐跟随且不再出现 22 首（在旧 presetId 回退实现上会失败）、ii–V–I 爵士片段排前且转 F 调顺序不变、乐句课程 听→慢练→Jam（带速度）→返回同一步→标记已练→刷新续上 |
+| 浏览器用户旅程（4179 预览，真实点击） | 390 zh 浅色完整走通；默认 Am–F–C–G：Let It Be 循环起点档；改 ii：Dm–F–C–G 只剩少量解释卡；G 调、小调、七和弦 voicing、布鲁斯预设、保存后载入均跟随；爵士预设 Tune Up/Autumn Leaves/Chameleon/Satin Doll 片段档在前；金属预设无高匹配提示 + 3 张灵感卡。320 zh、390 en 深色、1440 en、1440 zh 深色无横向溢出 |
+| 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus、实际音频耳感/延迟、真吉他识别 |
+
+风险位置：`src/theory/progressionMatch.ts` 分档阈值；`src/content/jamSongs.json` harmony metadata 准确性（宁缺毋滥）；`src/ui/PhrasesView.tsx` 用 `history.replaceState` 同步 hash 与进度保存 effect；Part 2 课文与 alphaTab 谱面/音频时序一致性（单测校验总拍数与和弦分配）。
+
+## 0.J 上一轮：Jam 伴奏、参考乐曲与设备检查（本地候选，未推送）
+
+基线：已发布的 `e518896`。用户确认声卡为 PreSonus（型号未知），并希望乐句部分有伴奏、能在 C 调和弦上做 A 小调（vi 级）Jam、不同风格的 Jam 例子、可换和弦伴奏、附实际乐曲例子与链接。本轮只做本地提交与本地预览，**未推送、未部署**，等待审阅与用户授权。下方 0.0 起为历史记录。
 
 - **Jam 伴奏 `#/jam`**（导航“录音”组；`src/ui/JamView.tsx`、`src/audio/jamPlayer.ts`、`src/audio/jamPattern.ts`、`src/theory/jam.ts`、`src/content/jam.json`）：Web Audio 合成鼓/贝斯/和弦，无采样/录音素材。7 个原创预设：C 大调 vi–IV–I–V 上 A 小调五声 Jam、A 布鲁斯 shuffle（12 小节）、A 小调摇滚（i–♭VII–♭VI–V）、E 多利亚放克 vamp、C 爵士 ii–V–I 摇摆、E 弗里几亚金属奔马（I5–♭II5）、D 多利亚 vamp。可改调（移位）、大/小调、速度、各声部音量/静音、comping（扫弦/分解/力和弦/pad）、voicing（三和弦/七和弦/按原样）；有预备拍、循环不断；逐小节显示当前和弦、和弦音、可用音阶，并在指板高亮。不自动播放、不开麦。
 - **自建进行**：每小节从调内级数（复用 `theory/keys`）选择，可增删小节；存本机 localStorage `gt-trainer.jam.v1`（`src/storage/jamLibrary.ts`，逐项校验、上限 50、失败可见），删除需二次确认；未改 Dexie 版本，v2 迁移不受影响。

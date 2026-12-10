@@ -61,3 +61,8 @@
   .jam .song-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .jam .jam-chords { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
+.jam .song-summary { margin: 4px 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+.jam .song-why .song-tier { display: inline-block; margin-right: 4px; padding: 2px 10px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line-soft); font-size: .85rem; font-weight: 600; }
+.jam .song-card[data-kind="harmony"] { border-left: 4px solid var(--brand); }
+.jam .song-nomatch { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--sunk); }
+.jam .song-library-toggle { margin-top: 10px; }

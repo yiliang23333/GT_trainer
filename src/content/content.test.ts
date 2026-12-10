@@ -66,4 +66,28 @@ describe('bundled content and translations', () => {
     short.phrases[0]!.events.pop();
     expect(() => parsePhrases(short)).toThrow(/incomplete/);
     expect(() => parsePhrases({ ...phrasesJson, provenance: { type: 'transcribed' } })).toThrow(ContentError);
+  });
+  it('keeps Part 1 as it was and adds two distinct Part 2 lessons per style with full lesson text', () => {
+    expect(phrases.filter(item => item.part === 1).map(item => item.id)).toEqual([
+      'blues-a-box-call', 'blues-e-open-turn', 'rock-a-pentatonic-run', 'jazz-ii-v-i-line', 'funk-e-dorian-sixteenths', 'metal-e-phrygian-gallop'
+    ]);
+    const part2 = phrases.filter(item => item.part === 2);
+    for (const style of ['blues', 'rock', 'jazz', 'funk', 'metal']) expect(part2.filter(item => item.style === style)).toHaveLength(2);
+    // Distinct material, not one line transposed: no two phrases share the same interval/rhythm shape.
+    const shape = (item: typeof phrases[number]) => JSON.stringify(item.events.map(event => event.kind === 'rest' ? ['r', event.beats] : [event.string, event.beats]));
+    expect(new Set(phrases.map(shape)).size).toBe(phrases.length);
+    for (const item of phrases) {
+      for (const text of ['goal', 'why', 'slow', 'variation']) {
+        expect(zhKeys.has(`${item.lessonKey}.${text}`) && enKeys.has(`${item.lessonKey}.${text}`), `${item.id} ${text}`).toBe(true);
+      }
+    }
+    const badPart = structuredClone(phrasesJson) as { phrases: { part: number; prerequisite: string | null }[] };
+    badPart.phrases[0]!.part = 3;
+    expect(() => parsePhrases(badPart)).toThrow(/part/);
+    const badPrereq = structuredClone(phrasesJson) as { phrases: { prerequisite: string | null }[] };
+    badPrereq.phrases[0]!.prerequisite = 'missing';
+    expect(() => parsePhrases(badPrereq)).toThrow(/prerequisite/);
+    const uneven = structuredClone(phrasesJson) as { phrases: { chords: string[] }[] };
+    uneven.phrases[1]!.chords = ['E7', 'B7', 'E7'];
+    expect(() => parsePhrases(uneven)).toThrow(/evenly/);
   });});

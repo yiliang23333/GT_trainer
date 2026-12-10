@@ -1,70 +1,191 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phrasePlan } from '../audio/schedule';
-import { PHRASE_BEATS_PER_BAR, phrases, STYLES, type Style } from '../content';
+import { PHRASE_BEATS_PER_BAR, PHRASE_PARTS, phrases, STYLES, type PhraseDef, type PhrasePart, type Style } from '../content';
+import { clampJamBpm } from '../audio/jamPattern';
 import { getScale } from '../theory/scales';
 import { phraseNotes, toAlphaTex, toTextTab } from '../theory/tab';
+import { isLessonStep, LESSON_STEPS, loadPhraseProgress, savePhraseProgress, type LessonStep, type PhraseProgress } from '../storage/phraseProgress';
 import { AlphaTabScore } from './AlphaTabScore';
+import { Icon } from './Icon';
 import { AudioStatus } from './KeysView';
 import { hashQuery } from './Nav';
 import { usePlayback } from './usePlayback';
+import './phrases.css';
 
 type ScoreState = 'loading' | 'ready' | 'failed';
 
+const KNOWN_IDS = new Set(phrases.map(item => item.id));
+/** Slow practice starts at about 60% of the written tempo (never below the slider minimum). */
+export const slowTempo = (bpm: number) => Math.max(40, Math.round((bpm * 0.6) / 4) * 4);
+
+function initialLesson(stored: PhraseProgress): { phrase: PhraseDef; step: LessonStep } {
+  const query = hashQuery();
+  const linked = phrases.find(item => item.id === query.get('id'));
+  const step = query.get('step');
+  if (linked) return { phrase: linked, step: isLessonStep(step) ? step : 'listen' };
+  const resumed = stored.current ? phrases.find(item => item.id === stored.current?.id) : undefined;
+  if (resumed && stored.current) return { phrase: resumed, step: stored.current.step };
+  return { phrase: phrases[0]!, step: 'listen' };
+}
+
 export function PhrasesView() {
   const { t } = useTranslation();
-  const [linked] = useState(() => phrases.find(item => item.id === hashQuery().get('id')));
-  const [style, setStyle] = useState<Style>(linked?.style ?? 'blues');
-  const visible = phrases.filter(item => item.style === style);
-  const [phraseId, setPhraseId] = useState(linked?.id ?? visible[0]?.id ?? '');
-  const phrase = visible.find(item => item.id === phraseId) ?? visible[0];
-  const [bpm, setBpm] = useState<number | null>(null);
+  const [loaded] = useState(() => loadPhraseProgress(KNOWN_IDS));
+  const [progress, setProgress] = useState<PhraseProgress>(loaded.progress);
+  const [storageOk, setStorageOk] = useState(loaded.ok);
+  const [start] = useState(() => initialLesson(loaded.progress));
+  const [phraseId, setPhraseId] = useState(start.phrase.id);
+  const [step, setStep] = useState<LessonStep>(start.step);
+  const phrase = phrases.find(item => item.id === phraseId) ?? phrases[0]!;
+  const part = phrase.part;
+  const style = phrase.style;
+  const inPart = phrases.filter(item => item.part === part);
+  const visible = inPart.filter(item => item.style === style);
+  const [bpm, setBpm] = useState<number | null>(() => start.step === 'slow' ? slowTempo(start.phrase.bpm) : null);
   const [scoreState, setScoreState] = useState<ScoreState>('loading');
   const playback = usePlayback();
   const onScoreState = useCallback((state: ScoreState) => setScoreState(state), []);
 
-  const tempo = bpm ?? phrase?.bpm ?? 90;
-  const tex = useMemo(() => phrase ? toAlphaTex(phrase.events, phrase.bpm, PHRASE_BEATS_PER_BAR) : '', [phrase]);
-  const textTab = useMemo(() => phrase ? toTextTab(phrase.events, PHRASE_BEATS_PER_BAR).join('\n') : '', [phrase]);
-  const notes = useMemo(() => phrase ? phraseNotes(phrase.events).notes : [], [phrase]);
-  const scale = phrase ? getScale(phrase.root, phrase.scale) : null;
-  const playing = playback.playingId === `phrase-${phrase?.id}`;
-  const choose = (id: string) => { playback.stop(); setPhraseId(id); setBpm(null); };
+  const tempo = bpm ?? phrase.bpm;
+  const tex = useMemo(() => toAlphaTex(phrase.events, phrase.bpm, PHRASE_BEATS_PER_BAR), [phrase]);
+  const textTab = useMemo(() => toTextTab(phrase.events, PHRASE_BEATS_PER_BAR).join('\n'), [phrase]);
+  const notes = useMemo(() => phraseNotes(phrase.events).notes, [phrase]);
+  const scale = getScale(phrase.root, phrase.scale);
+  const playing = playback.playingId === `phrase-${phrase.id}`;
+  const practised = progress.practised.includes(phrase.id);
+  const prerequisite = phrase.prerequisite ? phrases.find(item => item.id === phrase.prerequisite) : undefined;
+  const order = phrases.filter(item => item.part === part);
+  const next = order[order.indexOf(phrase) + 1] ?? phrases.find(item => item.part > part);
+  const stepIndex = LESSON_STEPS.indexOf(step);
+
+  // Keep the address and the saved position on the same lesson, so Back/refresh/deep links return here.
+  useEffect(() => {
+    const target = `#/phrases?id=${encodeURIComponent(phrase.id)}&step=${step}`;
+    if (window.location.hash !== target) window.history.replaceState(window.history.state, '', target);
+  }, [phrase.id, step]);
+
+  const persist = (value: PhraseProgress) => {
+    setProgress(value);
+    setStorageOk(savePhraseProgress(value));
+  };
+  useEffect(() => {
+    if (progress.current?.id === phrase.id && progress.current.step === step) return;
+    persist({ ...progress, current: { id: phrase.id, step } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phrase.id, step]);
+
+  const choose = (id: string, nextStep: LessonStep = 'listen') => {
+    playback.stop();
+    setPhraseId(id);
+    setStep(nextStep);
+    setBpm(null);
+  };
+  const goStep = (value: LessonStep) => {
+    setStep(value);
+    if (value === 'slow') setBpm(slowTempo(phrase.bpm));
+    if (value === 'listen') setBpm(null);
+  };
+  const choosePart = (value: PhrasePart) => {
+    const first = phrases.find(item => item.part === value && item.style === style) ?? phrases.find(item => item.part === value);
+    if (first) choose(first.id);
+  };
+  const chooseStyle = (value: Style) => {
+    const first = inPart.find(item => item.style === value) ?? phrases.find(item => item.style === value);
+    if (first) choose(first.id);
+  };
+  const togglePractised = () => persist({
+    ...progress,
+    practised: practised ? progress.practised.filter(id => id !== phrase.id) : [...progress.practised, phrase.id]
+  });
+  const partDone = (value: PhrasePart) => phrases.filter(item => item.part === value && progress.practised.includes(item.id)).length;
+  const partSize = (value: PhrasePart) => phrases.filter(item => item.part === value).length;
 
   return (
-    <div className="module">
+    <div className="module phrases">
       <p className="eyebrow">{t('phrases.eyebrow')}</p>
       <h1>{t('phrases.title')}</h1>
       <p className="hint">{t('phrases.intro')}</p>
-      <div className="btn-row" role="group" aria-label={t('phrases.styleLabel')}>
-        {STYLES.map(item => <button key={item} type="button" className="btn" aria-pressed={style === item} onClick={() => {
-          setStyle(item); choose(phrases.find(entry => entry.style === item)?.id ?? '');
-        }}>{t(`content.styles.${item}.name`)}</button>)}
-      </div>
-      {visible.length > 1 && <div className="btn-row" role="group" aria-label={t('phrases.phraseLabel')}>
-        {visible.map(item => <button key={item.id} type="button" className="btn small" aria-pressed={item.id === phrase?.id} onClick={() => choose(item.id)}>
-          {t(item.titleKey)}
+      {!storageOk && <p className="notice phrase-notice" role="alert" data-testid="phrase-storage-error"><Icon name="alert" />{t('phrases.lesson.storageError')}</p>}
+
+      <div className="part-tabs" role="group" aria-label={t('phrases.lesson.partLabel')}>
+        {PHRASE_PARTS.map(value => <button key={value} type="button" className="part-tab" aria-pressed={part === value} data-testid={`phrase-part-${value}`} onClick={() => choosePart(value)}>
+          <strong>{t(`phrases.lesson.part${value}`)}</strong>
+          <span>{t(`phrases.lesson.part${value}Note`)}</span>
+          <span className="part-count">{t('phrases.lesson.practisedCount', { done: partDone(value), total: partSize(value) })}</span>
         </button>)}
-      </div>}
-      {phrase && scale && <article className="card" data-testid="phrase-card">
+      </div>
+
+      <div className="btn-row" role="group" aria-label={t('phrases.styleLabel')}>
+        {STYLES.map(item => <button key={item} type="button" className="btn small" aria-pressed={style === item} onClick={() => chooseStyle(item)}>{t(`content.styles.${item}.name`)}</button>)}
+      </div>
+      <div className="lesson-list" role="group" aria-label={t('phrases.phraseLabel')}>
+        {visible.map(item => {
+          const done = progress.practised.includes(item.id);
+          return <button key={item.id} type="button" className="btn small" aria-pressed={item.id === phrase.id} data-testid="phrase-lesson" data-phrase={item.id} onClick={() => choose(item.id)}>
+            {done && <Icon name="check" />}{t(item.titleKey)}{done && <span className="visually-hidden"> ({t('phrases.lesson.practised')})</span>}
+          </button>;
+        })}
+      </div>
+
+      <article className="card" data-testid="phrase-card" data-phrase={phrase.id} data-step={step}>
+        <p className="eyebrow">{t(`phrases.lesson.part${part}`)} · {t(`content.styles.${style}.name`)} · {t('phrases.lesson.difficulty', { level: phrase.difficulty })}</p>
         <h2>{t(phrase.titleKey)}</h2>
         <p>{t(phrase.noteKey)}</p>
+        <p className="lesson-goal"><Icon name="target" /><span><strong>{t('phrases.lesson.goal')}</strong> {t(`${phrase.lessonKey}.goal`)}</span></p>
+        {prerequisite && <p className="hint" data-testid="phrase-prerequisite">{t('phrases.lesson.prerequisite')}{' '}
+          <button type="button" className="link-button" onClick={() => choose(prerequisite.id)}>{t(prerequisite.titleKey)}</button>
+          {' '}{t('phrases.lesson.notLocked')}</p>}
         <dl className="facts">
           <dt>{t('phrases.scale')}</dt><dd data-testid="phrase-scale">{phrase.root} {t(`content.scales.${phrase.scale}`)} ({scale.notes.join(' ')})</dd>
-          <dt>{t('phrases.chords')}</dt><dd>{phrase.chords.join(' · ')}</dd>
+          <dt>{t('phrases.chords')}</dt><dd data-testid="phrase-chords">{phrase.chords.join(' · ')}</dd>
         </dl>
+
+        <ol className="lesson-steps" aria-label={t('phrases.lesson.stepsLabel')}>
+          {LESSON_STEPS.map((value, index) => <li key={value}>
+            <button type="button" aria-current={step === value ? 'step' : undefined} data-testid={`phrase-step-${value}`} onClick={() => goStep(value)}>
+              <span className="step-number">{index + 1}</span>{t(`phrases.lesson.step.${value}`)}
+            </button>
+          </li>)}
+        </ol>
+        <section className="lesson-step" aria-live="polite" data-testid="phrase-step-panel">
+          <h3>{t('phrases.lesson.stepTitle', { number: stepIndex + 1, name: t(`phrases.lesson.step.${step}`) })}</h3>
+          {step === 'listen' && <>
+            <p>{t('phrases.lesson.listenHow')}</p>
+            <p className="hint"><strong>{t('phrases.lesson.why')}</strong> {t(`${phrase.lessonKey}.why`)}</p>
+          </>}
+          {step === 'slow' && <>
+            <p>{t(`${phrase.lessonKey}.slow`)}</p>
+            <p className="hint">{t('phrases.lesson.slowTempo', { slow: slowTempo(phrase.bpm), bpm: phrase.bpm })}</p>
+          </>}
+          {step === 'apply' && <>
+            <p>{t('phrases.lesson.applyHow', { bpm: clampJamBpm(tempo) })}</p>
+            <p><strong>{t('phrases.lesson.variation')}</strong> {t(`${phrase.lessonKey}.variation`)}</p>
+          </>}
+        </section>
+
         <AudioStatus status={playback.status} />
         <div className="controls">
           <label>{t('keys.tempo', { bpm: tempo })}
-            <input type="range" min={40} max={200} step={4} value={tempo} onChange={event => setBpm(Number(event.target.value))} />
+            <input type="range" min={40} max={200} step={4} value={tempo} data-testid="phrase-tempo" onChange={event => setBpm(Number(event.target.value))} />
           </label>
         </div>
         <div className="btn-row">
-          <button type="button" className="btn primary" disabled={playback.status === 'unsupported'} data-testid="phrase-play"
+          <button type="button" className={step === 'apply' ? 'btn' : 'btn primary'} disabled={playback.status === 'unsupported'} data-testid="phrase-play"
             onClick={() => void playback.play(`phrase-${phrase.id}`, phrasePlan(notes, tempo))}>{playing ? t('keys.restart') : t('keys.play')}</button>
           <button type="button" className="btn" disabled={!playback.playingId} onClick={playback.stop}>{t('keys.stop')}</button>
-          <a className="btn" href={`#/jam?phrase=${encodeURIComponent(phrase.id)}`} data-testid="phrase-jam" onClick={playback.stop}>{t('jam.withBacking')}</a>
+          <a className={step === 'apply' ? 'btn primary' : 'btn'} href={`#/jam?phrase=${encodeURIComponent(phrase.id)}&bpm=${clampJamBpm(tempo)}`} data-testid="phrase-jam" onClick={playback.stop}>{t('jam.withBacking')}</a>
         </div>
+        <div className="btn-row lesson-nav">
+          <button type="button" className="btn" aria-pressed={practised} data-testid="phrase-practised" onClick={togglePractised}>
+            {practised && <Icon name="check" />}{t(practised ? 'phrases.lesson.practisedOn' : 'phrases.lesson.markPractised')}
+          </button>
+          {step !== 'apply'
+            ? <button type="button" className="btn" data-testid="phrase-next-step" onClick={() => goStep(LESSON_STEPS[stepIndex + 1]!)}>{t('phrases.lesson.nextStep', { name: t(`phrases.lesson.step.${LESSON_STEPS[stepIndex + 1]!}`) })}</button>
+            : next && <button type="button" className="btn" data-testid="phrase-next-lesson" onClick={() => choose(next.id)}>{t('phrases.lesson.nextLesson', { title: t(next.titleKey) })}</button>}
+        </div>
+        <p className="hint">{t('phrases.lesson.selfReport')}</p>
+
         <ol className="phrase-notes" aria-label={t('phrases.noteList')}>
           {phrase.events.filter(event => event.kind === 'note').map((event, index) => {
             const current = playing && playback.slot === index;
@@ -80,7 +201,7 @@ export function PhrasesView() {
           <summary>{t('phrases.textTab')}</summary>
           <pre className="tab-view" data-testid="phrase-text-tab">{textTab}</pre>
         </details>
-      </article>}
+      </article>
     </div>
   );
 }

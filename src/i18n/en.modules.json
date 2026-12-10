@@ -192,6 +192,144 @@
       "metalEPhrygianGallop": {
         "title": "E Phrygian gallop",
         "note": "Palm-muted eighth-plus-two-sixteenths gallop on the low E; the F (b2) gives the Phrygian weight."
+      },
+      "bluesACallResponse": {
+        "title": "Call and response over a 12-bar",
+        "note": "Bar 1 asks a short question, bar 2 answers lower; over D7 the line borrows F♯ (outside the A blues scale) because it is the 3rd of D7."
+      },
+      "bluesATurnaround": {
+        "title": "Chromatic turnaround in A",
+        "note": "Bar 1 walks down G–F♯–F–E toward the chord tones; bar 2 leans on G♯, the 3rd of E7, to set up the return to A."
+      },
+      "rockAPentatonicThrees": {
+        "title": "Pentatonic in groups of three",
+        "note": "A descending sequence through box 1 of A minor pentatonic: each group of three starts one scale note lower, landing on G when the chord changes to G."
+      },
+      "rockEMotifShift": {
+        "title": "One motif, four chords",
+        "note": "The same short rhythm is moved to fit Em, D, C and D, each time aiming at notes of the chord underneath."
+      },
+      "jazzIiVIGuideTones": {
+        "title": "Guide tones through ii–V–I",
+        "note": "A slow line that moves the 7th of Dm7 (C) down to the 3rd of G7 (B), and the 7th of G7 (F) down to the 3rd of Cmaj7 (E)."
+      },
+      "jazzCEnclosures": {
+        "title": "Enclosing chord tones",
+        "note": "Each bar surrounds a target chord tone from above and below before landing on it: E on Cmaj7, C on Am7, F on Dm7, B on G7. D♯ and A♯ are chromatic approach notes."
+      },
+      "funkEDorianSixth": {
+        "title": "The Dorian 6th over a funk vamp",
+        "note": "Short sixteenth notes with rests over Em7 and A7; the C♯ (Dorian 6th of E) is also the 3rd of A7."
+      },
+      "funkAMixolydianSpace": {
+        "title": "Leaving space on one chord",
+        "note": "A sparse line over A7 from A Mixolydian: a few short notes, then long rests so the groove can breathe."
+      },
+      "metalEPedalTone": {
+        "title": "Pedal-tone riff in E Phrygian",
+        "note": "The open low E alternates with moving notes from E Phrygian; the F (♭2) near the end gives the darker colour."
+      },
+      "metalEPhrygianLead": {
+        "title": "♭2 lead over moving power chords",
+        "note": "A simple lead line over E5–F5–G5–F5 that targets each chord’s root or 5th and finally resolves F to E."
+      }
+    },
+    "lessons": {
+      "bluesACallResponse": {
+        "goal": "Phrase in two-bar question/answer pairs and hear the IV chord change.",
+        "why": "C, D, E♭ and A belong to the A blues scale and sit well over A7; the F♯ over D7 is that chord’s 3rd, so it marks the chord change.",
+        "slow": "Play bars 1–2 at the slow tempo and sing the answer before you play it. Then add bars 3–4, holding the F♯ until it sounds settled.",
+        "variation": "Keep the question bar, write a new answer of your own that ends on A, and play it over the backing."
+      },
+      "bluesATurnaround": {
+        "goal": "Play a two-bar turnaround that leads back to the top of the 12-bar form.",
+        "why": "The chromatic notes (F♯, F, G♯, B) are outside the blues scale on purpose: they move by half steps into chord tones of A7 and E7.",
+        "slow": "Loop only bar 1 at the slow tempo until the half steps are even, then add bar 2 and stop on the last E for a full beat.",
+        "variation": "Start the same descending idea one string higher or end on B instead of E, and try it in the last two bars of the A shuffle preset."
+      },
+      "rockAPentatonicThrees": {
+        "goal": "Practise a sequence pattern so the scale stops sounding like an exercise run.",
+        "why": "All notes come from A minor pentatonic, which contains the roots of both Am and G; the final G is the root of the second chord.",
+        "slow": "Say “1-2-3” with each group at the slow tempo, alternate picking, and accent the first note of each group.",
+        "variation": "Reverse the sequence going up, or use groups of four, and still end on a chord tone of the current chord."
+      },
+      "rockEMotifShift": {
+        "goal": "Keep one rhythmic idea and change only the target notes as the chords move.",
+        "why": "E minor pentatonic (12th fret) contains chord tones of Em (E, G, B), D (D, A) and C (G, E), so each repeat can land inside the chord.",
+        "slow": "Play each bar four times on its own at the slow tempo, then chain them; keep the rest in each bar silent.",
+        "variation": "Write your own two-beat motif and move it through the same four chords."
+      },
+      "jazzIiVIGuideTones": {
+        "goal": "Hear how 3rds and 7ths connect by half step through a ii–V–I.",
+        "why": "3rds and 7ths define each chord’s quality; in ii–V–I the 7th of one chord falls a half step to the 3rd of the next.",
+        "slow": "Play only the long notes (C, B, F, E) at the slow tempo over the backing, then add the passing notes.",
+        "variation": "Start from the 3rd of Dm7 (F) instead and find your own guide-tone path to Cmaj7."
+      },
+      "jazzCEnclosures": {
+        "goal": "Use enclosures to aim at the 3rd of each chord in a I–vi–ii–V.",
+        "why": "The targets are the 3rds of Cmaj7, Am7, Dm7 and G7; the notes around them are a scale step above and a scale or chromatic step below.",
+        "slow": "Practise each target alone first, then add the two-note approach at the slow tempo, keeping the target on the beat.",
+        "variation": "Enclose the root or 5th instead, or change which side you approach from first."
+      },
+      "funkEDorianSixth": {
+        "goal": "Use space and the Dorian 6th to make a two-chord funk vamp move.",
+        "why": "E Dorian contains C♯, which is the major 3rd of A7, so one scale fits both chords of the i7–IV7 vamp.",
+        "slow": "Count “1 e & a” aloud at the slow tempo and mute the strings during every rest.",
+        "variation": "Keep the rhythm but choose different notes from E Dorian, always placing C♯ somewhere over A7."
+      },
+      "funkAMixolydianSpace": {
+        "goal": "Practise playing less: place short notes precisely and let the rests be part of the rhythm.",
+        "why": "A Mixolydian contains C♯ (3rd) and G (♭7) of A7, so the notes always agree with the chord.",
+        "slow": "Clap the rhythm first, then play it at the slow tempo with a metronome on the backing.",
+        "variation": "Keep the same notes but move them to different sixteenth positions, with at least one full beat of silence per bar."
+      },
+      "metalEPedalTone": {
+        "goal": "Keep a steady pedal note while the melody moves above it.",
+        "why": "Every note is in E Phrygian over an E5 power chord; returning to open E keeps the tonal centre clear.",
+        "slow": "Palm-mute and play at the slow tempo in strict sixteenths, checking that the open E is as loud as the fretted notes.",
+        "variation": "Write your own four-note path above the pedal, or move the pedal to the A string."
+      },
+      "metalEPhrygianLead": {
+        "goal": "Follow power-chord changes with a lead line and feel the ♭2 resolve to the root.",
+        "why": "E, F and G power chords all come from E Phrygian; the line lands on their roots and 5ths, and F→E is the ♭2-to-root pull.",
+        "slow": "Play only the first note of each bar over the backing at the slow tempo, then fill in the eighth notes.",
+        "variation": "Keep the same targets but add your own rhythm, or try ending on B (the 5th of E5) instead."
+      },
+      "bluesABoxCall": {
+        "goal": "Learn the A blues box at the 5th fret as a short, singable phrase.",
+        "why": "Every note comes from the A blues scale; the E♭ (♭5) is a passing note that resolves into D or E, and the line ends on the root of A7.",
+        "slow": "Play it at the slow tempo, then sing each note before you play it.",
+        "variation": "Keep the first bar and write a new ending that still lands on A."
+      },
+      "bluesEOpenTurn": {
+        "goal": "Play an open-position minor pentatonic ending that falls to the low E.",
+        "why": "The notes are from E minor pentatonic; ending on low E marks the end of a chorus over E7, with B7 underneath as the V chord.",
+        "slow": "Let the open strings ring evenly at the slow tempo and stop the low E cleanly on beat 4.",
+        "variation": "Change the rhythm of the first beat or end on B over B7."
+      },
+      "rockAPentatonicRun": {
+        "goal": "Move through box 1 of A minor pentatonic up to the high A and back.",
+        "why": "A minor pentatonic contains the roots of Am and G, so the line sounds right over both chords.",
+        "slow": "Use alternate picking at the slow tempo and keep each note the same length.",
+        "variation": "Play the same notes with a different rhythm, adding one rest."
+      },
+      "jazzIiVILine": {
+        "goal": "Hear a continuous eighth-note line through Dm7–G7–Cmaj7.",
+        "why": "All notes are from C major; bar 1 outlines Dm7, bar 2 moves by step through G7, and B→C resolves into Cmaj7.",
+        "slow": "Play it at the slow tempo with a light swing and land on each bar’s first note precisely.",
+        "variation": "Start the line on a different chord tone of Dm7 and still resolve to C or E."
+      },
+      "funkEDorianSixteenths": {
+        "goal": "Lock short sixteenth notes and rests to a funk groove.",
+        "why": "E Dorian over E9: the F♯ (9th) and C♯ (6th) give the bright minor funk colour.",
+        "slow": "Count sixteenths aloud at the slow tempo and mute every rest.",
+        "variation": "Move one note to a different sixteenth in each bar."
+      },
+      "metalEPhrygianGallop": {
+        "goal": "Play a palm-muted gallop rhythm and the ♭2 move from E to F.",
+        "why": "E Phrygian has F as its ♭2; E5 and F5 come from that scale, giving the dark metal colour.",
+        "slow": "Practise the gallop on one note at the slow tempo before adding the F.",
+        "variation": "Replace the F with G or A for one bar and compare the colour."
       }
     }
   },
@@ -285,7 +423,7 @@
   "phrases": {
     "eyebrow": "Phase 1 · Apply",
     "title": "Original style phrases",
-    "intro": "Short phrases written for this app (not copied from songs or courses). Each lists the scale and chords it uses. Listen, then play them on your guitar.",
+    "intro": "Short phrases written for this app (not copied from songs, solos or courses). Part 1 builds core vocabulary; Part 2 applies it over chord changes. Each lesson goes Listen → Slow practice → Apply with backing, and you can jump to any lesson.",
     "styleLabel": "Style",
     "phraseLabel": "Phrase",
     "scale": "Scale",
@@ -295,7 +433,38 @@
     "scoreLabel": "Tablature for {{title}}",
     "loadingScore": "Loading tab renderer…",
     "fallback": "The tab renderer could not load here, so a plain-text tab is shown instead.",
-    "textTab": "Plain-text tab (high e on top)"
+    "textTab": "Plain-text tab (high e on top)",
+    "lesson": {
+      "partLabel": "Learning stage",
+      "part1": "Part 1 · Core vocabulary",
+      "part1Note": "One short idea per style: scale shape, rhythm and target notes.",
+      "part2": "Part 2 · Over the changes",
+      "part2Note": "Apply the vocabulary to chord changes, cadences and grooves.",
+      "practisedCount": "{{done}} / {{total}} marked practised",
+      "difficulty": "Level {{level}}/3",
+      "goal": "Goal:",
+      "prerequisite": "Suggested first:",
+      "notLocked": "(advice only — you can start here)",
+      "stepsLabel": "Lesson steps",
+      "step": {
+        "listen": "Listen",
+        "slow": "Slow practice",
+        "apply": "Apply with backing"
+      },
+      "stepTitle": "Step {{number}} · {{name}}",
+      "listenHow": "Press Play and follow the highlighted string/fret list and tab. Sing or hum the line once before picking up the guitar.",
+      "why": "Why these notes fit:",
+      "slowTempo": "Slow step tempo: {{slow}} BPM (written {{bpm}} BPM). Raise it by 4 BPM only after three clean passes.",
+      "applyHow": "Open the backing track at {{bpm}} BPM, play the phrase as written twice, then try the variation below.",
+      "variation": "Your variation:",
+      "markPractised": "Mark as practised",
+      "practisedOn": "Practised (tap to undo)",
+      "practised": "practised",
+      "nextStep": "Next: {{name}}",
+      "nextLesson": "Next lesson: {{title}}",
+      "selfReport": "“Practised” is your own note to yourself. The app does not listen to or score these lessons; progress is saved only in this browser.",
+      "storageError": "Lesson progress could not be saved or read in this browser. You can keep practising; your place may not be remembered after a refresh."
+    }
   },
   "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1)"
 }

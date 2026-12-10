@@ -91,7 +91,6 @@
     },
     "songs": {
       "label": "Real songs to study",
-      "intro": "Listen to these recordings to hear the same idea in context. We only link to search pages and sources; no tabs, lyrics or recordings are included.",
       "how": "How to practise: 1) loop the matching backing above; 2) play the recording and find its root note and chord changes by ear; 3) improvise over it, or write your own original variation.",
       "versionsNote": "Versions and tunings differ — confirm the key by ear.",
       "sources": "Source",
@@ -101,7 +100,6 @@
       "appleMusic": "Apple Music",
       "offline": "External links need a network connection.",
       "newTab": "(opens in a new tab)",
-      "noMetal": "We could not verify a metal song in Phrygian from a reliable source, so only a related example is listed.",
       "letItBe": {
         "fact": "Hooktheory lists the chorus key as C major and tags the verse I–V–vi–IV (C–G–Am–F): the same chords as this preset in a different order.",
         "listen": "Hear how Am (the vi) sounds darker inside a bright C major song; hum an A over it."
@@ -189,7 +187,54 @@
       "eleanorRigby": {
         "fact": "Wikipedia: set in E minor on Em–C, with a verse melody in Dorian mode (mode mixture).",
         "listen": "Listen for the Dorian 6th (C♯) in the melody against E minor; try Dorian ideas from E."
-      }
+      },
+      "summary": "Recommended for the chords playing now: {{chords}}",
+      "inspirationLabel": "Same key, mode or style (not the same chords)",
+      "inspirationHint": "These songs share only the key, scale colour or style; their chord changes are different, so use them for feel, not as a chord-for-chord match.",
+      "noMatch": "No reference song with verified chords matches this progression. The suggestions below share only key, scale colour or style.",
+      "empty": "No reference song fits this key, scale or style yet. Use “Browse all” to explore.",
+      "browseAll": "Browse all {{count}} reference songs",
+      "hideAll": "Hide the full list",
+      "tier": {
+        "exact": "Same progression",
+        "rotation": "Same loop, different start",
+        "extended": "Same order, chords held longer",
+        "skeleton": "Similar skeleton",
+        "segment": "Shares a stretch",
+        "key": "Same key",
+        "color": "Same scale colour",
+        "style": "Same style"
+      },
+      "why": {
+        "exact": "Its {{section}} uses the same degree order ({{pattern}}).",
+        "rotation": "Its {{section}} loop ({{pattern}}) is the same cycle started on a different chord.",
+        "extended": "Its {{section}} ({{pattern}}) has the same order; some chords last a different number of bars.",
+        "skeleton": "Its {{section}} ({{pattern}}) has the same root movement, but chord qualities or sevenths differ.",
+        "segment": "{{count}} chords in a row match its {{section}} ({{pattern}}); the rest of your progression differs.",
+        "key": "Same key ({{key}}), different chords — listen for the tonic.",
+        "color": "Uses the {{scale}} colour you are practising.",
+        "style": "Same style ({{style}}); listen for groove and phrasing."
+      },
+      "section": {
+        "verse": "verse",
+        "form": "form",
+        "cadence": "cadence",
+        "bass": "bass line",
+        "vamp": "vamp",
+        "sequences": "chord sequences",
+        "cadences": "cadences",
+        "opening": "opening"
+      },
+      "match": {
+        "approx": "approximate",
+        "samePitch": "Same key as your backing.",
+        "transpose": "Recording is in {{song}}: your backing is {{count}} semitone(s) {{direction}} — find the root by ear.",
+        "higher": "higher",
+        "lower": "lower",
+        "keyUnknown": "The sources give the pattern, not the key — find the root by ear.",
+        "formOnly": "Only the form is verified, not every chord quality."
+      },
+      "intro": "Listen to these recordings to hear the same idea in context. We only link to search pages and sources; no tabs, lyrics or recordings are included."
     },
     "presets": {
       "cMajorAMinor": {
