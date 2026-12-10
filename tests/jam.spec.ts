@@ -147,15 +147,19 @@ test('Studio device check reports a stereo interface and spots a guitar on the l
       oscillator.start();
       const track = destination.stream.getAudioTracks()[0]!;
       const settings = track.getSettings.bind(track);
-      Object.defineProperty(track, 'label', { value: 'PreSonus test interface' });
+      Object.defineProperty(track, 'label', { value: 'Yizu PreSonus test interface' });
       track.getSettings = () => ({ ...settings(), channelCount: 2, echoCancellation: false, noiseSuppression: false, autoGainControl: false });
       return destination.stream;
     };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { (window as unknown as { copiedReport?: string }).copiedReport = text; } }
+    });
   });
   await page.goto('./#/studio');
   await page.getByRole('button', { name: /开启输入|Open input/ }).click();
   await page.getByTestId('device-check').locator('summary').click();
-  await expect(page.getByTestId('device-name')).toHaveText('PreSonus test interface');
+  await expect(page.getByTestId('device-name')).toHaveText('Yizu PreSonus test interface');
   await expect(page.getByTestId('device-channels')).toHaveText('2');
   await expect(page.getByTestId('device-processing-ok')).toBeVisible();
   await expect(page.getByTestId('device-latency')).toContainText('ms');
@@ -163,6 +167,13 @@ test('Studio device check reports a stereo interface and spots a guitar on the l
   await page.getByTestId('device-use-side').click();
   await expect(page.locator('select').filter({ has: page.locator('option[value="mix"]') })).toHaveValue('1');
   await expect(page.getByTestId('device-side-hint')).toHaveCount(0);
+  await page.getByTestId('device-copy').click();
+  await expect(page.getByTestId('device-copy-state')).toBeVisible();
+  const copied = await page.evaluate(() => (window as unknown as { copiedReport?: string }).copiedReport ?? '');
+  expect(copied).toContain('Device: Audio input');
+  expect(copied).toContain('Channels: 2');
+  expect(copied).not.toContain('Yizu');
+  expect(copied).not.toContain('PreSonus');
 });
 
 test('records a dry guitar take over the backing into the local library', async ({ page }) => {

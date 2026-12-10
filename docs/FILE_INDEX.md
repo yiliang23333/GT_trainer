@@ -157,8 +157,8 @@
 | [src/ui/today.css](../src/ui/today.css) | 今日首页、短练进度条、焦点徽标与存储提示横幅样式 |
 | [tests/today.spec.ts](../tests/today.spec.ts) | E2E：今日入口与旧深链接、10 题短练完成只记一次、偏好跨刷新、Dexie v1 数据升级与薄弱音复练 |
 | [docs/HARDWARE_TEST_PRESONUS.md](HARDWARE_TEST_PRESONUS.md) | PreSonus 声卡在 Intel MacBook/iPhone 上的真机检查步骤与结果记录模板（未填写即未验证） |
-| [src/audio/deviceCheck.test.ts](../src/audio/deviceCheck.test.ts) | 单侧声道检测、设备名脱敏、诊断文本与语音处理检查的单测 |
-| [src/audio/deviceCheck.ts](../src/audio/deviceCheck.ts) | 设备检查纯逻辑：左右声道单侧信号判断、设备名脱敏、诊断文本、未关闭的语音处理项 |
+| [src/audio/deviceCheck.test.ts](../src/audio/deviceCheck.test.ts) | 单侧声道检测、界面设备名脱敏、诊断文本（不含任何设备名/ID）与语音处理检查的单测 |
+| [src/audio/deviceCheck.ts](../src/audio/deviceCheck.ts) | 设备检查纯逻辑：左右声道单侧信号判断、界面设备名脱敏、不含设备名/ID 的诊断文本、未关闭的语音处理项 |
 | [src/audio/jamPattern.test.ts](../src/audio/jamPattern.test.ts) | 各 groove 鼓/贝斯/comping 事件与 voicing 的单测 |
 | [src/audio/jamPattern.ts](../src/audio/jamPattern.ts) | Jam 节奏型纯函数：按 groove/comping/voicing 生成每小节鼓、贝斯、和弦事件 |
 | [src/audio/jamPlayer.test.ts](../src/audio/jamPlayer.test.ts) | 伴奏播放器调度单测（假 AudioContext 与定时器，重复开始不叠音、停止清理、先 start 后 stop） |
@@ -166,7 +166,7 @@
 | [src/content/jam.json](../src/content/jam.json) | 7 个原创 Jam 预设（调、级数进行、groove、comping、速度、推荐音阶），带 provenance |
 | [src/content/jam.test.ts](../src/content/jam.test.ts) | Jam 内容校验：预设引用的进行/音阶存在、参考曲 https 主机白名单、无空字段、中英键齐全 |
 | [src/content/jam.ts](../src/content/jam.ts) | Jam 预设与参考乐曲内容的类型、加载与校验 |
-| [src/content/jamSongs.json](../src/content/jamSongs.json) | 18 首参考乐曲元数据（风格、通用和声描述、对应预设、来源 URL 与搜索链接），无谱/歌词/录音 |
+| [src/content/jamSongs.json](../src/content/jamSongs.json) | 22 首参考乐曲元数据（风格、通用和声描述、对应预设、来源 URL 与搜索链接），无谱/歌词/录音 |
 | [src/i18n/jam.en.json](../src/i18n/jam.en.json) | Jam 页、预设与参考乐曲卡的英文文案 |
 | [src/i18n/jam.zh.json](../src/i18n/jam.zh.json) | Jam 页、预设与参考乐曲卡的中文文案 |
 | [src/storage/jamLibrary.test.ts](../src/storage/jamLibrary.test.ts) | 自建进行本机存储的解析校验、上限与名称清理单测 |

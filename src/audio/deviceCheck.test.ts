@@ -20,11 +20,16 @@ describe('device check', () => {
     expect(detector.update(-95, -95)).toBe('right');
   });
 
-  it('builds a diagnostics text without device ids or owner names', () => {
+  it('builds a diagnostics text without device ids or any device label', () => {
     const text = diagnosticsText({ info, latency: { baseMs: 3, outputMs: 10, inputMs: 5 }, channel: '1', hint: 'left', userAgent: 'UA', secure: true });
     expect(text).not.toContain('secret-device-id');
     expect(text).not.toContain('Anna');
-    expect(text).toContain('[name]’s PreSonus interface');
+    expect(text).not.toContain('PreSonus');
+    expect(text).toContain('Device: Audio input');
+    expect(text).toContain('Channels: 2');
+    const custom = diagnosticsText({ info: { ...info, label: 'Yizu Mic' }, latency: { baseMs: 3, outputMs: 10, inputMs: 5 }, channel: 'mix', hint: null, userAgent: 'UA', secure: true });
+    expect(custom).not.toContain('Yizu');
+    expect(redactLabel('Anna’s PreSonus interface')).toBe('[name]’s PreSonus interface');
     expect(text).toContain('Noise suppression: on');
     expect(text).toContain('Auto gain: unknown');
     expect(text).toContain('not measured');

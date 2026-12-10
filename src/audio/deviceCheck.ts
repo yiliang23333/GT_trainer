@@ -48,11 +48,14 @@ export interface DiagnosticsInput {
 
 const yesNo = (value: boolean | null) => value === null ? 'unknown' : value ? 'on' : 'off';
 
-/** Plain-text report for support or the hardware checklist; contains no device ids or personal data. */
+/**
+ * Plain-text report for support or the hardware checklist. Device labels and ids are never included:
+ * users can rename inputs (e.g. after themselves), so redaction cannot guarantee privacy.
+ */
 export function diagnosticsText({ info, latency, channel, hint, userAgent, secure }: DiagnosticsInput): string {
   return [
     'GT Trainer device check',
-    `Device: ${redactLabel(info.label) || '(label hidden by browser)'}`,
+    'Device: Audio input (name omitted for privacy)',
     `Channels: ${info.channels}  Channel used: ${channel}`,
     `Context sample rate: ${info.sampleRate} Hz  Device sample rate: ${info.trackSampleRate ?? 'unknown'}${info.trackSampleRate ? ' Hz' : ''}`,
     `Latency estimate (browser-reported, not measured): base ${latency.baseMs} ms, output ${latency.outputMs} ms, input ${latency.inputMs} ms`,

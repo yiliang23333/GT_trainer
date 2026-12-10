@@ -87,6 +87,26 @@
       "sources": ["https://en.wikipedia.org/wiki/Misirlou"]
     },
     {
+      "id": "symphony-of-destruction", "presetId": "metal-e-phrygian", "title": "Symphony of Destruction", "artist": "Megadeth", "year": 1992,
+      "factKey": "jam.songs.symphonyOfDestruction.fact", "listenKey": "jam.songs.symphonyOfDestruction.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Symphony_of_Destruction"]
+    },
+    {
+      "id": "wherever-i-may-roam", "presetId": "metal-e-phrygian", "title": "Wherever I May Roam", "artist": "Metallica", "year": 1991,
+      "factKey": "jam.songs.whereverIMayRoam.fact", "listenKey": "jam.songs.whereverIMayRoam.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Wherever_I_May_Roam"]
+    },
+    {
+      "id": "remember-tomorrow", "presetId": "metal-e-phrygian", "title": "Remember Tomorrow", "artist": "Iron Maiden", "year": 1980,
+      "factKey": "jam.songs.rememberTomorrow.fact", "listenKey": "jam.songs.rememberTomorrow.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Phrygian_mode", "https://en.wikipedia.org/wiki/Iron_Maiden_(album)"]
+    },
+    {
+      "id": "maiden-voyage", "presetId": "d-dorian-vamp", "title": "Maiden Voyage", "artist": "Herbie Hancock", "year": 1965,
+      "factKey": "jam.songs.maidenVoyage.fact", "listenKey": "jam.songs.maidenVoyage.listen", "versionsNote": true,
+      "sources": ["https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)", "https://en.wikipedia.org/wiki/Dorian_mode"]
+    },
+    {
       "id": "so-what", "presetId": "d-dorian-vamp", "title": "So What", "artist": "Miles Davis", "year": 1959,
       "factKey": "jam.songs.soWhat.fact", "listenKey": "jam.songs.soWhat.listen", "versionsNote": false,
       "sources": ["https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)"]

@@ -98,7 +98,7 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 - 纯理论：`src/theory/jam.ts`（调内级数→和弦符号、移位、大小调切换、小节计时）；节奏型：`src/audio/jamPattern.ts`（各 groove 的鼓/贝斯/comping 事件，纯函数）；内容：`src/content/jam.json`（预设）与 `jamSongs.json`（参考乐曲元数据，带 provenance 与来源 URL）。
 - `src/audio/jamPlayer.ts` 用前瞻调度（可注入时钟与定时器，单测用假上下文）在 `StudioEngine` 的同一 AudioContext 上合成，输出到 `backingGain → destination`，不进入录音/循环总线，所以 Jam 内录音只有吉他干声（录音时关闭 Amp）。重复开始/换进行/改速度先停止并断开已排程的声源，避免叠音与定时器泄漏。
 - `useStudio` 的 `onRelease` 监听在离页/后台/卸载释放时停止并丢弃播放器；Jam 与录音室共用 `studioGuard` 的未保存音频确认。自建进行存 localStorage（`src/storage/jamLibrary.ts`，逐项校验、上限 50），不改 Dexie 版本。
-- 设备检查（`src/ui/DeviceCheck.tsx`、`src/audio/deviceCheck.ts`）读取 `MediaStreamTrack.getSettings()` 与 AudioContext 的 baseLatency/outputLatency，左右声道各一个 Analyser 计算峰值以提示单侧输入；诊断文本不含设备 ID，设备名中的所有格人名被替换。延迟均为浏览器估计，未实测。
+- 设备检查（`src/ui/DeviceCheck.tsx`、`src/audio/deviceCheck.ts`）读取 `MediaStreamTrack.getSettings()` 与 AudioContext 的 baseLatency/outputLatency，左右声道各一个 Analyser 计算峰值以提示单侧输入；诊断文本不含设备 ID 和设备名（统一写“Audio input”及声道数，因设备名可能被用户改成个人名字）；界面上显示的设备名中的所有格人名被替换。延迟均为浏览器估计，未实测。
 
 ## 4. 数据与兼容 / Data & Compatibility
 

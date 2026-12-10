@@ -166,6 +166,22 @@
         "fact": "Wikipedia：旋律在双和声（Hijaz Kar）音阶上下行，它与弗里几亚同样有 ♭2。这是冲浪摇滚，不是金属。",
         "listen": "听根音上方半音（♭2）的张力，与预设里 E 上的 F 同类。"
       },
+      "symphonyOfDestruction": {
+        "fact": "Wikipedia「弗里几亚调式」条目将其列为金属中使用弗里几亚调式的例子（附引用来源）。",
+        "listen": "先用耳朵找出 riff 的主音，再听紧贴其上的半音（♭2）；在 E 弗里几亚预设里就是 E 上的 F。"
+      },
+      "whereverIMayRoam": {
+        "fact": "Wikipedia「弗里几亚调式」条目将其列为摇滚/金属的弗里几亚例子（附引用来源）。",
+        "listen": "听根音上方半音带来的异域色彩；在预设上用低音弦持续音（pedal）做乐句。"
+      },
+      "rememberTomorrow": {
+        "fact": "Wikipedia「弗里几亚调式」条目将 Iron Maiden 1980 年首张专辑中的这首歌列为弗里几亚例子（附引用来源）。",
+        "listen": "把其较暗的段落与预设里 E–F 的移动对比，然后写一句你自己的慢速弗里几亚乐句。"
+      },
+      "maidenVoyage": {
+        "fact": "Wikipedia：开头 vamp 是 D 多利亚上的挂留和弦（也有来源称为混合利底亚）；出自 Hancock 1965 年同名专辑的爵士标准曲。",
+        "listen": "感受一个和弦持续很久的空间；在 D 多利亚预设上弹慢速乐句，落在 D、A 和多利亚 6 音（B）上。"
+      },
       "soWhat": {
         "fact": "Wikipedia：多利亚调式爵士：16 小节 D 多利亚、8 小节 E♭ 多利亚、再 8 小节 D 多利亚。",
         "listen": "D 段落用 D 多利亚预设。"

@@ -166,6 +166,22 @@
         "fact": "Wikipedia: the melody goes up and down the double harmonic (Hijaz Kar) scale, which shares Phrygian’s flat 2nd. It is surf rock, not metal.",
         "listen": "Listen for the half step above the root (♭2): the same tension as F over E in the preset."
       },
+      "symphonyOfDestruction": {
+        "fact": "Wikipedia’s Phrygian mode article lists it as a metal example of the Phrygian mode (with a cited source).",
+        "listen": "Find the riff’s home note by ear, then listen for the half step just above it (♭2); in the E phrygian preset that is F over E."
+      },
+      "whereverIMayRoam": {
+        "fact": "Wikipedia’s Phrygian mode article lists it among rock and metal Phrygian examples (with a cited source).",
+        "listen": "Listen for the exotic colour of the half step above the root; play low-string pedal-note ideas over the preset."
+      },
+      "rememberTomorrow": {
+        "fact": "Wikipedia’s Phrygian mode article lists this song from Iron Maiden’s 1980 debut album as a Phrygian example (with cited sources).",
+        "listen": "Compare its darker sections with the preset’s E–F movement, then write your own slow Phrygian phrase."
+      },
+      "maidenVoyage": {
+        "fact": "Wikipedia: its opening vamp is a sus chord in D Dorian (some sources call it Mixolydian); a jazz standard from Hancock’s 1965 album.",
+        "listen": "Feel how long one chord lasts; on the D Dorian preset, play slow ideas that land on D, A and the Dorian 6th (B)."
+      },
       "soWhat": {
         "fact": "Wikipedia: modal jazz in Dorian: 16 bars of D Dorian, 8 of E♭ Dorian, 8 of D Dorian.",
         "listen": "Use the D Dorian preset for the D sections."
