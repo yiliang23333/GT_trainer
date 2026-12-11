@@ -1,6 +1,7 @@
 {
   "audioBar": {
     "barLabel": "Audio: master volume and practice input",
+    "ampTitle": "Amp / Drive (monitor only)",
     "master": "Master output volume",
     "mute": "Mute all sound",
     "unmute": "Unmute",

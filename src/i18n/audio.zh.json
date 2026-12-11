@@ -1,6 +1,7 @@
 {
   "audioBar": {
     "barLabel": "音频：总音量与练习输入",
+    "ampTitle": "音箱 / 过载（只影响监听）",
     "master": "总输出音量",
     "mute": "静音全部声音",
     "unmute": "取消静音",

@@ -102,7 +102,7 @@ export function AudioBar({ mic, ownInput, showErrors }: { mic: Mic; ownInput: bo
             <button type="button" className="btn" onClick={() => setConfirmMonitor(false)}>{t('library.cancel')}</button>
           </div>}
           <Slider id="audio-monitor-volume" label={t('studio.monitor.volume')} value={mic.monitorVolume} min={0} max={1} step={0.05} display={`${Math.round(mic.monitorVolume * 100)}%`} onChange={mic.setMonitorVolume} />
-          <h3>{t('studio.amp.title')}</h3>
+          <h3>{t('audioBar.ampTitle')}</h3>
           <AmpControls idPrefix="global-amp" amp={settings.amp} onChange={(amp, preset) => updateAudioSettings(value => ({ ...value, amp, ampPreset: preset === undefined ? value.ampPreset : preset }))} />
           <p className="hint">{t('audioBar.outputHint')}</p>
         </div>

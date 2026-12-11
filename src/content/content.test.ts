@@ -30,6 +30,13 @@ describe('bundled content and translations', () => {
     expect([...enKeys].filter(key => !zhKeys.has(key))).toEqual([]);
   });
 
+  it('has no text corrupted by a lossy encoding (runs of ? or U+FFFD)', () => {
+    const strings = (value: unknown): string[] => typeof value === 'string' ? [value]
+      : typeof value === 'object' && value !== null ? Object.values(value).flatMap(strings) : [];
+    const all = [zh, zhModules, studioZh, jamZh, audioZh, songsZh, en, enModules, studioEn, jamEn, audioEn, songsEn].flatMap(strings);
+    expect(all.filter(text => /\?{3}|\uFFFD/.test(text))).toEqual([]);
+  });
+
   it('has translated names for every scale and style', () => {
     for (const id of SCALE_IDS) expect(zhKeys.has(`content.scales.${id}`)).toBe(true);
     for (const guide of styleGuides) {

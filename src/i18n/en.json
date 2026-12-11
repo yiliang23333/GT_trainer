@@ -84,7 +84,7 @@
     "tunedLabel": "Strings in tune: {{count}}/6",
     "tunedCount": "{{count}}/6 strings in tune. Start practising when ready.",
     "done": "Tuned — start practice",
-    "held": "Sound stopped � showing the last reading. Turn the peg, then pluck again."
+    "held": "Sound stopped — showing the last reading. Turn the peg, then pluck again."
   },
   "footer": "Tap mode needs no microphone. Listening mode analyses the dry signal on this device only: nothing is recorded or uploaded. Enharmonic notes: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb.",
   "footerStudio": "The Studio uses an input device only after you tap “Open input”. You start every recording and loop yourself. Finished takes are saved to this device’s library automatically; a loop is saved when you save a mix snapshot. Nothing is uploaded. The browser may clear site data, so export important recordings as WAV.",

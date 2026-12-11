@@ -24,7 +24,7 @@
       "load": "This song can't be opened; the browser may have cleared its files."
     },
     "large": "Decoded audio uses a lot of memory; a phone may slow down or reload the page. A computer (Mac) is recommended.",
-    "storage": "Stems on this device: {{count}} songs, {{songs}} MB.",
+    "storage": "Songs saved on this device: {{count}} ({{songs}} MB).",
     "storageQuota": "This site uses {{usage}} MB of about {{quota}} MB available (browser estimate).",
     "deleteConfirm": "Delete “{{name}}” and all its audio files? This can't be undone.",
     "saveFailed": "Settings were not saved on this device (storage error); you can keep using them for now.",
