@@ -1,0 +1,80 @@
+{
+  "provenance": {
+    "checkedAt": "2026-12-12",
+    "method": "Licence, author, year, BPM and key were read from each ccMixter page and the ccMixter API (api/query?f=json&ids=28495,65897,28658). The ZIPs were downloaded from the page's own download link and transcoded with ffmpeg: mono, 44.1 kHz, 96 kbps MP3, trimmed to the last audible note with a 0.5 s fade; some non-practice parts were summed into one track (see 'mergedFrom'). These are modified copies, not the original files.",
+    "analysis": "Bar-1 offset and chord charts are estimates from the stems: a beat-grid fit on the drum stem (the fit peaks at the page BPM), the drums' entry point, and per-bar bass pitch plus chroma. Where the harmony could not be put into the one-chord-per-bar chart, the chart is left blank.",
+    "substitution": "The coordinator's third pick, brad sucks 'Total Breakdown' (ccMixter 16636), downloads from ccmixtermedia.org, whose host did not resolve during preparation, so it was replaced by another instrumental CC rock stem set by Admiral Bob (28658)."
+  },
+  "songs": [
+    {
+      "id": "admiralbob-slow-blues-cm",
+      "title": "Slow Blues Backing Track in Cm",
+      "author": "Admiral Bob",
+      "year": 2010,
+      "url": "https://ccmixter.org/files/admiralbob77/28495",
+      "license": { "name": "CC BY 3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+      "style": "blues",
+      "tonic": "C",
+      "mode": "minor",
+      "bpm": 55,
+      "beatsPerBar": 4,
+      "duration": 281.5,
+      "stems": [
+        { "file": "bass.mp3", "name": "Bass", "role": "bass", "muted": false, "bytes": 3379135, "mergedFrom": ["bass.mp3"] },
+        { "file": "drums-rhodes.mp3", "name": "Drums + Rhodes", "role": "drums", "muted": false, "bytes": 3379143, "mergedFrom": ["drums.mp3", "Rhodes.mp3"] },
+        { "file": "lead-guitar.mp3", "name": "Lead guitar", "role": "guitar", "muted": true, "bytes": 3379142, "mergedFrom": ["leadguitar.mp3"] },
+        { "file": "rhythm-guitar.mp3", "name": "Rhythm guitar", "role": "guitar", "muted": true, "bytes": 3379144, "mergedFrom": ["rguitar.mp3"] }
+      ],
+      "estimate": {
+        "offset": 8.73,
+        "chart": ["i", "i", "i", "i", "iv", "iv", "i", "i", "v", "v", "i", "i"],
+        "repeat": true
+      }
+    },
+    {
+      "id": "admiralbob-vocalist-sting-operation",
+      "title": "Vocalist Sting Operation",
+      "author": "Admiral Bob",
+      "year": 2022,
+      "url": "https://ccmixter.org/files/admiralbob77/65897",
+      "license": { "name": "CC BY 3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+      "style": "rock",
+      "tonic": "A",
+      "mode": "major",
+      "bpm": 79,
+      "beatsPerBar": 4,
+      "duration": 219,
+      "stems": [
+        { "file": "bass.mp3", "name": "Bass", "role": "bass", "muted": false, "bytes": 2629206, "mergedFrom": ["bass.mp3"] },
+        { "file": "drums.mp3", "name": "Drums", "role": "drums", "muted": false, "bytes": 2629207, "mergedFrom": ["drums.mp3"] },
+        { "file": "keys-organ-rhodes.mp3", "name": "Organ + Rhodes", "role": "keys", "muted": false, "bytes": 2629219, "mergedFrom": ["organ.mp3", "rhodes.mp3"] },
+        { "file": "lead-guitar.mp3", "name": "Lead guitar", "role": "guitar", "muted": true, "bytes": 2629213, "mergedFrom": ["lead guitar.mp3"] },
+        { "file": "rhythm-guitar.mp3", "name": "Rhythm guitar", "role": "guitar", "muted": true, "bytes": 2629215, "mergedFrom": ["rhythm guitar.mp3"] }
+      ],
+      "estimate": { "offset": 0, "chart": null, "repeat": true }
+    },
+    {
+      "id": "admiralbob-chardonnay-2007",
+      "title": "Chardonnay 2007 (A good year)",
+      "author": "Admiral Bob",
+      "featuring": "Mind Map That!",
+      "year": 2010,
+      "url": "https://ccmixter.org/files/admiralbob77/28658",
+      "license": { "name": "CC BY-NC 3.0", "url": "https://creativecommons.org/licenses/by-nc/3.0/" },
+      "style": "rock",
+      "tonic": "E",
+      "mode": "minor",
+      "keyEstimated": true,
+      "bpm": 105,
+      "beatsPerBar": 4,
+      "duration": 161,
+      "stems": [
+        { "file": "bass.mp3", "name": "Bass", "role": "bass", "muted": false, "bytes": 1933031, "mergedFrom": ["bass.mp3"] },
+        { "file": "drums.mp3", "name": "Drums", "role": "drums", "muted": false, "bytes": 1933032, "mergedFrom": ["drums.mp3"] },
+        { "file": "guitar.mp3", "name": "Guitar", "role": "guitar", "muted": true, "bytes": 1933033, "mergedFrom": ["guitar.mp3"] },
+        { "file": "wailing-guitar.mp3", "name": "Wailing guitar", "role": "guitar", "muted": true, "bytes": 1933041, "mergedFrom": ["wailingguitar.mp3"] }
+      ],
+      "estimate": { "offset": 2.29, "chart": null, "repeat": true }
+    }
+  ]
+}

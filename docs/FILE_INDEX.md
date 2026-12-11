@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12-11（本地候选：全局音频栏/总音量/Amp 预设/调音保留、我的分轨与来源清单、ADR-0003/0004；未发布）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-11（本地候选：全局音频栏/总音量/Amp 预设/调音保留、我的分轨与来源清单、内置 CC 练习曲、ADR-0003/0004/0005；未发布）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **183 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **203 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -211,5 +211,25 @@
 | [src/ui/songs.css](../src/ui/songs.css) | 我的分轨页样式 |
 | [tests/audio.spec.ts](../tests/audio.spec.ts) | E2E：所选输入跨页用于检测/记忆/回退、总音量持久与作用、Amp 预设 |
 | [tests/songs.spec.ts](../tests/songs.spec.ts) | E2E：ccMixter 命名合成 ZIP 导入、静音独奏同步、鼓组对齐、A–B、删除、v2→v3 迁移 |
+| [docs/decisions/ADR-0005-builtin-cc-stems.md](decisions/ADR-0005-builtin-cc-stems.md) | ADR：只内置协议允许转载的 CC 分轨（3 首），署名/改动/协议、按需加载不预缓存、分析估计与内存 |
+| [public/stems/admiralbob-chardonnay-2007/ATTRIBUTION.txt](../public/stems/admiralbob-chardonnay-2007/ATTRIBUTION.txt) | 内置练习曲 Chardonnay 2007（CC BY-NC 3.0） 的署名、原页面、协议与改动说明；音频不属于项目代码许可 |
+| [public/stems/admiralbob-chardonnay-2007/bass.mp3](../public/stems/admiralbob-chardonnay-2007/bass.mp3) | 内置练习曲 Chardonnay 2007（CC BY-NC 3.0） 的 bass 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-chardonnay-2007/drums.mp3](../public/stems/admiralbob-chardonnay-2007/drums.mp3) | 内置练习曲 Chardonnay 2007（CC BY-NC 3.0） 的 drums 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-chardonnay-2007/guitar.mp3](../public/stems/admiralbob-chardonnay-2007/guitar.mp3) | 内置练习曲 Chardonnay 2007（CC BY-NC 3.0） 的 guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-chardonnay-2007/wailing-guitar.mp3](../public/stems/admiralbob-chardonnay-2007/wailing-guitar.mp3) | 内置练习曲 Chardonnay 2007（CC BY-NC 3.0） 的 wailing-guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-slow-blues-cm/ATTRIBUTION.txt](../public/stems/admiralbob-slow-blues-cm/ATTRIBUTION.txt) | 内置练习曲 Slow Blues Backing Track in Cm（CC BY 3.0） 的署名、原页面、协议与改动说明；音频不属于项目代码许可 |
+| [public/stems/admiralbob-slow-blues-cm/bass.mp3](../public/stems/admiralbob-slow-blues-cm/bass.mp3) | 内置练习曲 Slow Blues Backing Track in Cm（CC BY 3.0） 的 bass 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-slow-blues-cm/drums-rhodes.mp3](../public/stems/admiralbob-slow-blues-cm/drums-rhodes.mp3) | 内置练习曲 Slow Blues Backing Track in Cm（CC BY 3.0） 的 drums-rhodes 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-slow-blues-cm/lead-guitar.mp3](../public/stems/admiralbob-slow-blues-cm/lead-guitar.mp3) | 内置练习曲 Slow Blues Backing Track in Cm（CC BY 3.0） 的 lead-guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-slow-blues-cm/rhythm-guitar.mp3](../public/stems/admiralbob-slow-blues-cm/rhythm-guitar.mp3) | 内置练习曲 Slow Blues Backing Track in Cm（CC BY 3.0） 的 rhythm-guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-vocalist-sting-operation/ATTRIBUTION.txt](../public/stems/admiralbob-vocalist-sting-operation/ATTRIBUTION.txt) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的署名、原页面、协议与改动说明；音频不属于项目代码许可 |
+| [public/stems/admiralbob-vocalist-sting-operation/bass.mp3](../public/stems/admiralbob-vocalist-sting-operation/bass.mp3) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的 bass 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-vocalist-sting-operation/drums.mp3](../public/stems/admiralbob-vocalist-sting-operation/drums.mp3) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的 drums 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-vocalist-sting-operation/keys-organ-rhodes.mp3](../public/stems/admiralbob-vocalist-sting-operation/keys-organ-rhodes.mp3) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的 keys-organ-rhodes 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-vocalist-sting-operation/lead-guitar.mp3](../public/stems/admiralbob-vocalist-sting-operation/lead-guitar.mp3) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的 lead-guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [public/stems/admiralbob-vocalist-sting-operation/rhythm-guitar.mp3](../public/stems/admiralbob-vocalist-sting-operation/rhythm-guitar.mp3) | 内置练习曲 Vocalist Sting Operation（CC BY 3.0） 的 rhythm-guitar 分轨（单声道 96 kbps 转码，见 ATTRIBUTION） |
+| [src/content/builtinStems.json](../src/content/builtinStems.json) | 内置 CC 练习曲目录：署名/协议/原页面、风格/调/BPM、各轨文件/角色/默认静音/大小、分析估计的起点与和弦谱及来源说明 |
+| [src/content/builtinStems.test.ts](../src/content/builtinStems.test.ts) | 内置练习曲单测：协议白名单（拒绝 ND）、署名字段、磁盘文件大小、ATTRIBUTION 内容、和弦谱合法 |
+| [src/content/builtinStems.ts](../src/content/builtinStems.ts) | 内置练习曲类型与校验（只允许 CC BY/BY-SA/BY-NC/BY-NC-SA）、NC 判断、按 id 查找与总下载大小 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

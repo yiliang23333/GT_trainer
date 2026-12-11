@@ -1,0 +1,12 @@
+"Vocalist Sting Operation" by Admiral Bob (2022)
+Source page: https://ccmixter.org/files/admiralbob77/65897
+Licence: CC BY 3.0 - https://creativecommons.org/licenses/by/3.0/
+
+Modifications: the original stems from the download on the page above were
+transcoded to mono 44.1 kHz 96 kbps MP3 with ffmpeg and trimmed to the last
+audible note with a 0.5 s fade-out. "organ.mp3" and "rhodes.mp3" were summed into "keys-organ-rhodes.mp3"; the __MACOSX folder was dropped. These are NOT the original files.
+
+This audio is NOT covered by the GT Trainer project's code licence (the
+repository currently has no licence file at all). It is used under the
+Creative Commons licence named above; the full legal code is at the licence
+URL. No warranties are given by the licensor or by this project.

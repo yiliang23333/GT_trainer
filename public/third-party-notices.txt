@@ -3,6 +3,27 @@ GT Trainer - third-party notices
 
 The built web app includes the following third-party components.
 
+Built-in practice audio (stems)
+-------------------------------
+The audio in stems/<id>/ is NOT covered by any licence of the project code. Each
+set is a Creative Commons work used under its own licence and was modified
+(transcoded to mono 96 kbps MP3, trimmed with a short fade, some keyboard parts
+mixed together). Full credits, original pages and changes: stems/<id>/ATTRIBUTION.txt
+
+- "Slow Blues Backing Track in Cm" by Admiral Bob (2010), CC BY 3.0
+  https://ccmixter.org/files/admiralbob77/28495
+  https://creativecommons.org/licenses/by/3.0/
+- "Vocalist Sting Operation" by Admiral Bob (2022), CC BY 3.0
+  https://ccmixter.org/files/admiralbob77/65897
+  https://creativecommons.org/licenses/by/3.0/
+- "Chardonnay 2007 (A good year)" by Admiral Bob feat. Mind Map That! (2010),
+  CC BY-NC 3.0 (non-commercial use only)
+  https://ccmixter.org/files/admiralbob77/28658
+  https://creativecommons.org/licenses/by-nc/3.0/
+
+Software components
+-------------------
+
 1. alphaTab 1.9.0 (@coderline/alphatab) - Mozilla Public License 2.0
    Used unmodified, only to render guitar tablature (its player/synthesizer is not used).
    Source code: https://github.com/CoderLine/alphaTab (tag v1.9.0) and https://www.npmjs.com/package/@coderline/alphatab/v/1.9.0

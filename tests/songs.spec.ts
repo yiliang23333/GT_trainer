@@ -238,3 +238,103 @@ test('keeps version-2 attempts and recordings when the database adds the song ta
   await page.goto('./#/studio');
   await expect(page.getByTestId('library-item')).toContainText('Old take');
 });
+
+test('built-in CC song: downloads on tap with retry, starts with guitars muted, credits NC licence, works offline, delete and reload', async ({ page }) => {
+  let requests = 0;
+  let failFirst = true;
+  await page.route('**/stems/admiralbob-chardonnay-2007/*.mp3', async route => {
+    requests++;
+    if (failFirst) { failFirst = false; await route.abort('internetdisconnected'); return; }
+    await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from(wav(4, 220)) });
+  });
+  await page.goto('./#/songs');
+  const item = page.locator('[data-testid="builtin-song"][data-id="admiralbob-chardonnay-2007"]');
+  await expect(page.getByTestId('builtin-song')).toHaveCount(3);
+  await expect(item.getByTestId('builtin-nc')).toBeVisible();
+  await expect(item.getByRole('link', { name: 'CC BY-NC 3.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/3.0/');
+  await expect(item.getByRole('link', { name: /原页面|Original page/ })).toHaveAttribute('rel', 'noopener noreferrer');
+
+  await item.getByTestId('builtin-load').click();
+  await expect(item.getByTestId('builtin-failed')).toBeVisible();
+  await expect(item).toHaveAttribute('data-stored', 'false');
+  await item.getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Chardonnay 2007 (A good year)', { timeout: 20000 });
+  await expect(item).toHaveAttribute('data-stored', 'true');
+  // Built-ins are kept apart from the user's own imports.
+  await expect(page.getByTestId('song-item')).toHaveCount(0);
+
+  const rows = page.getByTestId('stem-row');
+  expect(await rows.evaluateAll(items => items.map(row => [row.getAttribute('data-role'), row.getAttribute('data-muted')]))).toEqual([
+    ['bass', 'false'], ['drums', 'false'], ['guitar', 'true'], ['guitar', 'true']
+  ]);
+  await expect(page.getByTestId('song-bpm')).toHaveValue('105');
+  await expect(page.getByTestId('song-offset')).toHaveValue('2.29');
+  await expect(page.getByTestId('builtin-estimate')).toBeVisible();
+  await expect(page.getByTestId('song-attribution')).toContainText('Admiral Bob feat. Mind Map That!');
+  await expect(page.getByTestId('song-nc')).toBeVisible();
+
+  // Mute guitar and bass together, then bring a guitar back on its own.
+  await page.getByTestId('mute-guitar-bass').click();
+  await expect(rows.nth(0)).toHaveAttribute('data-muted', 'true');
+  await page.getByTestId('stem-mute-2').click();
+  await expect(rows.nth(2)).toHaveAttribute('data-muted', 'false');
+
+  await page.getByTestId('count-in').uncheck();
+  await page.getByTestId('song-play').click();
+  await expect.poll(() => page.evaluate(() => window.songProbe.stems.length)).toBe(4);
+  await page.getByTestId('song-stop').click();
+
+  // Offline: the saved copy opens without the network, and a second tap does not download again.
+  const before = requests;
+  await page.unroute('**/stems/admiralbob-chardonnay-2007/*.mp3');
+  await page.route('**/stems/**', route => route.abort('internetdisconnected'));
+  await page.reload();
+  await item.getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Chardonnay 2007 (A good year)', { timeout: 20000 });
+  await expect(rows.nth(2)).toHaveAttribute('data-muted', 'false');
+  expect(requests).toBe(before);
+
+  page.once('dialog', dialog => void dialog.accept());
+  await item.getByTestId('builtin-delete').click();
+  await expect(item).toHaveAttribute('data-stored', 'false');
+  await expect(page.getByTestId('song-name')).toHaveCount(0);
+
+  await page.unroute('**/stems/**');
+  await page.route('**/stems/admiralbob-chardonnay-2007/*.mp3', route => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from(wav(4, 220)) }));
+  await item.getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Chardonnay 2007 (A good year)', { timeout: 20000 });
+  await expect(rows.nth(2)).toHaveAttribute('data-muted', 'true');
+});
+
+test('switching built-in songs lets go of the previous song’s decoded audio before decoding the next', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'needs a forced GC through CDP');
+  const cdp = await context.newCDPSession(page);
+  await page.exposeFunction('forceGc', () => cdp.send('HeapProfiler.collectGarbage'));
+  await page.addInitScript(() => {
+    const probe = { refs: [] as { ref: WeakRef<AudioBuffer>; duration: number }[], oldAlive: -1 };
+    (window as unknown as { gcProbe: typeof probe }).gcProbe = probe;
+    const decode = OfflineAudioContext.prototype.decodeAudioData;
+    OfflineAudioContext.prototype.decodeAudioData = async function (this: OfflineAudioContext, data: ArrayBuffer) {
+      const buffer = await decode.call(this, data);
+      // At the first stem of the second song, count how many of the first song's buffers are still reachable.
+      if (Math.round(buffer.duration) === 3 && probe.oldAlive < 0) {
+        await (window as unknown as { forceGc: () => Promise<void> }).forceGc();
+        probe.oldAlive = probe.refs.filter(item => item.duration > 5 && item.ref.deref()).length;
+      }
+      probe.refs.push({ ref: new WeakRef(buffer), duration: buffer.duration });
+      return buffer;
+    };
+  });
+  await page.route('**/stems/admiralbob-chardonnay-2007/*.mp3', route => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from(wav(6, 220)) }));
+  await page.route('**/stems/admiralbob-vocalist-sting-operation/*.mp3', route => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from(wav(3, 330)) }));
+  await page.goto('./#/songs');
+  await page.locator('[data-testid="builtin-song"][data-id="admiralbob-chardonnay-2007"]').getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Chardonnay 2007 (A good year)', { timeout: 20000 });
+  await page.getByTestId('count-in').uncheck();
+  await page.getByTestId('song-play').click();
+  await expect.poll(() => page.evaluate(() => window.songProbe.stems.length)).toBe(4);
+  await page.getByTestId('song-stop').click();
+  await page.locator('[data-testid="builtin-song"][data-id="admiralbob-vocalist-sting-operation"]').getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation', { timeout: 20000 });
+  expect(await page.evaluate(() => (window as unknown as { gcProbe: { oldAlive: number } }).gcProbe.oldAlive)).toBe(0);
+});

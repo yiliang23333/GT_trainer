@@ -12,7 +12,7 @@
       "sourceHint": "If the files come from a public page, enter the source and licence so the credit is shown while playing. Without them the files are “my file”; only when the imported files exactly match one entry in the list below are you asked whether to credit it, and nothing is shown until you confirm.",
       "field": { "title": "Title", "author": "Author", "url": "Source page (https)", "license": "Licence name", "licenseUrl": "Licence link (https)" }
     },
-    "busy": { "reading": "Reading files…", "decoding": "Decoding audio (phones use mono 22.05 kHz to save memory)…", "saving": "Saving on this device…", "loading": "Opening…" },
+    "busy": { "reading": "Reading files…", "decoding": "Decoding audio (phones use mono 22.05 kHz to save memory)…", "saving": "Saving on this device…", "loading": "Opening…", "downloading": "Downloading built-in stems…" },
     "problem": {
       "noAudio": "No usable audio files were found.",
       "zip": "This ZIP file could not be read.",
@@ -86,6 +86,35 @@
       "toggle": "Generated drums",
       "volume": "Drum volume",
       "hint": "Drums follow the chart: they play only on bars with a chord, with a stronger kick where the chord changes."
+    },
+    "builtin": {
+      "title": "Built-in practice songs",
+      "intro": "Three Creative Commons stem sets that ship with the app. They download only when you tap (about 8–14 MB) and are then kept on this device for offline use. Guitars start muted while bass and drums play; every track can be turned back on.",
+      "meta": "{{style}} · {{key}} · {{bpm}} BPM · {{duration}} · {{size}} MB",
+      "keyEstimated": "{{key}} (estimate)",
+      "tracks": "Tracks: {{list}}",
+      "page": "Original page",
+      "ncShort": "Non-commercial only (NC)",
+      "nc": "This song is CC BY-NC 3.0: non-commercial use only. Do not use the audio, or anything you make with it, commercially.",
+      "saved": "Saved on this device, works offline",
+      "load": "Download and open ({{size}} MB)",
+      "retry": "Retry download",
+      "open": "Open",
+      "delete": "Delete local copy",
+      "downloading": "Downloading {{done}} / {{total}} MB…",
+      "failed": "Download failed (offline or the connection dropped). Nothing was saved. You can retry.",
+      "modified": "This audio was transcoded to mono 96 kbps MP3 with the trailing silence trimmed, and some non-practice parts were summed into one track. These are not the original files. The audio is not covered by the project’s code licence; each song is licensed under the CC licence shown. Full credits and changes are on the original page and in ATTRIBUTION.txt in the stems folder.",
+      "estimate": "The bar-1 start and the chord chart were estimated automatically from the stems. They may be wrong and you can edit them.",
+      "chartBlank": "This song’s harmony does not fit a one-chord-per-bar chart, so the chart is left blank; fill it in yourself if you like. The bar-1 start was estimated automatically from the stems and may be wrong.",
+      "style": {
+        "blues": "Slow blues",
+        "rock": "Rock"
+      },
+      "note": {
+        "admiralbob-slow-blues-cm": "Slow blues in C minor at 55 BPM, good for minor pentatonic and bends. From the bass roots it is estimated as a 12-bar minor blues i–iv–i–v (5 choruses plus an ending); the quality of the v chord in bars 9–10 (Gm or G7) could not be confirmed, so check it by ear. Bar 1 is set where the drums come in (about 8.7 s); before that is a bass pickup. The author asks that you credit him with a link to the original page, and that the track is never registered with YouTube Content ID or similar fingerprinting.",
+        "admiralbob-vocalist-sting-operation": "Southern rock in A at 79 BPM (as stated on the source page). The bass and rhythm guitar seem to alternate between A and D–G over two bars (G is outside A major, and the change falls mid-bar); try A minor pentatonic or A Mixolydian and check by ear.",
+        "admiralbob-chardonnay-2007": "Instrumental rock at 105 BPM (as stated on the source page), featuring Mind Map That!. The page gives no key: the bass riff moves around E–G–A–G, so E minor pentatonic is our estimate from the bass. Bar 1 is set where the drums come in (about 2.3 s)."
+      }
     },
     "kind": { "stems": "Public stems", "library": "Stem library", "paid": "Paid re-recorded backing", "tool": "External separation tool" },
     "sources": {

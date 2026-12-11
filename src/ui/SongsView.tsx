@@ -8,6 +8,7 @@ import {
   PHONE_DECODE_RATE, SONG_METERS, STEM_ROLES, stemGains, stemTitle, tapTempo, type ChartBar, type LoopRange, type StemRole
 } from '../audio/stems';
 import { formatSeconds } from '../audio/studioDsp';
+import { BUILTIN_SONGS, builtinBytes, findBuiltin, isNonCommercial, type BuiltinSong } from '../content/builtinStems';
 import { matchStemSource, STEM_SOURCES, type StemSource } from '../content/stemSources';
 import { deleteSong, listSongs, loadSongFiles, reportStorageError, saveSong, SONGS_EVENT, storageProblem, updateSong, type SongMeta, type SongSource } from '../storage/db';
 import { diatonicNumerals, jamChords } from '../theory/jam';
@@ -18,7 +19,8 @@ import './songs.css';
 
 interface ImportedFile { name: string; type: string; data: ArrayBuffer }
 type Problem = 'noAudio' | 'decode' | 'tooLarge' | 'zip' | 'quota' | 'unavailable' | 'failed' | 'load';
-interface Loaded { id: number; buffers: AudioBuffer[]; bytes: number }
+/** Only plain numbers: the AudioBuffers live in the player alone, so stale React state can't keep a song's PCM alive. */
+interface Loaded { id: number; duration: number; bytes: number }
 
 const isPhone = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 const mb = (bytes: number) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0);
@@ -53,6 +55,29 @@ const toSongSource = (source: StemSource): SongSource | null => source.license
   ? { catalogId: source.id, title: source.title, author: source.author, url: source.url, license: source.license.name, licenseUrl: source.license.url }
   : null;
 
+const builtinAuthor = (entry: BuiltinSong) => entry.featuring ? `${entry.author} feat. ${entry.featuring}` : entry.author;
+
+/** Downloads one bundled file from this site, reporting bytes as they arrive. */
+async function fetchWithProgress(url: string, signal: AbortSignal, onBytes: (bytes: number) => void): Promise<ArrayBuffer> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.body) { const data = await response.arrayBuffer(); onBytes(data.byteLength); return data; }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.byteLength;
+    onBytes(value.byteLength);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) { out.set(chunk, at); at += chunk.byteLength; }
+  return out.buffer;
+}
+
 /**
  * Practise along with the user's own stems: they import files they have the right to use (a ZIP or
  * several audio files); everything stays in this browser. Guitar and bass stems can be muted in one tap.
@@ -62,7 +87,10 @@ export function SongsView() {
   const [songs, setSongs] = useState<SongMeta[]>([]);
   const [song, setSong] = useState<SongMeta | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [busy, setBusy] = useState<'reading' | 'decoding' | 'saving' | 'loading' | null>(null);
+  const [busy, setBusy] = useState<'reading' | 'decoding' | 'saving' | 'loading' | 'downloading' | null>(null);
+  const [download, setDownload] = useState<{ id: string; done: number; total: number } | null>(null);
+  const [downloadFailed, setDownloadFailed] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [warning, setWarning] = useState<'large' | null>(null);
   const [singleMix, setSingleMix] = useState(false);
@@ -111,6 +139,8 @@ export function SongsView() {
   /** Releases all audio: on leaving the module, going to the background or closing the page. */
   const release = useCallback(() => {
     generation.current++;
+    abortRef.current?.abort();
+    abortRef.current = null;
     playerRef.current?.dispose();
     playerRef.current = null;
     const context = contextRef.current;
@@ -142,6 +172,18 @@ export function SongsView() {
     updateSong(id, changes).then(() => setSaveFailed(false)).catch(error => { reportStorageError('song', error); if (mounted.current) setSaveFailed(true); });
   }, []);
 
+  /**
+   * Lets go of the open song's decoded audio before another one is decoded, so a phone never holds two
+   * songs' PCM at once. Nothing stored is deleted.
+   */
+  const closeCurrent = useCallback(() => {
+    playerRef.current?.stop();
+    playerRef.current?.setBuffers([]);
+    setLoaded(null);
+    setSong(null);
+    setPlaying(false);
+  }, []);
+
   const decodeAll = useCallback(async (files: readonly ImportedFile[], token: number): Promise<{ buffers: AudioBuffer[]; bytes: number } | null> => {
     const context = ensureContext();
     const phone = isPhone();
@@ -165,7 +207,7 @@ export function SongsView() {
     player.setBuffers(buffers);
     player.setGains(stemGains(meta.stems));
     player.setDrums(drums, drumVolume);
-    setLoaded({ id: meta.id, buffers, bytes });
+    setLoaded({ id: meta.id, duration: buffers.reduce((max, buffer) => Math.max(max, buffer.duration), 0), bytes });
     setSong(meta);
     setCursor(0);
     setPosition(0);
@@ -187,6 +229,7 @@ export function SongsView() {
       if (token !== generation.current) return;
       if (files.length === 0) { setProblem('noAudio'); return; }
       setBusy('decoding');
+      closeCurrent();
       let decoded: { buffers: AudioBuffer[]; bytes: number } | null;
       try { decoded = await decodeAll(files, token); } catch { setProblem('decode'); return; }
       if (!decoded) return;
@@ -231,10 +274,10 @@ export function SongsView() {
 
   const onOpen = async (meta: SongMeta) => {
     const token = ++generation.current;
-    playerRef.current?.stop();
-    setPlaying(false);
+    closeCurrent();
     setProblem(null);
     setWarning(null);
+    setDownloadFailed(null);
     setBusy('loading');
     try {
       const files = await loadSongFiles(meta.id);
@@ -246,6 +289,74 @@ export function SongsView() {
       if (token === generation.current) setProblem('load');
     } finally {
       if (token === generation.current) setBusy(null);
+    }
+  };
+
+  /** Opens a bundled song, downloading it from this site the first time. A second tap opens the saved copy. */
+  const onBuiltin = async (entry: BuiltinSong) => {
+    const stored = songs.find(item => item.builtinId === entry.id);
+    if (stored) { await onOpen(stored); return; }
+    const token = ++generation.current;
+    closeCurrent();
+    setProblem(null);
+    setWarning(null);
+    setDownloadFailed(null);
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+    const total = builtinBytes(entry);
+    setDownload({ id: entry.id, done: 0, total });
+    setBusy('downloading');
+    try {
+      const again = (await listSongs()).find(item => item.builtinId === entry.id);
+      if (again) { setBusy(null); setDownload(null); await onOpen(again); return; }
+      let done = 0;
+      const files: ImportedFile[] = [];
+      try {
+        for (const stem of entry.stems) {
+          const data = await fetchWithProgress(`${import.meta.env.BASE_URL}stems/${entry.id}/${stem.file}`, controller.signal, bytes => {
+            done += bytes;
+            if (token === generation.current) setDownload({ id: entry.id, done, total });
+          });
+          if (token !== generation.current) return;
+          files.push({ name: stem.file, type: 'audio/mpeg', data });
+        }
+      } catch {
+        if (token === generation.current) setDownloadFailed(entry.id);
+        return;
+      }
+      setBusy('decoding');
+      let decoded: { buffers: AudioBuffer[]; bytes: number } | null;
+      try { decoded = await decodeAll(files, token); } catch { if (token === generation.current) setProblem('decode'); return; }
+      if (!decoded || token !== generation.current) return;
+      const meta: Omit<SongMeta, 'id'> = {
+        name: entry.title,
+        createdAt: Date.now(),
+        bytes: files.reduce((sum, file) => sum + file.data.byteLength, 0),
+        stems: entry.stems.map((stem, index) => ({ name: stem.name, role: stem.role, volume: 0.8, muted: stem.muted, solo: false, bytes: files[index]!.data.byteLength })),
+        bpm: entry.bpm,
+        beatsPerBar: entry.beatsPerBar,
+        offset: entry.estimate.offset,
+        tonic: entry.tonic,
+        mode: entry.mode,
+        voicing: 'triad',
+        chart: entry.estimate.chart ? [...entry.estimate.chart] : [null, null, null, null],
+        repeat: entry.estimate.repeat,
+        source: { catalogId: entry.id, title: entry.title, author: builtinAuthor(entry), url: entry.url, license: entry.license.name, licenseUrl: entry.license.url },
+        builtinId: entry.id
+      };
+      setBusy('saving');
+      let id: number;
+      try { id = await saveSong(meta, files); } catch (error) {
+        reportStorageError('song', error);
+        if (token === generation.current) setProblem(storageProblem(error));
+        return;
+      }
+      if (token !== generation.current || !mounted.current) return;
+      open({ ...meta, id }, decoded.buffers, decoded.bytes);
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      if (token === generation.current) { setBusy(null); setDownload(null); }
     }
   };
 
@@ -314,7 +425,7 @@ export function SongsView() {
     }
   };
 
-  const duration = loaded?.buffers.reduce((max, buffer) => Math.max(max, buffer.duration), 0) ?? 0;
+  const duration = loaded?.duration ?? 0;
   const timing = song ? { bpm: song.bpm, beatsPerBar: song.beatsPerBar, offset: song.offset } : null;
   const place = timing ? barAt(position, timing) : { bar: -1, beat: 0 };
   const chordNow = song ? currentAndNext(song.chart, place.bar, song.repeat) : null;
@@ -323,6 +434,8 @@ export function SongsView() {
   const guitarBass = guitarAndBass(roles);
   const guitarBassMuted = guitarBass.length > 0 && guitarBass.every(index => song?.stems[index]?.muted);
   const totalBytes = useMemo(() => songs.reduce((sum, item) => sum + item.bytes, 0), [songs]);
+  const ownSongs = useMemo(() => songs.filter(item => !item.builtinId), [songs]);
+  const builtin = findBuiltin(song?.builtinId);
 
   const setStem = (index: number, change: Partial<SongMeta['stems'][number]>) => {
     if (!song) return;
@@ -354,6 +467,53 @@ export function SongsView() {
         <p className="notice" data-testid="songs-privacy">{t('songs.privacy')}</p>
       </header>
 
+      <section className="panel builtin-songs" aria-labelledby="builtin-title" data-testid="builtin-songs">
+        <h2 id="builtin-title">{t('songs.builtin.title')}</h2>
+        <p>{t('songs.builtin.intro')}</p>
+        <ul className="song-list builtin-list">
+          {BUILTIN_SONGS.map(entry => {
+            const stored = songs.find(item => item.builtinId === entry.id);
+            const size = mb(builtinBytes(entry));
+            const key = `${entry.tonic} ${t(`jam.mode.${entry.mode}`)}`;
+            const active = download?.id === entry.id ? download : null;
+            return (
+              <li key={entry.id} data-testid="builtin-song" data-id={entry.id} data-stored={stored ? 'true' : 'false'} aria-current={song?.builtinId === entry.id ? 'true' : undefined}>
+                <div className="builtin-info">
+                  <b>{entry.title}</b>
+                  <small>{builtinAuthor(entry)} · {entry.year}</small>
+                  <small data-testid="builtin-meta">{t('songs.builtin.meta', {
+                    style: t(`songs.builtin.style.${entry.style}`),
+                    key: entry.keyEstimated ? t('songs.builtin.keyEstimated', { key }) : key,
+                    bpm: entry.bpm, duration: formatSeconds(entry.duration), size
+                  })}</small>
+                  <small>{t('songs.builtin.tracks', { list: entry.stems.map(stem => stem.name).join(' · ') })}</small>
+                  <small data-testid="builtin-license">
+                    <a href={entry.license.url} target="_blank" rel="noopener noreferrer">{entry.license.name}</a>{' · '}
+                    <a href={entry.url} target="_blank" rel="noopener noreferrer">{t('songs.builtin.page')}</a>
+                    {isNonCommercial(entry) && <> · <b className="nc-badge" data-testid="builtin-nc">{t('songs.builtin.ncShort')}</b></>}
+                  </small>
+                  {stored && <small className="saved-badge" data-testid="builtin-saved">✓ {t('songs.builtin.saved')}</small>}
+                </div>
+                <div className="btn-row">
+                  <button type="button" className="btn primary" data-testid="builtin-load" disabled={busy !== null} onClick={() => void onBuiltin(entry)}>
+                    {stored ? t('songs.builtin.open') : downloadFailed === entry.id ? t('songs.builtin.retry') : t('songs.builtin.load', { size })}
+                  </button>
+                  {stored && <button type="button" className="btn danger" data-testid="builtin-delete" onClick={() => void onDelete(stored)}>{t('songs.builtin.delete')}</button>}
+                </div>
+                {active && (
+                  <div className="builtin-progress" role="status" data-testid="builtin-progress">
+                    <progress max={active.total} value={Math.min(active.done, active.total)} />
+                    <span>{t('songs.builtin.downloading', { done: mb(active.done), total: mb(active.total) })}</span>
+                  </div>
+                )}
+                {downloadFailed === entry.id && <p className="warning" role="alert" data-testid="builtin-failed">{t('songs.builtin.failed')}</p>}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="hint">{t('songs.builtin.modified')}</p>
+      </section>
+
       <section className="panel" aria-labelledby="songs-import-title">
         <h2 id="songs-import-title">{t('songs.import.title')}</h2>
         <p>{t('songs.import.hint')}</p>
@@ -381,11 +541,11 @@ export function SongsView() {
         </p>
       </section>
 
-      {songs.length > 0 && (
+      {ownSongs.length > 0 && (
         <section className="panel" aria-labelledby="songs-list-title">
           <h2 id="songs-list-title">{t('songs.list.title')}</h2>
           <ul className="song-list">
-            {songs.map(item => (
+            {ownSongs.map(item => (
               <li key={item.id} data-testid="song-item" aria-current={song?.id === item.id ? 'true' : undefined}>
                 <div>
                   <b>{item.name}</b>
@@ -414,6 +574,13 @@ export function SongsView() {
                   <a href={song.source.url} target="_blank" rel="noopener noreferrer">{t('songs.sourcePage')}</a>
                 </p>
               : <p className="hint" data-testid="song-own">{t('songs.ownFile')}</p>}
+            {builtin && (
+              <div className="notice builtin-notes" data-testid="builtin-notes">
+                <p>{t('songs.builtin.modified')}</p>
+                {isNonCommercial(builtin) && <p data-testid="song-nc">{t('songs.builtin.nc')}</p>}
+                <p>{t(`songs.builtin.note.${builtin.id}`)}</p>
+              </div>
+            )}
             {!song.source && suggested?.license && (
               <div className="notice" role="group" aria-labelledby="source-suggest-text" data-testid="source-suggest">
                 <p id="source-suggest-text">{t('songs.suggest.text', { title: suggested.title, author: suggested.author, license: suggested.license.name })}</p>
@@ -518,10 +685,12 @@ export function SongsView() {
               <button type="button" className="btn" data-testid="offset-here" onClick={() => setSongField('offset', Math.round(Math.max(0, position) * 100) / 100)}>{t('songs.timing.offsetHere')}</button>
             </div>
             <p className="hint">{t('songs.timing.hint')}</p>
+            {builtin && <p className="notice" data-testid="builtin-estimate">{t('songs.builtin.estimate')}</p>}
           </section>
 
           <section className="panel" aria-labelledby="song-chart-title">
             <h2 id="song-chart-title">{t('songs.chart.title')}</h2>
+            {builtin && <p className="notice">{t(builtin.estimate.chart ? 'songs.builtin.estimate' : 'songs.builtin.chartBlank')}</p>}
             <div className="controls">
               <label>{t('jam.key')}
                 <select value={song.tonic} data-testid="song-tonic" onChange={event => setSongField('tonic', event.target.value)}>

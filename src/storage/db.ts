@@ -40,6 +40,8 @@ export interface SongMeta {
   source: SongSource | null;
   /** Catalog id whose file list exactly equals the import, awaiting the user's yes/no. Removed once answered. */
   sourceSuggestion?: string | undefined;
+  /** Set for the bundled CC practice songs (content/builtinStems.json); not indexed, so no schema change. */
+  builtinId?: string;
 }
 interface SongFile { id?: number; songId: number; index: number; name: string; type: string; data: ArrayBuffer }
 

@@ -1,0 +1,15 @@
+"Slow Blues Backing Track in Cm" by Admiral Bob (2010)
+Source page: https://ccmixter.org/files/admiralbob77/28495
+Licence: CC BY 3.0 - https://creativecommons.org/licenses/by/3.0/
+
+Modifications: the original stems from the download on the page above were
+transcoded to mono 44.1 kHz 96 kbps MP3 with ffmpeg and trimmed to the last
+audible note with a 0.5 s fade-out. "drums.mp3" and "Rhodes.mp3" were summed into "drums-rhodes.mp3". These are NOT the original files.
+
+This audio is NOT covered by the GT Trainer project's code licence (the
+repository currently has no licence file at all). It is used under the
+Creative Commons licence named above; the full legal code is at the licence
+URL. No warranties are given by the licensor or by this project.
+Author's request on the source page: credit Admiral Bob and link to the page
+above when you use this track. Do not register this track (or anything made
+with it) with YouTube Content ID or any similar fingerprinting service.

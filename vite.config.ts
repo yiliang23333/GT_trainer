@@ -29,7 +29,8 @@ export default defineConfig({
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         // alphaTab runs with useWorkers=false, so its emitted worker chunk is never fetched.
-        globIgnores: ['**/alphaTab.worker-*.js'],
+        // Built-in CC stems (public/stems) are downloaded only when the user asks and then kept in IndexedDB.
+        globIgnores: ['**/alphaTab.worker-*.js', 'stems/**'],
         navigateFallback: 'index.html',
         navigateFallbackAllowlist: [/^\/GT_trainer\//]
       }

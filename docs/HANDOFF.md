@@ -4,7 +4,7 @@
 
 ## 0. 最新一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（本地候选，未推送、未部署）
 
-基线：已发布的 `ab600b4`（线上仍是 ab600b4，下方 0.L 起为已发布内容）。依据用户试用反馈。提交：`b9b0b5b`（全局音频）及其后的分轨/文档提交（最终 SHA 见交付消息）。决策见 [ADR-0003 全局音频输入/输出](decisions/ADR-0003-global-audio-io.md) 与 [ADR-0004 用户导入分轨](decisions/ADR-0004-user-imported-stems.md)。
+基线：已发布的 `ab600b4`（线上仍是 ab600b4，下方 0.L 起为已发布内容）。依据用户试用反馈。提交：`b9b0b5b`（全局音频）及其后的分轨/文档提交（最终 SHA 见交付消息）。决策见 [ADR-0003 全局音频输入/输出](decisions/ADR-0003-global-audio-io.md)、[ADR-0004 用户导入分轨](decisions/ADR-0004-user-imported-stems.md) 与 [ADR-0005 内置 CC 分轨](decisions/ADR-0005-builtin-cc-stems.md)。
 
 - **调音提示保留**（`src/practice/tunerHold.ts`、`TunerPanel`）：有信号实时更新；断开 350 ms 内不变（防闪烁），之后弱化显示最后一次“调高/调低”，4 秒后清空（转弦钮 + 重拨约 2–3 秒）。
 - **全局输入**（`src/ui/AudioBar.tsx`、`useMicrophone.ts`、`microphone.ts`）：所有页面顶栏都有输入开关、状态点/电平、**削波提示**；用户点击才开启，切页（练习页之间）保持同一输入并用于所有音高判断；进入录音室、切后台、`pagehide`、点关闭即释放；刷新不自动开。所选设备存 `gt-trainer.audio.v1`，不可用时回退默认输入并**显示回退提示**。输入增益 → 干声检测；Amp 只在监听支路；监听默认关，像内置麦克风时开监听需**二次确认（防啸叫）**。不提供输出设备选择（不用/不伪造 setSinkId），iOS 设备列表以浏览器为准。
@@ -12,6 +12,7 @@
 - **Amp 预设**（`src/audio/ampPresets.ts`、`AmpControls`）：Clean/Blues/Rock/Lead/Heavy 5 个原创名称；微调后显示“已修改”、可恢复、可存最多 8 个自定义预设；全局栏和录音室共用。
 - **我的分轨 `#/songs`**（`src/ui/SongsView.tsx`、`src/audio/stems.ts`、`stemPlayer.ts`）：导入 ZIP（fflate）或多选文件；忽略 `__MACOSX`/`._*`/非音频；按文件名归类可改；每轨静音/独奏/音量，一键静音吉他+贝斯；同一 AudioContext 同一时刻启动（采样级同步）；A–B 循环、预备拍、BPM/拍号/起始偏移、Tap tempo；按小节编辑和弦（调内级数，复用 Jam）显示当前/下一和弦；按和弦谱生成鼓组（开关/音量）。单个混音文件时如实说明需外部分轨工具。Dexie v3 新增 `songs`/`songFiles`（存原始压缩字节），旧 attempts/录音保留；显示本机占用，删除需确认。手机解码为 22.05 kHz 单声道，超软上限提示“建议在 Mac 上使用”，超硬上限拒绝。变速推迟（见 ADR-0004）。
 - **公开分轨来源清单**（`src/content/stemSources.json`）：ccMixter（Admiral Bob、brad sucks）、ccMixter 浏览页、Cambridge MT、NIN Ghosts、Karaoke Version（重录翻版，非原版母带）、Demucs（外部工具，权重主要用于研究）。只给原站链接、作者、协议与来源页写明的 BPM/调；应用不转存/不代理下载。署名不自动套用：导入文件名集合与清单条目**完全一致**（忽略大小写/文件夹）时只提示“关联署名？”，用户确认后才显示署名/协议/原链接（回答持久保存）；部分重合不提示；用户手填来源时直接使用；否则只标“我的文件”。
+- **内置 CC 练习曲**（[ADR-0005](decisions/ADR-0005-builtin-cc-stems.md)，`src/content/builtinStems.*`、`public/stems/<id>/`）：`#/songs` 顶部“内置练习曲”区块，3 首 ccMixter 上 Admiral Bob 的 CC 分轨（Slow Blues Cm 4 轨 4:41、13.5 MB，CC BY；Vocalist Sting Operation A 5 轨 3:39、13.1 MB，CC BY；Chardonnay 2007 feat. Mind Map That! 4 轨 2:41、7.7 MB，CC BY-NC），显示风格/调/BPM/时长/轨道/大小与完整署名、协议链接、“已转码/合并部分轨”与 NC 限制。点击才逐轨下载（进度、失败重试、不存半成品），Workbox 不预缓存；存进本机后离线可用，重复点击直接打开，删除需确认、可再加载；与“我导入的分轨”分开展示。默认静音吉他，保留贝斯/鼓/键盘。起点与 Slow Blues 12 小节和弦谱由分析分轨得出并标“自动估计，可编辑”；Vocalist/Chardonnay 和弦谱留空。原计划的 brad sucks《Total Breakdown》因下载主机在开发网络不可解析而以同作者 NC 的 Chardonnay 2007 替代（未绕过网络限制）。切歌前先释放旧歌缓冲，React 状态不再持有 AudioBuffer（修复前切歌峰值为两首之和，约 196 MB）。
 - **本轮“额外改进”（共 3 项）**：输入削波提示；设备不可用回退提示；内置麦克风监听防啸叫确认。其余想法写入 ROADMAP。
 
 验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
@@ -23,8 +24,10 @@
 | `npm run build` | 通过（仅 alphaTab chunk 警告） |
 | `npm run docs:check` | 同步 |
 | E2E 移动 + 桌面 Chromium | 全量 120 项中 119 项通过；失败的 `[mobile-chromium] integration.spec.ts:70`（调音→听我练→Studio→返回）单独 `--repeat-each=3` 6/6 通过，判为时序偶发，未定位。新增 `tests/audio.spec.ts`（伪造两台设备：所选“PreSonus”振荡器在调音器显示 A2，切到音阶页输入仍开，刷新后不自动开、再开时请求同一设备，拔掉后回退并提示；总音量 40% 作用于 Jam master 节点、静音目标为 0、刷新后保留；Amp Rock 微调→已修改→恢复→刷新保留）与 `tests/songs.spec.ts`（合成 ZIP 沿用 ccMixter 文件名含 `__MACOSX`：归类、完全一致才提示并在确认后署名、静音吉他贝斯、独奏、刷新后保留；`bass.mp3`+`drums.mp3` 不署名不提示；点“不是”刷新后仍为“我的文件”；6 轨同一 `when` 启动、鼓 kick 与和弦谱小节对齐；A–B 与预备拍、离页关闭上下文；单文件“我的文件”与删除确认；v2→v3 迁移后旧作答与录音仍在） |
+| 内置练习曲 | 单测：协议白名单（拒绝 ND）、署名字段、磁盘文件大小一致、ATTRIBUTION 内容、和弦谱合法。E2E（测试替身音频，不联网）：加载失败→重试、默认静音吉他、BPM/起点预填、署名与 NC、静音吉他+贝斯后单独恢复、播放 4 轨、离线刷新再打开不再请求、删除确认、再次加载；切歌后旧歌 AudioBuffer 在新歌解码前已被回收（CDP 强制 GC，旧实现为 4 个仍存活，失败） |
+| 真实资产（Chromium 手机视口 390、`pointer: coarse` → 22.05 kHz 解码，非真 iPhone） | 连续加载三首：解码后 99.3 / 96.6 / 56.8 MB，切歌瞬时峰值同为单首（修复前 196 / 153 MB）；离线从本机重开 Slow Blues 峰值 99.3 MB；各轨同一 `when` 启动、时长一致；均无内存警告；桌面 1440 深色以 48 kHz 解码；390 中英与 1440 无横向溢出。截图 `files/screens/builtin-*` |
 | 浏览器用户旅程 | 见交付消息与 `files/screens/audio-*` |
-| 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机（设备记忆/回退、增益、监听耳感与延迟）、iPhone 大分轨内存峰值、Safari OfflineAudioContext 22.05 kHz 重采样、真实 ccMixter ZIP |
+| 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机（设备记忆/回退、增益、监听耳感与延迟）、iPhone 大分轨内存峰值、Safari OfflineAudioContext 22.05 kHz 重采样、真实 ccMixter ZIP、内置练习曲的实际耳感平衡（只做了电平测量）与 Slow Blues v 级是 Gm 还是 G7 |
 
 风险位置：`src/ui/useMicrophone.ts`（全局输入生命周期与 generation）；`src/audio/output.ts`（各上下文 master 节点）；`src/ui/SongsView.tsx` 解码/内存预算与 `stemPlayer.ts` 循环/预备拍；`src/storage/db.ts` v3 迁移。
 ## 0.L 上一轮：乐句分阶段学习与随进行变化的参考乐曲（已推送并部署）

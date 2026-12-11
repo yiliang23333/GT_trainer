@@ -89,6 +89,8 @@ StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独�
 
 `src/audio/stems.ts` 为纯函数（归类、增益、A–B、小节时间、鼓组事件、tap tempo、内存估算）。离开 `#/songs`、卸载、`pagehide` 关闭上下文；切后台停止播放。不变速（会改音高或失步）。
 
+**内置 CC 练习曲**（[ADR-0005](decisions/ADR-0005-builtin-cc-stems.md)）：目录 `src/content/builtinStems.json`（经 `builtinStems.ts` 校验：只允许 CC BY/BY-SA/BY-NC/BY-NC-SA，署名字段齐全，文件与大小一致）；音频在 `public/stems/<id>/`（含 `ATTRIBUTION.txt`），Workbox 不预缓存。点击 → 逐轨 `fetch` 显示进度（可中止/重试）→ 解码 → 存入同一 `songs`/`songFiles` 表（`SongMeta.builtinId`）→ 打开并预填角色/静音吉他/BPM/调/估计的起点与和弦谱。切歌前 `closeCurrent()` 停止并清空播放器缓冲；React 状态只存时长与字节数，不持有 AudioBuffer，保证旧歌 PCM 在新歌解码前可回收。
+
 ### Studio 信号链 / Studio graph（Phase 3 最小子集，本地候选）
 
 `#/studio` 使用自己的 `StudioEngine`（`src/audio/studio.ts`），在用户点击内同步创建一个 AudioContext，与练习麦克风、节拍器、模块合成器互不共享；指板页的判分仍只用自己的干声输入。
