@@ -95,7 +95,8 @@
       "limit": "Reached the 3-minute limit and stopped automatically.",
       "loopShort": "The loop was too short (under 0.25 s) and was discarded.",
       "rateChanged": "The audio device sample rate changed, so this loop cannot be overdubbed. Export or clear it and record again.",
-      "released": "The page was hidden or left: input released and sound stopped. Recordings are kept."
+      "released": "The page was hidden or left: input released and sound stopped. Recordings are kept.",
+      "deviceFallback": "The remembered input device is unavailable; the system default input is used."
     },
     "device": {
       "title": "Device check",

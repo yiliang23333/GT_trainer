@@ -196,7 +196,12 @@ test('keeps permission errors visible and releases the microphone when leaving t
   await page.getByRole('button', { name: '开启麦克风' }).click();
   await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
   await page.getByRole('navigation').getByRole('button', { name: '练耳' }).click();
+  // The practice input stays on across modules, visibly, until the user turns it off in the audio bar.
+  await expect(page.getByTestId('audio-input')).toHaveAttribute('data-state', 'running');
+  expect(await page.evaluate(() => window.pluckMic.track?.readyState)).toBe('live');
+  await page.getByTestId('audio-input-off').click();
   await expect.poll(() => page.evaluate(() => window.pluckMic.track?.readyState)).toBe('ended');
+  await expect(page.getByTestId('audio-input-on')).toBeVisible();
 
   // The tap fallback on the fretboard page is unchanged.
   await page.getByRole('navigation').getByRole('button', { name: '指板找音' }).click();

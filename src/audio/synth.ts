@@ -1,4 +1,5 @@
 import { midiToFrequency } from '../theory/neck';
+import { outputNode } from './output';
 import type { PlaybackPlan } from './schedule';
 
 type AudioContextCtor = typeof AudioContext;
@@ -32,7 +33,7 @@ export class Synth {
       this.context = new Ctor();
       this.master = this.context.createGain();
       this.master.gain.value = 0.6;
-      this.master.connect(this.context.destination);
+      this.master.connect(outputNode(this.context));
     }
     if (this.context.state !== 'running') await this.context.resume();
     return this.context;

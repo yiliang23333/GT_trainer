@@ -161,7 +161,7 @@ test('still judges a played note while the metronome clicks', async ({ page }) =
   await expect(page.getByTestId('reaction')).toHaveText(/用时 \d+ 毫秒/);
 });
 
-test('switching to another module releases the microphone and stops the metronome', async ({ page }) => {
+test('the practice input stays on across modules with a visible off switch; Studio and the bar release it; the metronome stops', async ({ page }) => {
   await page.getByRole('button', { name: '开启麦克风' }).click();
   await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
   await page.getByRole('button', { name: '调好了，开始练习' }).click();
@@ -170,9 +170,24 @@ test('switching to another module releases the microphone and stops the metronom
 
   await page.getByRole('navigation').getByRole('button', { name: '调内和弦与进行' }).click();
   await expect(page).toHaveURL(/#\/keys$/);
-  await expect.poll(() => page.evaluate(() => window.fakeMic.track?.readyState)).toBe('ended');
+  await expect(page.getByTestId('audio-input')).toHaveAttribute('data-state', 'running');
+  expect(await page.evaluate(() => window.fakeMic.track?.readyState)).toBe('live');
 
   await page.getByRole('navigation').getByRole('button', { name: '指板找音' }).click();
   await expect(page.getByTestId('metronome-toggle')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByRole('button', { name: '开启麦克风' })).toBeVisible();
+  await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
+  // Detection keeps working with the input that was opened on another page.
+  await page.waitForTimeout(150);
+  await play(page, hz(64));
+  await expect(page.getByRole('heading', { name: '✓ 正确！' })).toBeVisible();
+
+  // Studio opens its own input, so the shared one is released there.
+  await page.getByRole('navigation').getByRole('button', { name: '录音室' }).click();
+  await expect.poll(() => page.evaluate(() => window.fakeMic.track?.readyState)).toBe('ended');
+  await page.getByRole('navigation').getByRole('button', { name: '指板找音' }).click();
+  await expect(page.getByTestId('audio-input-on')).toBeVisible();
+  await page.getByTestId('audio-input-on').click();
+  await expect(page.getByTestId('audio-input')).toHaveAttribute('data-state', 'running');
+  await page.getByTestId('audio-input-off').click();
+  await expect.poll(() => page.evaluate(() => window.fakeMic.track?.readyState)).toBe('ended');
 });

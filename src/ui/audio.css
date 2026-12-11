@@ -1,0 +1,35 @@
+/* Always-visible audio strip (master volume + practice input) and the shared amp controls. */
+.audio-bar { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); }
+.audio-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; justify-content: space-between; }
+.audio-master { display: flex; align-items: center; gap: 6px; flex: 1 1 200px; min-width: 0; }
+.audio-master .master-slider { flex: 1 1 auto; min-width: 80px; display: flex; }
+.audio-master input[type="range"] { width: 100%; min-height: 44px; }
+.master-value { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.icon-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.icon-btn[aria-pressed="true"] { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.audio-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex: 1 1 260px; justify-content: flex-end; min-width: 0; }
+.audio-input .input-label { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14em; }
+.audio-input .input-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.audio-input.on .input-dot { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.audio-input .input-meter { width: 72px; }
+.audio-input > .hint { text-align: right; }
+.audio-bar .clip, .amp-controls .clip { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); }
+.audio-bar svg.icon { width: 18px; height: 18px; }
+.audio-bar .notice, .audio-bar .warning { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; margin: 8px 0 0; border-radius: 10px; border: 2px dashed var(--danger); background: var(--danger-bg); color: var(--danger); }
+.audio-bar .mic-alert { margin: 8px 0 0; }
+.audio-more { margin-top: 6px; }
+.audio-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--brand); }
+.audio-more-body { padding: 4px 0 6px; }
+.audio-more-body h3 { margin: 14px 0 4px; font-size: 1rem; }
+.audio-bar .slider, .amp-controls .slider { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 10px 0; }
+.audio-bar .slider span, .amp-controls .slider span { display: flex; justify-content: space-between; gap: 8px; }
+.audio-bar .slider input[type="range"], .amp-controls .slider input[type="range"] { width: 100%; min-height: 44px; }
+.audio-bar .confirm { align-items: center; padding: 8px; border-radius: 10px; border: 2px dashed var(--danger); background: var(--danger-bg); }
+.audio-bar .warning-text { color: var(--danger); font-weight: 600; flex: 1 1 100%; }
+.amp-controls .knobs { border: 0; padding: 0; margin: 0; }
+.amp-controls label.inline { display: inline-flex; flex-direction: column; gap: 4px; }
+.amp-controls input[type="text"] { min-height: 44px; }
+@media (max-width: 520px) {
+  .audio-input { justify-content: flex-start; }
+  .audio-input > .hint { text-align: left; }
+}

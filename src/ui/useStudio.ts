@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { captureRange, DEFAULT_AMP, StudioEngine, studioError, studioSupportProblem, type AmpSettings, type CaptureRange, type ChannelMode, type InputInfo, type StudioError } from '../audio/studio';
 import { concatChunks, encodeWav, loopPhase, MAX_TAKE_SECONDS, measure, MIN_LOOP_SECONDS, mixLayers, overdubInto, toDb, waveformPeaks } from '../audio/studioDsp';
 import { reportStorageError, saveRecording, storageProblem, type RecordingKind, type StorageProblem } from '../storage/db';
+import { getAudioSettings, updateAudioSettings } from '../storage/audioSettings';
 import { setStudioUnsaved } from './studioGuard';
+import { claimInput } from './useMicrophone';
 
 export type InputStatus = 'off' | 'starting' | 'on' | 'paused' | 'ended' | StudioError;
 export type LoopState = 'empty' | 'recording' | 'playing' | 'overdub' | 'stopped';
-export type Notice = 'takeSilent' | 'takeEmpty' | 'limit' | 'loopShort' | 'rateChanged' | 'released' | null;
+export type Notice = 'takeSilent' | 'takeEmpty' | 'limit' | 'loopShort' | 'rateChanged' | 'released' | 'deviceFallback' | null;
 export interface Take { seconds: number; peakDb: number; rmsDb: number; url: string; sampleRate: number; data: Float32Array }
 export interface LoopView { state: LoopState; seconds: number; layers: number; url: string | null }
 export interface Level { peakDb: number; rmsDb: number; clip: boolean }
@@ -32,7 +34,8 @@ function storeAudio(kind: RecordingKind, data: Float32Array, sampleRate: number)
  * Hiding the page or leaving the module releases the input, stops every sound and closes the
  * AudioContext; recorded audio is kept and can be played again after a new tap.
  */
-export function useStudio() {
+export function useStudio({ shared = true }: { shared?: boolean } = {}) {
+  const [initial] = useState(getAudioSettings);
   const engine = useRef<StudioEngine | null>(null);
   const generation = useRef(0);
   // Bumped only when the Studio releases audio (left, hidden, unmounted); opening/closing the input keeps it.
@@ -40,9 +43,9 @@ export function useStudio() {
   const [input, setInput] = useState<InputStatus>(() => studioSupportProblem() ?? 'off');
   const [info, setInfo] = useState<InputInfo | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
-  const [channel, setChannelState] = useState<ChannelMode>('mix');
-  const [trim, setTrimState] = useState(0);
-  const [amp, setAmpState] = useState<AmpSettings>(DEFAULT_AMP);
+  const [channel, setChannelState] = useState<ChannelMode>(initial.input.channel);
+  const [trim, setTrimState] = useState(initial.input.trim);
+  const [amp, setAmpState] = useState<AmpSettings>(shared ? initial.amp : DEFAULT_AMP);
   const [monitor, setMonitorState] = useState(false);
   const [monitorVolume, setMonitorVolumeState] = useState(0.7);
   const [takeVolume, setTakeVolumeState] = useState(1);
@@ -370,16 +373,21 @@ export function useStudio() {
     }
   }, []);
 
-  const openInput = useCallback((deviceId?: string) => {
+  const openInput = useCallback((deviceId?: string, fromStore = false) => {
     const problem = studioSupportProblem();
     if (problem) { setInput(problem); return; }
     let studio: StudioEngine;
     try { studio = ensureEngine(); } catch (error) { setInput(studioError(error)); return; }
+    // The app-wide practice input lets go first so the device is opened once.
+    claimInput();
+    const stored = getAudioSettings().input.deviceId;
+    const wanted = deviceId ?? (stored || undefined);
+    const remembered = fromStore || (deviceId === undefined && !!stored);
     flushCaptures();
     const attempt = ++generation.current;
     setInput('starting');
     setNotice(null);
-    studio.openInput(deviceId, () => {
+    studio.openInput(wanted, () => {
       if (engine.current !== studio) return;
       flushCaptures();
       setInput('ended');
@@ -389,12 +397,22 @@ export function useStudio() {
       setInput('on');
       setLatency(studio.latencyMs());
       refreshDevices();
+      if (shared && wanted) updateAudioSettings(value => ({ ...value, input: { ...value.input, deviceId: opened.deviceId || wanted, label: opened.label } }));
     }, (error: unknown) => {
       if (attempt !== generation.current) return;
+      const name = typeof error === 'object' && error !== null && 'name' in error ? String((error as { name: unknown }).name) : '';
+      if (remembered && (name === 'OverconstrainedError' || name === 'NotFoundError')) {
+        // The remembered interface is not connected: fall back to the default input and say so.
+        openInputRef.current('', false);
+        setNotice('deviceFallback');
+        return;
+      }
       console.error('Studio input failed', error);
       setInput(studioError(error));
     });
-  }, [ensureEngine, flushCaptures, refreshDevices]);
+  }, [ensureEngine, flushCaptures, refreshDevices, shared]);
+  const openInputRef = useRef(openInput);
+  openInputRef.current = openInput;
 
   const closeInput = useCallback(() => {
     generation.current++;
@@ -485,9 +503,13 @@ export function useStudio() {
     /** Runs when the Studio audio is released (left, hidden, unmounted); returns an unsubscribe. */
     onRelease,
     openInput, closeInput,
-    channel, setChannel: (mode: ChannelMode) => { setChannelState(mode); engine.current?.setChannel(mode); },
-    trim, setTrim: (db: number) => { setTrimState(db); engine.current?.setTrim(db); },
-    amp, setAmp: (next: AmpSettings) => { setAmpState(next); engine.current?.setAmp(next); },
+    channel, setChannel: (mode: ChannelMode) => { setChannelState(mode); engine.current?.setChannel(mode); if (shared) updateAudioSettings(value => ({ ...value, input: { ...value.input, channel: mode } })); },
+    trim, setTrim: (db: number) => { setTrimState(db); engine.current?.setTrim(db); if (shared) updateAudioSettings(value => ({ ...value, input: { ...value.input, trim: db } })); },
+    amp, setAmp: (next: AmpSettings, preset?: string | null) => {
+      setAmpState(next);
+      engine.current?.setAmp(next);
+      if (shared) updateAudioSettings(value => ({ ...value, amp: next, ampPreset: preset === undefined ? value.ampPreset : preset }));
+    },
     monitor, monitorVolume,
     setMonitor: (on: boolean) => { setMonitorState(on); engine.current?.setMonitor(on, monitorVolume); },
     setMonitorVolume: (volume: number) => { setMonitorVolumeState(volume); engine.current?.setMonitor(monitor, volume); },

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { outputNode } from '../audio/output';
 import { beatSeconds, clampBpm, DEFAULT_MASK, maskedByBeat, scheduleBeats, startClock, type Accent, type Beat, type MeterConfig, type Signature } from '../audio/metronome';
 
 /** A beat as seen by the UI, on the performance clock (ms) at the moment it is heard. */
@@ -66,7 +67,7 @@ export function useMetronome() {
         ctx.current = createContext();
         master.current = ctx.current.createGain();
         master.current.gain.value = volume;
-        master.current.connect(ctx.current.destination);
+        master.current.connect(outputNode(ctx.current));
       }
       // Must run inside the user's gesture on iOS Safari.
       void ctx.current.resume();

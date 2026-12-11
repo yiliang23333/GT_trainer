@@ -1,0 +1,44 @@
+{
+  "audioBar": {
+    "barLabel": "音频：总音量与练习输入",
+    "master": "总输出音量",
+    "mute": "静音全部声音",
+    "unmute": "取消静音",
+    "muted": "已静音",
+    "inputOn": "开启输入",
+    "inputOff": "关闭输入",
+    "defaultInput": "系统默认输入",
+    "savedDevice": "已记住的设备",
+    "ownInput": "本页录音使用自己的输入（同样的设备、增益与音色设置）；练习输入已释放。",
+    "clip": "削波：调低增益",
+    "fallback": "未找到「{{label}}」，已改用系统默认输入。接好声卡后在「输入与音色」重新选择。",
+    "saveFailed": "音频设置无法保存到本机，本次仍可使用。",
+    "more": "输入与音色",
+    "device": "输入设备",
+    "deviceHint": "iPhone/iPad 的 Safari 可能只列出一个输入；外接声卡通常会替换系统输入，接好后重新开启即可。浏览器不支持选择输出设备，输出跟随系统设置。",
+    "dryHint": "增益作用于检测与音色；音高检测始终用未加失真的干声。",
+    "monitorTitle": "监听（听到 Amp 声音）",
+    "monitorNeedsInput": "先开启输入",
+    "builtInWarning": "看起来是内置麦克风：外放监听会啸叫。请先戴上耳机。",
+    "monitorAnyway": "已戴耳机，开启",
+    "outputHint": "总音量作用于节拍器、伴奏、示范、练耳、回放和监听，不改变输入电平。"
+  },
+  "amp": {
+    "presetLabel": "音色预设",
+    "noPreset": "自定义",
+    "mine": "我的预设",
+    "modified": "基于「{{name}}」已修改",
+    "restore": "恢复预设",
+    "saveAs": "另存为我的预设",
+    "nameLabel": "名称",
+    "save": "保存",
+    "remove": "删除此预设",
+    "preset": {
+      "clean": "清音",
+      "blues": "布鲁斯",
+      "rock": "摇滚",
+      "lead": "主音",
+      "heavy": "重失真"
+    }
+  }
+}

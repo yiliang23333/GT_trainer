@@ -1,0 +1,44 @@
+{
+  "audioBar": {
+    "barLabel": "Audio: master volume and practice input",
+    "master": "Master output volume",
+    "mute": "Mute all sound",
+    "unmute": "Unmute",
+    "muted": "Muted",
+    "inputOn": "Turn input on",
+    "inputOff": "Turn input off",
+    "defaultInput": "System default input",
+    "savedDevice": "remembered device",
+    "ownInput": "Recording on this page uses its own input (same device, gain and tone settings); the practice input is released.",
+    "clip": "Clipping: lower the gain",
+    "fallback": "\"{{label}}\" was not found, so the system default input is used. Reselect it under Input & tone once the interface is connected.",
+    "saveFailed": "Audio settings can't be saved on this device; they still work for now.",
+    "more": "Input & tone",
+    "device": "Input device",
+    "deviceHint": "Safari on iPhone/iPad may list only one input; an external interface usually replaces the system input, so reconnect and turn the input on again. Browsers here can't pick an output device; output follows the system setting.",
+    "dryHint": "Gain affects detection and the amp; pitch detection always uses the dry signal before distortion.",
+    "monitorTitle": "Monitor (hear the amp)",
+    "monitorNeedsInput": "Turn the input on first",
+    "builtInWarning": "This looks like a built-in mic: monitoring on speakers will feed back. Put on headphones first.",
+    "monitorAnyway": "Headphones on, enable",
+    "outputHint": "Master volume applies to the metronome, backing, demos, ear training, playback and monitoring; it never changes the input level."
+  },
+  "amp": {
+    "presetLabel": "Tone preset",
+    "noPreset": "Custom",
+    "mine": "My presets",
+    "modified": "Modified from \"{{name}}\"",
+    "restore": "Restore preset",
+    "saveAs": "Save as my preset",
+    "nameLabel": "Name",
+    "save": "Save",
+    "remove": "Delete this preset",
+    "preset": {
+      "clean": "Clean",
+      "blues": "Blues",
+      "rock": "Rock",
+      "lead": "Lead",
+      "heavy": "Heavy"
+    }
+  }
+}

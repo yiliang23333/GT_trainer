@@ -19,6 +19,10 @@ const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7',
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 12v.01',
   library: 'M5 4v16M10 4v16M14.5 4.5l5 15M4 20h16',
+  volume: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
+  volumeOff: 'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',
+  songs: 'M4 6h10M4 10h10M4 14h6M17 4v11M17 15a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 17 15',
 } as const;
 
 export type IconName = keyof typeof PATHS;

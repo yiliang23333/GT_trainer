@@ -46,7 +46,7 @@ function safeChords(config: JamConfig): JamChord[] {
 
 export function JamView() {
   const { t } = useTranslation();
-  const studio = useStudio();
+  const studio = useStudio({ shared: false });
   const [{ source, config }, setState] = useState(initial);
   const [scaleIndex, setScaleIndex] = useState(0);
   const [selectedBar, setSelectedBar] = useState(0);

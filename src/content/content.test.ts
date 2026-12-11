@@ -5,6 +5,8 @@ import jamEn from '../i18n/jam.en.json';
 import jamZh from '../i18n/jam.zh.json';
 import studioEn from '../i18n/studio.en.json';
 import studioZh from '../i18n/studio.zh.json';
+import audioEn from '../i18n/audio.en.json';
+import audioZh from '../i18n/audio.zh.json';
 import zh from '../i18n/zh.json';
 import zhModules from '../i18n/zh.modules.json';
 import { SCALE_IDS } from '../theory/scales';
@@ -17,8 +19,8 @@ function flatKeys(value: unknown, prefix = ''): string[] {
   if (typeof value !== 'object' || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, child]) => flatKeys(child, prefix ? `${prefix}.${key}` : key));
 }
-const zhKeys = new Set(flatKeys({ ...zh, ...zhModules, ...studioZh, ...jamZh }));
-const enKeys = new Set(flatKeys({ ...en, ...enModules, ...studioEn, ...jamEn }));
+const zhKeys = new Set(flatKeys({ ...zh, ...zhModules, ...studioZh, ...jamZh, ...audioZh }));
+const enKeys = new Set(flatKeys({ ...en, ...enModules, ...studioEn, ...jamEn, ...audioEn }));
 
 describe('bundled content and translations', () => {
   it('keeps zh and en translation keys in sync', () => {

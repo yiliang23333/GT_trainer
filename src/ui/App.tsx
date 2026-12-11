@@ -11,6 +11,7 @@ import { reportStorageError, saveAttempts, saveCompletion, STORAGE_ERROR_EVENT, 
 import { loadPrefs, savePrefs, type Prefs } from '../storage/prefs';
 import { midiAt, noteAt, STRINGS, type NoteName, type Position } from '../theory/fretboard';
 import { GoalBar, type GoalSave } from './GoalBar';
+import { AudioBar } from './AudioBar';
 import { Icon } from './Icon';
 import { MetronomePanel } from './MetronomePanel';
 import { MicPanel } from './MicPanel';
@@ -157,11 +158,11 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [listening, answer, drill.active]);
 
-  // The microphone, metronome and drill only live on the fretboard page. Release them when another module
-  // is shown so input never runs while module playback uses the speaker, and nothing keeps sounding unseen.
+  // The metronome and drill only live on the fretboard page. The practice input stays on across modules
+  // (the user turned it on and sees it in the audio bar); the Studio opens its own input, so it is released there.
   useEffect(() => {
     if (view === 'fretboard') return;
-    if (mic.status === 'running' || mic.status === 'starting') mic.stop();
+    if (view === 'studio' && (mic.status === 'running' || mic.status === 'starting')) mic.stop();
     if (metronome.running) metronome.stop();
   }, [view]);
 
@@ -271,6 +272,7 @@ export function App() {
         <ModuleNav view={view} onChange={setView} />
       </div>
       <main>
+      <AudioBar mic={mic} ownInput={view === 'studio'} showErrors={view !== 'fretboard'} />
       {storageIssue && <div className="notice-banner" role="alert" data-testid="storage-issue">
         <p><Icon name="alert" />{t(storageIssue.area === "recording" ? "storage.issueRecording" : "storage.issue", { problem: t(`storage.problem.${storageIssue.problem}`) })}</p>
         <button type="button" className="link" onClick={() => setStorageIssue(null)}>{t("storage.dismiss")}</button>

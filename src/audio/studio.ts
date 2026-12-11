@@ -1,9 +1,11 @@
 import { classifyMicError, type MicError } from './microphone';
-import { dbToGain, driveCurve, driveGain, measure, toneCutoff, type Meter } from './studioDsp';
+import { AmpChain, DEFAULT_AMP, type AmpSettings, type ChannelMode } from './amp';
+import { outputNode } from './output';
+import { dbToGain, measure, type Meter } from './studioDsp';
 
 export type StudioError = MicError | 'insecure' | 'no-worklet';
-export type ChannelMode = 'mix' | '1' | '2';
-export interface AmpSettings { enabled: boolean; drive: number; tone: number; level: number }
+export { DEFAULT_AMP };
+export type { AmpSettings, ChannelMode };
 export interface CaptureBatch { frame: number; data: Float32Array }
 /** Browser voice processing reported by the track (null = the browser did not say). */
 export interface InputProcessing { echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null }
@@ -21,7 +23,6 @@ export interface InputInfo {
 
 const flag = (value: unknown): boolean | null => typeof value === 'boolean' ? value : null;
 
-export const DEFAULT_AMP: AmpSettings = { enabled: true, drive: 6, tone: 5, level: -6 };
 const CAPTURE_FRAMES = 2048;
 
 // Inline worklet source loaded from a Blob URL: works under the /GT_trainer/ subpath and offline
@@ -82,11 +83,7 @@ export class StudioEngine {
   readonly context: AudioContext;
   private readonly trim: GainNode;
   private readonly analyser: AnalyserNode;
-  private readonly ampGain: GainNode;
-  private readonly bypassGain: GainNode;
-  private readonly drive: GainNode;
-  private readonly cab: BiquadFilterNode;
-  private readonly ampLevel: GainNode;
+  private readonly amp: AmpChain;
   private readonly fx: GainNode;
   private readonly monitor: GainNode;
   readonly takeGain: GainNode;
@@ -121,31 +118,20 @@ export class StudioEngine {
     this.analyser = context.createAnalyser();
     this.analyser.fftSize = 2048;
     this.meterBuffer = new Float32Array(this.analyser.fftSize);
-    this.ampGain = gain(0);
-    this.bypassGain = gain(1);
-    const highpass = context.createBiquadFilter();
-    highpass.type = 'highpass';
-    highpass.frequency.value = 90;
-    this.drive = gain(1);
-    const shaper = context.createWaveShaper();
-    shaper.curve = driveCurve() as Float32Array<ArrayBuffer>;
-    shaper.oversample = '4x';
-    this.cab = context.createBiquadFilter();
-    this.cab.type = 'lowpass';
-    this.cab.Q.value = 0.9;
-    this.ampLevel = gain(1);
+    this.amp = new AmpChain(context);
     this.fx = gain(1);
     this.monitor = gain(0);
     this.takeGain = gain(1);
     this.loopGain = gain(0.8);
     this.trim.connect(this.analyser);
-    this.trim.connect(this.bypassGain).connect(this.fx);
-    this.trim.connect(highpass).connect(this.drive).connect(shaper).connect(this.cab).connect(this.ampLevel).connect(this.ampGain).connect(this.fx);
-    this.fx.connect(this.monitor).connect(context.destination);
-    this.takeGain.connect(context.destination);
-    this.loopGain.connect(context.destination);
+    this.trim.connect(this.amp.input);
+    this.amp.output.connect(this.fx);
+    const out = outputNode(context);
+    this.fx.connect(this.monitor).connect(out);
+    this.takeGain.connect(out);
+    this.loopGain.connect(out);
     this.backingGain = gain(1);
-    this.backingGain.connect(context.destination);
+    this.backingGain.connect(out);
     this.sideSplitter = context.createChannelSplitter(2);
     const silent = gain(0);
     silent.connect(context.destination);
@@ -293,13 +279,7 @@ export class StudioEngine {
 
   setTrim(db: number): void { this.ramp(this.trim.gain, dbToGain(db)); }
 
-  setAmp(settings: AmpSettings): void {
-    this.ramp(this.ampGain.gain, settings.enabled ? 1 : 0);
-    this.ramp(this.bypassGain.gain, settings.enabled ? 0 : 1);
-    this.ramp(this.drive.gain, driveGain(settings.drive));
-    this.ramp(this.cab.frequency, toneCutoff(settings.tone));
-    this.ramp(this.ampLevel.gain, dbToGain(settings.level));
-  }
+  setAmp(settings: AmpSettings): void { this.amp.set(settings); }
 
   setMonitor(on: boolean, volume: number): void { this.ramp(this.monitor.gain, on ? volume : 0); }
   setTakeVolume(volume: number): void { this.ramp(this.takeGain.gain, volume); }

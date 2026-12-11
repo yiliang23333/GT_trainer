@@ -6,20 +6,10 @@ import { useStudio, type InputStatus, type Level, type SaveStatus } from './useS
 import { RecordingLibrary } from './RecordingLibrary';
 import { DeviceCheck } from './DeviceCheck';
 import { Icon } from './Icon';
+import { AmpControls, Slider } from './AmpControls';
 import './studio.css';
 
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-
-function Slider({ id, label, value, min, max, step, display, onChange }: {
-  id: string; label: string; value: number; min: number; max: number; step: number; display: string; onChange: (value: number) => void;
-}) {
-  return (
-    <label className="slider" htmlFor={id}>
-      <span>{label} <output htmlFor={id}>{display}</output></span>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={event => onChange(Number(event.target.value))} />
-    </label>
-  );
-}
 
 function Meter({ level, label }: { level: Level; label: string }) {
   const { t } = useTranslation();
@@ -117,18 +107,7 @@ export function StudioView() {
 
       <section className="panel" data-state={studio.amp.enabled ? 'on' : 'idle'} aria-labelledby="studio-amp">
         <h2 id="studio-amp">{t('studio.amp.title')}</h2>
-        <div className="btn-row">
-          <button type="button" className="btn" aria-pressed={studio.amp.enabled} data-testid="amp-toggle" onClick={() => studio.setAmp({ ...studio.amp, enabled: !studio.amp.enabled })}>
-            {t('studio.amp.enabled')}
-          </button>
-          <span className="status-line" data-testid="amp-state">{t(studio.amp.enabled ? 'studio.amp.on' : 'studio.amp.bypassed')}</span>
-        </div>
-        <fieldset className="knobs" disabled={!studio.amp.enabled}>
-          <legend className="visually-hidden">{t('studio.amp.title')}</legend>
-          <Slider id="amp-drive" label={t('studio.amp.drive')} value={studio.amp.drive} min={0} max={10} step={0.5} display={String(studio.amp.drive)} onChange={drive => studio.setAmp({ ...studio.amp, drive })} />
-          <Slider id="amp-tone" label={t('studio.amp.tone')} value={studio.amp.tone} min={0} max={10} step={0.5} display={String(studio.amp.tone)} onChange={tone => studio.setAmp({ ...studio.amp, tone })} />
-          <Slider id="amp-level" label={t('studio.amp.level')} value={studio.amp.level} min={-24} max={6} step={1} display={`${studio.amp.level} dB`} onChange={level => studio.setAmp({ ...studio.amp, level })} />
-        </fieldset>
+        <AmpControls amp={studio.amp} onChange={studio.setAmp} />
         <p className="hint">{t('studio.amp.hint')}</p>
       </section>
 
