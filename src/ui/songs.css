@@ -36,4 +36,5 @@
 .songs-view .saved-badge { font-weight: 600; }
 .songs-view .builtin-progress { display: grid; gap: 4px; margin-top: 6px; }
 .songs-view .builtin-progress progress { width: 100%; height: 12px; }
+.songs-view .builtin-notes { display: block; }
 .songs-view .builtin-notes p { margin: 4px 0; }
