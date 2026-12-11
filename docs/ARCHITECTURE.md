@@ -75,6 +75,20 @@ flowchart LR
 - 三者不共享上下文：麦克风只与节拍器同页共存；切到其他模块会先释放麦克风并停止节拍器，因此模块播放时不会同时录音。iOS 上多上下文的路由/音量和上下文数量上限尚待真机验证；若实测有问题，再考虑合并输出上下文，而不是预先改动。
 - 浏览器限制：音频必须由用户手势启动；iPhone 静音开关会让 Web Audio 无声；麦克风需 HTTPS/localhost；iOS Safari 无震动 API，网页无法驱动 Apple Watch，以视觉拍点和提示音替代；切到后台会暂停麦克风、节拍器与播放。
 
+> **2026-12-11 本地候选更新**（见 [ADR-0003](decisions/ADR-0003-global-audio-io.md)）：上面的“仅指板页”输入已改为**全局输入**——`AudioBar` 挂在 App 外壳，`useMicrophone` 在除录音室外的所有页面保持同一输入（练习页切换不重开），切后台/`pagehide`/关闭/进入录音室释放。链路：`getUserMedia(exact 已存设备 → 不可用回退默认)` → 声道选择 → 输入增益 → 干声 Analyser（pitchy 检测、电平/削波）；另一路 → Amp（`src/audio/amp.ts`）→ 监听增益（默认 0）→ master。所有上下文的输出都经 `src/audio/output.ts` 的 `outputNode(context)`（master GainNode，读取 `gt-trainer.audio.v1` 的总音量/静音，`setTargetAtTime` 实时更新）再到 destination；输入电平不受影响。
+
+### 我的分轨 / User stems（本地候选，见 [ADR-0004](decisions/ADR-0004-user-imported-stems.md)）
+
+```text
+ZIP(fflate)/多文件 → 过滤 __MACOSX/._*/非音频 → 文件名归类 → Dexie v3 songFiles(原始字节)
+打开 → decodeAudioData →（手机 OfflineAudioContext 22.05 kHz 单声道）→ 内存预算检查
+StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独奏/音量) → master
+                             和弦谱鼓组(jamPlayer.synthDrum) → 鼓组增益 → master
+全部 start(同一 when, 同一 offset)；A–B 循环用各轨自身 loopStart/loopEnd，鼓组按同一时钟分段排程；预备拍在 when 之前
+```
+
+`src/audio/stems.ts` 为纯函数（归类、增益、A–B、小节时间、鼓组事件、tap tempo、内存估算）。离开 `#/songs`、卸载、`pagehide` 关闭上下文；切后台停止播放。不变速（会改音高或失步）。
+
 ### Studio 信号链 / Studio graph（Phase 3 最小子集，本地候选）
 
 `#/studio` 使用自己的 `StudioEngine`（`src/audio/studio.ts`），在用户点击内同步创建一个 AudioContext，与练习麦克风、节拍器、模块合成器互不共享；指板页的判分仍只用自己的干声输入。

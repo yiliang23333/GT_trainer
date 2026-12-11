@@ -1,0 +1,103 @@
+{
+  "songs": {
+    "eyebrow": "录音 · 跟分轨练",
+    "title": "我的分轨",
+    "intro": "导入你有权使用的分轨（ZIP 或多个音频文件），把吉他和贝斯静音，跟着其余声部练习。可以设置 A–B 循环、预备拍、速度/拍号/起始偏移，按小节写和弦，并按和弦谱生成简单鼓组。",
+    "privacy": "文件只保存在这个浏览器里，不会上传，也不提供下载或转存。只导入你自己拥有或许可允许使用的音频；浏览器清理数据时可能删除它们。",
+    "import": {
+      "title": "导入",
+      "hint": "可选一个 ZIP（会自动忽略 __MACOSX、._ 开头文件和非音频文件），或一次多选几个音频文件。每个文件就是一轨，并按文件名猜测是吉他、贝斯、鼓、人声还是键盘，之后可改。",
+      "choose": "选择 ZIP 或音频文件",
+      "sourceToggle": "填写来源（可选）",
+      "sourceHint": "如果文件来自某个公开页面，可以填写来源与协议，播放时会显示署名。没有填写且不是下方清单中的曲目时，只当作“我的文件”。",
+      "field": { "title": "曲名", "author": "作者", "url": "来源页面（https）", "license": "协议名称", "licenseUrl": "协议链接（https）" }
+    },
+    "busy": { "reading": "正在读取文件…", "decoding": "正在解码音频（手机上转为单声道 22.05 kHz 以节省内存）…", "saving": "正在保存到本机…", "loading": "正在打开…" },
+    "problem": {
+      "noAudio": "没有找到可用的音频文件。",
+      "zip": "无法读取这个 ZIP 文件。",
+      "decode": "浏览器无法解码其中的音频格式。可尝试转换为 MP3、M4A 或 WAV。",
+      "tooLarge": "文件解码后太大，这台设备可能内存不足，已停止导入。建议在电脑（Mac）上使用，或只导入需要的几轨。",
+      "quota": "本机存储空间不足，没有保存。可删除旧的分轨或录音后重试。",
+      "unavailable": "这个浏览器现在无法使用本机存储（例如隐私模式），没有保存。",
+      "failed": "保存失败，没有保存。请重试。",
+      "load": "无法打开这首，文件可能已被浏览器清理。"
+    },
+    "large": "解码后占用内存较多；手机上可能变慢或页面重新加载，建议在电脑（Mac）上使用。",
+    "storage": "本机分轨：{{count}} 首，{{songs}} MB。",
+    "storageQuota": "此网站共用 {{usage}} MB / 可用约 {{quota}} MB（浏览器估计）。",
+    "deleteConfirm": "删除“{{name}}”及其全部音频文件？此操作无法撤销。",
+    "saveFailed": "设置没有保存到本机（存储出错），本次仍可继续使用。",
+    "list": { "title": "已导入", "meta": "{{stems}} 轨 · {{size}} MB", "open": "打开", "delete": "删除" },
+    "attribution": "“{{title}}” — {{author}} ·",
+    "sourcePage": "来源页面",
+    "ownFile": "我的文件（未标明来源，不显示协议）。",
+    "singleMix": "这只是一个混音文件：浏览器里无法把吉他或贝斯从混音中分离，所以不能“去吉他”。仍可用它做 A–B 循环、和弦谱和鼓组练习；要去掉吉他，需要先用分轨工具（见下方清单）得到单独的分轨。",
+    "now": "当前",
+    "next": "下一个",
+    "countIn": "预备拍…",
+    "bar": "第 {{bar}} 小节 第 {{beat}} 拍",
+    "play": "播放",
+    "stop": "停止",
+    "countInToggle": "一小节预备拍",
+    "seek": "从这里开始",
+    "loopA": "设 A 点",
+    "loopB": "设 B 点",
+    "loopClear": "取消循环",
+    "loopRange": "循环 {{a}} → {{b}}",
+    "loopOff": "未设循环",
+    "noStretch": "暂不提供变速：浏览器里简单变速会改变音高，保持音高的方式又会让各轨不同步，所以先不做。",
+    "mixer": {
+      "title": "分轨混音",
+      "muteGuitarBass": "静音吉他和贝斯",
+      "unmuteGuitarBass": "恢复吉他和贝斯",
+      "noGuitarBass": "没有标为吉他或贝斯的轨；可在下面修改每轨的类型。",
+      "role": "类型",
+      "volume": "音量",
+      "mute": "静音",
+      "muted": "已静音",
+      "solo": "独奏",
+      "soloOn": "独奏中"
+    },
+    "role": { "guitar": "吉他", "bass": "贝斯", "drums": "鼓", "vocals": "人声", "keys": "键盘", "other": "其他" },
+    "timing": {
+      "title": "速度与小节",
+      "bpm": "BPM",
+      "tap": "跟拍点按测速",
+      "meter": "拍号",
+      "offset": "第 1 小节起点（秒）",
+      "offsetHere": "把当前位置设为第 1 小节",
+      "hint": "BPM 和起点决定和弦提示与鼓组的位置；速度有变化的歌曲只会大致对齐。"
+    },
+    "chart": {
+      "title": "和弦谱与鼓组",
+      "repeat": "循环这段和弦谱",
+      "bar": "第 {{bar}} 小节",
+      "rest": "— 无和弦（无鼓）",
+      "add": "加一小节",
+      "remove": "删最后一小节"
+    },
+    "drums": {
+      "toggle": "生成鼓组",
+      "volume": "鼓组音量",
+      "hint": "鼓组按和弦谱生成：有和弦的小节才打，和弦变化的小节第一拍底鼓更重。"
+    },
+    "kind": { "stems": "公开分轨", "library": "分轨库", "paid": "付费翻录伴奏", "tool": "外部分轨工具" },
+    "sources": {
+      "title": "可合法使用的公开分轨来源",
+      "intro": "以下页面于 2026-12-11 核对过。请在原网站阅读协议后下载 ZIP 或文件，再回到这里导入。App 不转存、不代理下载任何音频。",
+      "bpm": "{{bpm}} BPM（来源页标注）",
+      "key": "调：{{key}}（来源页标注）",
+      "offline": "外部链接需要联网；离线时无法打开。"
+    },
+    "source": {
+      "admiralbob-vocalist-sting-operation": "南方摇滚，开头、中段和结尾都有吉他 solo，中间留了大量空间。ZIP 内有 bass、drums、lead guitar、rhythm guitar、organ、rhodes 六轨。CC BY 3.0：使用时需署名作者并链接协议。",
+      "bradsucks-total-breakdown": "摇滚，分轨包含 Bass、Drums、GuitarLead、GuitarRhythm、Vox、VoxBg。CC BY-NC 3.0：需署名，仅限非商业用途。",
+      "ccmixter-samples": "ccMixter 的分轨/采样浏览页。每首协议不同，下载前请逐首查看页面上的协议。",
+      "nin-ghosts-multitrack": "Nine Inch Nails《Ghosts I–IV》多轨，纯器乐，体积很大（数 GB），适合在电脑上挑几首使用。CC BY-NC-SA 3.0 US。",
+      "cambridge-mt": "Cambridge MT「Mixing Secrets」免费多轨库，有几百个真实乐队工程（ZIP 内为 WAV，文件很大，适合 Mac）。仅限教育、非商业用途，不能转存或打包进其他产品；使用前请阅读其页面条款（本条由协调方于 2026-12-11 人工核对，自动抓取时该站拒绝访问）。",
+      "karaoke-version": "付费的 Custom Backing Track：可去掉吉他、贝斯等声部后下载 MP3，用来练真实流行曲。注意这是重新录制的翻版，不是原版母带。",
+      "demucs": "如果要拆分你自己合法拥有的歌曲：Demucs 的 htdemucs_6s 模型可分出吉他声部，在 CPU 上也能运行（Intel Mac 可用但很慢）。代码为 MIT 许可；预训练权重作者说明主要用于研究，吉他分离质量有限。仅作为外部工具介绍，App 不集成。"
+    }
+  }
+}

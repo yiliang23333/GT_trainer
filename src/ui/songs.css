@@ -1,0 +1,31 @@
+/* Imported stems page (#/songs). Reuses Studio panel/slider styles via the .studio root class. */
+.songs-view .notice { border: 1px solid var(--line-strong); background: var(--surface-2, var(--surface)); color: var(--ink); border-style: solid; }
+.songs-view .panel { margin: 14px 0 0; }
+.songs-view .file-button { position: relative; cursor: pointer; }
+.songs-view .file-button:focus-within { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.songs-view .source-form { margin: 10px 0; }
+.songs-view .source-form summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.songs-view .source-form label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.songs-view .source-form input { min-height: 44px; width: 100%; box-sizing: border-box; }
+.songs-view .song-list, .songs-view .stem-list, .songs-view .source-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
+.songs-view .song-list > li, .songs-view .stem-list > li, .songs-view .source-list > li { border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 12px; background: var(--surface); min-width: 0; overflow-wrap: anywhere; }
+.songs-view .song-list .btn-row, .songs-view .stem-list .btn-row { margin: 6px 0 0; }
+.songs-view .stem-name { display: block; overflow-wrap: anywhere; }
+.songs-view .stem-list select { min-height: 44px; }
+.songs-view .stem-volume { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.songs-view .stem-volume input[type="range"] { width: 100%; min-height: 44px; }
+.songs-view .song-now { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.songs-view .chord-card { border: 2px solid var(--brand); border-radius: 14px; padding: 10px 12px; text-align: center; background: var(--surface); }
+.songs-view .chord-card.next { border-color: var(--line-strong); border-style: dashed; }
+.songs-view .chord-card b, .songs-view .chord-card strong { display: block; font-size: 1.8rem; line-height: 1.2; }
+.songs-view .seek { display: flex; flex-direction: column; gap: 4px; }
+.songs-view .seek input[type="range"] { width: 100%; min-height: 44px; }
+.songs-view .chart-bars { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.songs-view .chart-bars li { min-width: 0; }
+.songs-view .chart-bars label { display: flex; flex-direction: column; gap: 4px; }
+.songs-view .chart-bars li[aria-current="true"] select { outline: 3px solid var(--brand); }
+.songs-view .chart-bars select { width: 100%; min-height: 44px; }
+.songs-view .attribution { font-size: .9rem; }
+@media (min-width: 900px) {
+  .songs-view .stem-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}

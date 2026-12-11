@@ -1,0 +1,103 @@
+{
+  "songs": {
+    "eyebrow": "Record · Play with stems",
+    "title": "My stems",
+    "intro": "Import stems you have the right to use (a ZIP or several audio files), mute guitar and bass, and practise with the rest of the band. Set an A–B loop, count-in, tempo/meter/start offset, write chords per bar and generate a simple drum part from the chart.",
+    "privacy": "Files stay in this browser only: nothing is uploaded, rehosted or downloaded by the app. Only import audio you own or whose licence allows it; the browser may delete it when clearing site data.",
+    "import": {
+      "title": "Import",
+      "hint": "Choose a ZIP (__MACOSX, ._ files and non-audio files are ignored) or select several audio files at once. Each file becomes a track, guessed from its name as guitar, bass, drums, vocals or keys — you can change it.",
+      "choose": "Choose a ZIP or audio files",
+      "sourceToggle": "Source details (optional)",
+      "sourceHint": "If the files come from a public page, enter the source and licence so the credit is shown while playing. Without them, and unless the files match the list below, they are treated as “my file”.",
+      "field": { "title": "Title", "author": "Author", "url": "Source page (https)", "license": "Licence name", "licenseUrl": "Licence link (https)" }
+    },
+    "busy": { "reading": "Reading files…", "decoding": "Decoding audio (phones use mono 22.05 kHz to save memory)…", "saving": "Saving on this device…", "loading": "Opening…" },
+    "problem": {
+      "noAudio": "No usable audio files were found.",
+      "zip": "This ZIP file could not be read.",
+      "decode": "The browser can't decode this audio format. Try converting to MP3, M4A or WAV.",
+      "tooLarge": "Decoded, these files are too large for this device's memory, so the import stopped. Use a computer (Mac), or import only the tracks you need.",
+      "quota": "Not enough storage on this device, so nothing was saved. Delete old stems or recordings and try again.",
+      "unavailable": "This browser can't use local storage right now (e.g. private mode), so nothing was saved.",
+      "failed": "Saving failed; nothing was saved. Please try again.",
+      "load": "This song can't be opened; the browser may have cleared its files."
+    },
+    "large": "Decoded audio uses a lot of memory; a phone may slow down or reload the page. A computer (Mac) is recommended.",
+    "storage": "Stems on this device: {{count}} songs, {{songs}} MB.",
+    "storageQuota": "This site uses {{usage}} MB of about {{quota}} MB available (browser estimate).",
+    "deleteConfirm": "Delete “{{name}}” and all its audio files? This can't be undone.",
+    "saveFailed": "Settings were not saved on this device (storage error); you can keep using them for now.",
+    "list": { "title": "Imported", "meta": "{{stems}} tracks · {{size}} MB", "open": "Open", "delete": "Delete" },
+    "attribution": "“{{title}}” by {{author}} ·",
+    "sourcePage": "source page",
+    "ownFile": "My file (no source given, so no licence is shown).",
+    "singleMix": "This is a single mixed file: the browser can't separate guitar or bass out of a mix, so it can't “remove the guitar”. You can still use it with an A–B loop, chord chart and drums; to remove the guitar, first get separate stems with a separation tool (see the list below).",
+    "now": "Now",
+    "next": "Next",
+    "countIn": "Count-in…",
+    "bar": "bar {{bar}} beat {{beat}}",
+    "play": "Play",
+    "stop": "Stop",
+    "countInToggle": "One-bar count-in",
+    "seek": "Start from",
+    "loopA": "Set A",
+    "loopB": "Set B",
+    "loopClear": "Clear loop",
+    "loopRange": "Loop {{a}} → {{b}}",
+    "loopOff": "No loop",
+    "noStretch": "Slowing down isn't offered yet: simple speed changes in the browser shift the pitch, and pitch-preserving playback lets the tracks drift apart.",
+    "mixer": {
+      "title": "Stem mixer",
+      "muteGuitarBass": "Mute guitar & bass",
+      "unmuteGuitarBass": "Bring back guitar & bass",
+      "noGuitarBass": "No track is marked as guitar or bass; change each track's type below.",
+      "role": "Type",
+      "volume": "Volume",
+      "mute": "Mute",
+      "muted": "Muted",
+      "solo": "Solo",
+      "soloOn": "Soloed"
+    },
+    "role": { "guitar": "Guitar", "bass": "Bass", "drums": "Drums", "vocals": "Vocals", "keys": "Keys", "other": "Other" },
+    "timing": {
+      "title": "Tempo & bars",
+      "bpm": "BPM",
+      "tap": "Tap tempo",
+      "meter": "Meter",
+      "offset": "Bar 1 starts at (s)",
+      "offsetHere": "Make this position bar 1",
+      "hint": "BPM and the start set where chord hints and drums land; songs with tempo changes only line up roughly."
+    },
+    "chart": {
+      "title": "Chord chart & drums",
+      "repeat": "Repeat this chart",
+      "bar": "Bar {{bar}}",
+      "rest": "— No chord (no drums)",
+      "add": "Add a bar",
+      "remove": "Remove last bar"
+    },
+    "drums": {
+      "toggle": "Generated drums",
+      "volume": "Drum volume",
+      "hint": "Drums follow the chart: they play only on bars with a chord, with a stronger kick where the chord changes."
+    },
+    "kind": { "stems": "Public stems", "library": "Stem library", "paid": "Paid re-recorded backing", "tool": "External separation tool" },
+    "sources": {
+      "title": "Public stems you can use legally",
+      "intro": "These pages were checked on 2026-12-11. Read the licence on the original site, download the ZIP or files there, then import them here. The app never rehosts or proxies any audio.",
+      "bpm": "{{bpm}} BPM (per source page)",
+      "key": "key: {{key}} (per source page)",
+      "offline": "External links need a connection; they can't open offline."
+    },
+    "source": {
+      "admiralbob-vocalist-sting-operation": "Southern rock with guitar solos at the start, middle and end, and plenty of space in between. The ZIP has bass, drums, lead guitar, rhythm guitar, organ and rhodes. CC BY 3.0: credit the author and link the licence.",
+      "bradsucks-total-breakdown": "Rock; stems are Bass, Drums, GuitarLead, GuitarRhythm, Vox and VoxBg. CC BY-NC 3.0: credit required, non-commercial use only.",
+      "ccmixter-samples": "ccMixter's stems/samples browser. Licences differ per track; check each page before downloading.",
+      "nin-ghosts-multitrack": "Nine Inch Nails, Ghosts I–IV multitracks: instrumental and very large (several GB) — best picked a few tracks at a time on a computer. CC BY-NC-SA 3.0 US.",
+      "cambridge-mt": "Cambridge MT “Mixing Secrets” free multitrack library: hundreds of real band projects (WAV in ZIPs, very large — suits a Mac). Educational, non-commercial use only; no rehosting or bundling into other products. Read the site's terms first (checked manually by the coordinator on 2026-12-11; the site refused the automated fetch).",
+      "karaoke-version": "Paid Custom Backing Tracks: remove guitar, bass and other parts, then download an MP3 to practise real pop songs. These are re-recorded versions, not the original masters.",
+      "demucs": "To split songs you legally own: Demucs's htdemucs_6s model separates a guitar part and runs on a CPU (an Intel Mac works, slowly). The code is MIT-licensed; the authors describe the pretrained weights as mainly for research, and guitar separation quality is limited. Listed as an external tool only; it is not built into the app."
+    }
+  }
+}

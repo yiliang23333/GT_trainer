@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12（Jam 伴奏、参考乐曲、设备检查；乐句 Part 1/2 课程与按当前和弦推荐参考曲；已于 68a4944 发布）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-11（本地候选：全局音频栏/总音量/Amp 预设/调音保留、我的分轨与来源清单、ADR-0003/0004；未发布）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **157 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **183 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -185,5 +185,31 @@
 | [src/theory/progressionMatch.ts](../src/theory/progressionMatch.ts) | 和弦进行匹配纯函数：保留级数顺序与和弦性质，分出同型/循环/延长/骨架/片段档位 |
 | [src/ui/SongRecommendations.tsx](../src/ui/SongRecommendations.tsx) | Jam 参考曲区：当前进行摘要、匹配卡（理由/曲段/移调说明）、灵感、空状态与显式“浏览全部” |
 | [src/ui/phrases.css](../src/ui/phrases.css) | 乐句页第一/第二部分切换、课程三步（听/慢练/应用）与进度样式 |
+| [docs/decisions/ADR-0003-global-audio-io.md](decisions/ADR-0003-global-audio-io.md) | 全局输入/总音量/Amp 预设/调音提示保留的决策与 iOS 限制 |
+| [docs/decisions/ADR-0004-user-imported-stems.md](decisions/ADR-0004-user-imported-stems.md) | 用户导入分轨：只用用户音频、不做浏览器 AI 分轨、内存策略、变速推迟 |
+| [src/audio/amp.ts](../src/audio/amp.ts) | Amp/Drive 监听链（高通→驱动→tanh 整形→低通→电平），录音室与全局输入共用 |
+| [src/audio/ampPresets.test.ts](../src/audio/ampPresets.test.ts) | Amp 预设微调/已修改/恢复/自定义上限单测 |
+| [src/audio/ampPresets.ts](../src/audio/ampPresets.ts) | 5 个原创 Amp 预设与自定义预设纯函数 |
+| [src/audio/output.ts](../src/audio/output.ts) | 每个 AudioContext 的总音量 master 节点（持久、可静音、实时更新） |
+| [src/audio/stemPlayer.ts](../src/audio/stemPlayer.ts) | 分轨同步播放器：同一上下文同一时刻启动、A–B、预备拍、和弦谱鼓组 |
+| [src/audio/stems.test.ts](../src/audio/stems.test.ts) | 分轨归类、增益、A–B、小节/鼓组对齐、tap tempo、内存预算单测 |
+| [src/audio/stems.ts](../src/audio/stems.ts) | 分轨纯函数：文件过滤与归类、静音/独奏增益、循环、小节时间、鼓组事件、内存估算 |
+| [src/content/stemSources.json](../src/content/stemSources.json) | 公开分轨来源清单（原站链接、作者、协议、来源页 BPM/调；不转存） |
+| [src/content/stemSources.test.ts](../src/content/stemSources.test.ts) | 来源清单校验（https、字段齐全）与文件名匹配单测 |
+| [src/content/stemSources.ts](../src/content/stemSources.ts) | 来源清单类型、校验与按导入文件名匹配 |
+| [src/i18n/audio.en.json](../src/i18n/audio.en.json) | 英文：全局音频栏与 Amp 文案 |
+| [src/i18n/audio.zh.json](../src/i18n/audio.zh.json) | 中文：全局音频栏与 Amp 文案 |
+| [src/i18n/songs.en.json](../src/i18n/songs.en.json) | 英文：我的分轨页与来源清单文案 |
+| [src/i18n/songs.zh.json](../src/i18n/songs.zh.json) | 中文：我的分轨页与来源清单文案 |
+| [src/practice/tunerHold.test.ts](../src/practice/tunerHold.test.ts) | 调音提示保留时长（fake timers）单测 |
+| [src/practice/tunerHold.ts](../src/practice/tunerHold.ts) | 调音提示：实时/弱化保留 4 秒/清空的状态机 |
+| [src/storage/audioSettings.ts](../src/storage/audioSettings.ts) | localStorage 音频设置（设备、总音量、Amp、预设）读写与校验 |
+| [src/ui/AmpControls.tsx](../src/ui/AmpControls.tsx) | Amp 开关、旋钮、预设选择/已修改/恢复/保存自定义 |
+| [src/ui/AudioBar.tsx](../src/ui/AudioBar.tsx) | 全局音频栏：总音量/静音、输入开关与电平/削波、设备、回退提示、监听与 Amp |
+| [src/ui/SongsView.tsx](../src/ui/SongsView.tsx) | 我的分轨页（#/songs）：导入、混音、播放、和弦谱、鼓组、来源与存储 |
+| [src/ui/audio.css](../src/ui/audio.css) | 全局音频栏样式 |
+| [src/ui/songs.css](../src/ui/songs.css) | 我的分轨页样式 |
+| [tests/audio.spec.ts](../tests/audio.spec.ts) | E2E：所选输入跨页用于检测/记忆/回退、总音量持久与作用、Amp 预设 |
+| [tests/songs.spec.ts](../tests/songs.spec.ts) | E2E：ccMixter 命名合成 ZIP 导入、静音独奏同步、鼓组对齐、A–B、删除、v2→v3 迁移 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

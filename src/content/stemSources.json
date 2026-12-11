@@ -1,0 +1,79 @@
+{
+  "provenance": {
+    "checkedAt": "2026-12-11",
+    "method": "Each page was opened and read; only values stated on the source page are copied. No audio is stored, proxied or rehosted by the app — users download from the original site and import the files themselves.",
+    "notes": "Cambridge MT returned HTTP 403 to the automated fetch; its terms are summarised from the coordinator's manual check on 2026-12-11 and from the page title. Licences can change: the user must read the source page before use."
+  },
+  "sources": [
+    {
+      "id": "admiralbob-vocalist-sting-operation",
+      "kind": "stems",
+      "title": "Vocalist Sting Operation",
+      "author": "Admiral Bob",
+      "year": 2022,
+      "url": "https://ccmixter.org/files/admiralbob77/65897",
+      "license": { "name": "CC BY 3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+      "style": "rock",
+      "bpm": 79,
+      "key": "A",
+      "files": ["bass.mp3", "drums.mp3", "lead guitar.mp3", "organ.mp3", "rhodes.mp3", "rhythm guitar.mp3"]
+    },
+    {
+      "id": "bradsucks-total-breakdown",
+      "kind": "stems",
+      "title": "stems - Total Breakdown",
+      "author": "brad sucks",
+      "year": 2008,
+      "url": "https://ccmixter.org/files/bradsucks/16636",
+      "license": { "name": "CC BY-NC 3.0", "url": "https://creativecommons.org/licenses/by-nc/3.0/" },
+      "style": "rock",
+      "bpm": 105,
+      "files": ["Bass.mp3", "Drums.mp3", "GuitarLead.mp3", "GuitarRhythm.mp3", "Vox.mp3", "VoxBg.mp3"]
+    },
+    {
+      "id": "ccmixter-samples",
+      "kind": "library",
+      "title": "ccMixter samples & stems",
+      "author": "ccMixter",
+      "url": "https://ccmixter.org/view/media/samples",
+      "license": null,
+      "style": "various"
+    },
+    {
+      "id": "nin-ghosts-multitrack",
+      "kind": "stems",
+      "title": "Ghosts I–IV multi-track stems",
+      "author": "Nine Inch Nails",
+      "url": "https://archive.org/details/NineInchNailsGhostsI-ivMulti-trackStems",
+      "license": { "name": "CC BY-NC-SA 3.0 US", "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/us/" },
+      "style": "instrumental"
+    },
+    {
+      "id": "cambridge-mt",
+      "kind": "library",
+      "title": "Mixing Secrets free multitrack library",
+      "author": "Cambridge Music Technology",
+      "url": "https://cambridge-mt.com/ms3/mtk/",
+      "license": null,
+      "style": "various"
+    },
+    {
+      "id": "karaoke-version",
+      "kind": "paid",
+      "title": "Custom Backing Track",
+      "author": "Karaoke Version",
+      "url": "https://www.karaoke-version.com/",
+      "license": null,
+      "style": "various"
+    },
+    {
+      "id": "demucs",
+      "kind": "tool",
+      "title": "Demucs (htdemucs_6s)",
+      "author": "facebookresearch",
+      "url": "https://github.com/facebookresearch/demucs",
+      "license": { "name": "MIT (code)", "url": "https://github.com/facebookresearch/demucs/blob/main/LICENSE" },
+      "style": "various"
+    }
+  ]
+}

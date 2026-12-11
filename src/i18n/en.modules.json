@@ -9,6 +9,7 @@
     "phrases": "Style phrases",
     "jam": "Jam backing",
     "studio": "Studio",
+    "songs": "My stems",
     "group": {
       "practice": "Practice",
       "learn": "Learn",
@@ -23,6 +24,7 @@
       "phrases": "Phrases",
       "jam": "Jam",
       "studio": "Studio",
+      "songs": "Stems",
       "today": "Today"
     },
     "today": "Today"

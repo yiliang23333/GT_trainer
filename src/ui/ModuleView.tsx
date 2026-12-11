@@ -5,6 +5,7 @@ import { JamView } from './JamView';
 import { KeysView } from './KeysView';
 import { PhrasesView } from './PhrasesView';
 import { ScalesView } from './ScalesView';
+import { SongsView } from './SongsView';
 import { StudioView } from './StudioView';
 
 /** Renders every module except Today and the note-finding practice, which App.tsx renders itself. */
@@ -17,5 +18,6 @@ export function ModuleView({ view, onEarAnswer }: { view: Exclude<View, 'fretboa
     case 'phrases': return <PhrasesView />;
     case 'studio': return <StudioView />;
     case 'jam': return <JamView />;
+    case 'songs': return <SongsView />;
   }
 }

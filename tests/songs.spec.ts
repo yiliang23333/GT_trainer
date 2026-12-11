@@ -1,0 +1,193 @@
+import { expect, test, type Page } from '@playwright/test';
+import { zipSync } from 'fflate';
+
+declare global {
+  interface Window {
+    songProbe: {
+      stems: { when: number; offset: number; duration: number }[];
+      kicks: number[];
+      contexts: AudioContext[];
+    };
+  }
+}
+
+/** A mono 16-bit PCM WAV of a sine; decodeAudioData sniffs the content, so it decodes even when named *.mp3. */
+function wav(seconds: number, frequency: number, rate = 22050): Uint8Array {
+  const frames = Math.round(seconds * rate);
+  const buffer = new ArrayBuffer(44 + frames * 2);
+  const view = new DataView(buffer);
+  const text = (at: number, value: string) => { for (let index = 0; index < value.length; index++) view.setUint8(at + index, value.charCodeAt(index)); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + frames * 2, true); text(8, 'WAVE');
+  text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, frames * 2, true);
+  for (let index = 0; index < frames; index++) view.setInt16(44 + index * 2, Math.round(Math.sin(2 * Math.PI * frequency * index / rate) * 8000), true);
+  return new Uint8Array(buffer);
+}
+
+/** Same file names as the Admiral Bob ccMixter ZIP, including the macOS metadata junk it ships with. */
+function ccMixterZip(): Buffer {
+  const folder = 'Vocalist Sting Operation/';
+  const names = ['bass.mp3', 'drums.mp3', 'lead guitar.mp3', 'organ.mp3', 'rhodes.mp3', 'rhythm guitar.mp3'];
+  const files: Record<string, Uint8Array> = {};
+  names.forEach((name, index) => { files[folder + name] = wav(4, 110 * (index + 1)); });
+  files['__MACOSX/Vocalist Sting Operation/._bass.mp3'] = new Uint8Array([0, 5, 22, 7, 0, 2, 0, 0]);
+  files[folder + '._lead guitar.mp3'] = new Uint8Array([0, 5, 22, 7]);
+  files[folder + 'readme.txt'] = new TextEncoder().encode('stems');
+  return Buffer.from(zipSync(files));
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.songProbe = { stems: [], kicks: [], contexts: [] };
+    const Original = window.AudioContext;
+    class Tracked extends Original {
+      constructor(options?: AudioContextOptions) { super(options); window.songProbe.contexts.push(this); }
+    }
+    window.AudioContext = Tracked;
+    const bufferStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, when?: number, offset?: number, duration?: number) {
+      // Stems are the long buffers; generated hats/snares use a short noise buffer.
+      if (this.buffer && this.buffer.duration > 2) window.songProbe.stems.push({ when: when ?? 0, offset: offset ?? 0, duration: this.buffer.duration });
+      return bufferStart.call(this, when, offset, duration);
+    };
+    const oscStart = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+      // The synthesised kick is the only sine oscillator (clicks are square, the snare body is triangle).
+      if (this.type === 'sine') window.songProbe.kicks.push(when ?? 0);
+      return oscStart.call(this, when);
+    };
+  });
+});
+
+const importZip = async (page: Page) => {
+  await page.goto('./#/songs');
+  await page.getByTestId('songs-import').setInputFiles({ name: 'Vocalist Sting Operation.zip', mimeType: 'application/zip', buffer: ccMixterZip() });
+  await expect(page.getByTestId('song-name')).toBeVisible({ timeout: 20000 });
+};
+
+test('imports a ccMixter-style ZIP, ignores macOS junk, credits the source and mutes guitar and bass in one tap', async ({ page }) => {
+  await importZip(page);
+  const rows = page.getByTestId('stem-row');
+  await expect(rows).toHaveCount(6);
+  expect(await rows.evaluateAll(items => items.map(item => item.getAttribute('data-role')))).toEqual(['bass', 'drums', 'guitar', 'keys', 'keys', 'guitar']);
+  await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation');
+  const credit = page.getByTestId('song-attribution');
+  await expect(credit).toContainText('Admiral Bob');
+  await expect(credit.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', /creativecommons\.org\/licenses\/by\/3\.0/);
+  await expect(credit.getByRole('link', { name: '来源页面' })).toHaveAttribute('href', 'https://ccmixter.org/files/admiralbob77/65897');
+  await expect(page.getByTestId('songs-single-mix')).toHaveCount(0);
+
+  await page.getByTestId('mute-guitar-bass').click();
+  expect(await rows.evaluateAll(items => items.map(item => item.getAttribute('data-muted')))).toEqual(['true', 'false', 'true', 'false', 'false', 'true']);
+  await page.getByTestId('stem-solo-1').click();
+  await expect(rows.nth(1)).toHaveAttribute('data-solo', 'true');
+
+  // Settings persist with the song after a reload.
+  await page.reload();
+  await expect(page.getByTestId('song-item')).toHaveCount(1);
+  await page.getByTestId('song-open').click();
+  await expect(page.getByTestId('song-name')).toBeVisible({ timeout: 20000 });
+  expect(await page.getByTestId('stem-row').evaluateAll(items => items.map(item => `${item.getAttribute('data-muted')}/${item.getAttribute('data-solo')}`)))
+    .toEqual(['true/false', 'false/true', 'true/false', 'false/false', 'false/false', 'true/false']);
+  await expect(page.getByTestId('song-tonic')).toHaveValue('A');
+  await expect(page.getByTestId('song-bpm')).toHaveValue('79');
+});
+
+test('starts every stem at the same instant and lines generated kicks up with the chord chart', async ({ page }) => {
+  await importZip(page);
+  await page.getByTestId('count-in').uncheck();
+  await page.getByTestId('song-bpm').fill('120');
+  await page.getByTestId('chart-bar-0').selectOption('I');
+  await page.getByTestId('chart-bar-1').selectOption('');
+  await page.getByTestId('chart-remove').click();
+  await page.getByTestId('chart-remove').click();
+  await page.getByTestId('song-repeat').uncheck();
+  await page.getByTestId('drums-toggle').check();
+  await expect(page.getByTestId('chord-now')).toHaveText('A');
+
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-stop')).toBeVisible();
+  await page.waitForTimeout(3300);
+  const probe = await page.evaluate(() => ({ ...window.songProbe, contexts: window.songProbe.contexts.length }));
+  await page.getByTestId('song-stop').click();
+
+  expect(probe.stems).toHaveLength(6);
+  const start = probe.stems[0]!.when;
+  for (const stem of probe.stems) { expect(stem.when).toBe(start); expect(stem.offset).toBe(0); }
+  // 4/4 at 120 BPM: bar 1 (A) has kicks on beats 1 and 3; bar 2 is a rest, so no drums there.
+  const kicks = probe.kicks.map(when => Math.round((when - start) * 1000));
+  expect(kicks).toEqual([0, 1000]);
+  expect(probe.contexts).toBe(1);
+});
+
+test('A–B loop, count-in and leaving the page release the audio', async ({ page }) => {
+  await importZip(page);
+  await page.getByTestId('song-seek').fill('1');
+  await page.getByTestId('loop-a').click();
+  await expect(page.getByTestId('loop-range')).toContainText('0:01');
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-position')).toContainText('预备拍');
+  const looped = await page.evaluate(() => window.songProbe.stems.at(-1)!);
+  expect(looped.offset).toBeCloseTo(1, 3);
+  await page.evaluate(() => { window.location.hash = '#/chords'; });
+  await expect.poll(() => page.evaluate(() => window.songProbe.contexts.every(context => context.state === 'closed'))).toBe(true);
+});
+
+test('a single own file is "my file", is honest about removing guitar, and delete asks first', async ({ page }) => {
+  await page.goto('./#/songs');
+  await page.getByTestId('songs-import').setInputFiles([
+    { name: 'my band mix.wav', mimeType: 'audio/wav', buffer: Buffer.from(wav(3, 220)) },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }
+  ]);
+  await expect(page.getByTestId('song-name')).toHaveText('my band mix', { timeout: 20000 });
+  await expect(page.getByTestId('song-own')).toBeVisible();
+  await expect(page.getByTestId('song-attribution')).toHaveCount(0);
+  await expect(page.getByTestId('songs-single-mix')).toBeVisible();
+  await expect(page.getByTestId('mute-guitar-bass')).toBeDisabled();
+  await expect(page.getByTestId('storage-used')).toContainText('1 首');
+
+  page.once('dialog', dialog => void dialog.dismiss());
+  await page.getByTestId('song-delete').click();
+  await expect(page.getByTestId('song-item')).toHaveCount(1);
+  page.once('dialog', dialog => void dialog.accept());
+  await page.getByTestId('song-delete').click();
+  await expect(page.getByTestId('song-item')).toHaveCount(0);
+  await expect(page.getByTestId('song-name')).toHaveCount(0);
+});
+
+test('keeps version-2 attempts and recordings when the database adds the song tables', async ({ page }) => {
+  await page.goto('./manifest.webmanifest');
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    // Dexie stores version 2 as IndexedDB version 20 with the same stores the published app used.
+    const request = indexedDB.open('gt-trainer', 20);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      const attempts = db.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true });
+      attempts.createIndex('runId', 'runId');
+      attempts.createIndex('time', 'time');
+      db.createObjectStore('recordings', { keyPath: 'id', autoIncrement: true }).createIndex('createdAt', 'createdAt');
+      db.createObjectStore('recordingAudio', { keyPath: 'id' });
+      db.createObjectStore('practiceLog', { keyPath: 'id' }).createIndex('completedAt', 'completedAt');
+    };
+    request.onsuccess = () => {
+      const tx = request.result.transaction(['attempts', 'recordings', 'recordingAudio'], 'readwrite');
+      const now = Date.now();
+      for (let index = 0; index < 3; index++) {
+        tx.objectStore('attempts').add({ runId: 'old', time: now - 1000 + index, note: 'E', expectedMidi: 52, questionType: 'mixed', input: 'tap', timed: false, outcome: 'correct', reactionMs: 900 });
+      }
+      tx.objectStore('recordings').add({ id: 1, name: 'Old take', kind: 'take', createdAt: now - 5000, seconds: 1, sampleRate: 22050, peakDb: -6, peaks: [0.5, 0.4], bytes: 44144 });
+      tx.objectStore('recordingAudio').add({ id: 1, wav: new ArrayBuffer(44144) });
+      tx.oncomplete = () => { request.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.goto('./#/songs');
+  await page.getByTestId('songs-import').setInputFiles({ name: 'take.wav', mimeType: 'audio/wav', buffer: Buffer.from(wav(3, 330)) });
+  await expect(page.getByTestId('song-name')).toBeVisible({ timeout: 20000 });
+  await page.goto('./');
+  await expect(page.getByTestId('today-summary')).toContainText('作答 3 次');
+  await page.goto('./#/studio');
+  await expect(page.getByTestId('library-item')).toContainText('Old take');
+});

@@ -1,12 +1,37 @@
 # 项目交接 / Handoff
 
-更新：2026-12（学习体验修订：乐句 Part 1/Part 2 分阶段课程 + 参考乐曲按当前和弦推荐；与上一轮 Jam 一起已于 2026-12-10 发布，线上为 68a4944）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-11（本地候选：全局输入/总音量/Amp 预设/调音提示保留 + 我的分轨 `#/songs`；未推送，线上仍为 ab600b4）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：乐句分阶段学习与随进行变化的参考乐曲（已推送并部署）
+## 0. 最新一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（本地候选，未推送、未部署）
+
+基线：已发布的 `ab600b4`（线上仍是 ab600b4，下方 0.L 起为已发布内容）。依据用户试用反馈。提交：`b9b0b5b`（全局音频）及其后的分轨/文档提交（最终 SHA 见交付消息）。决策见 [ADR-0003 全局音频输入/输出](decisions/ADR-0003-global-audio-io.md) 与 [ADR-0004 用户导入分轨](decisions/ADR-0004-user-imported-stems.md)。
+
+- **调音提示保留**（`src/practice/tunerHold.ts`、`TunerPanel`）：有信号实时更新；断开 350 ms 内不变（防闪烁），之后弱化显示最后一次“调高/调低”，4 秒后清空（转弦钮 + 重拨约 2–3 秒）。
+- **全局输入**（`src/ui/AudioBar.tsx`、`useMicrophone.ts`、`microphone.ts`）：所有页面顶栏都有输入开关、状态点/电平、**削波提示**；用户点击才开启，切页（练习页之间）保持同一输入并用于所有音高判断；进入录音室、切后台、`pagehide`、点关闭即释放；刷新不自动开。所选设备存 `gt-trainer.audio.v1`，不可用时回退默认输入并**显示回退提示**。输入增益 → 干声检测；Amp 只在监听支路；监听默认关，像内置麦克风时开监听需**二次确认（防啸叫）**。不提供输出设备选择（不用/不伪造 setSinkId），iOS 设备列表以浏览器为准。
+- **总音量**（`src/audio/output.ts`）：所有输出（节拍器、合成播放/练耳/乐句、Jam、录音回放/Looper、监听、分轨与鼓组）经每个上下文的 master 节点；默认 100% 不改原响度，可静音，持久保存，实时生效，不影响输入。
+- **Amp 预设**（`src/audio/ampPresets.ts`、`AmpControls`）：Clean/Blues/Rock/Lead/Heavy 5 个原创名称；微调后显示“已修改”、可恢复、可存最多 8 个自定义预设；全局栏和录音室共用。
+- **我的分轨 `#/songs`**（`src/ui/SongsView.tsx`、`src/audio/stems.ts`、`stemPlayer.ts`）：导入 ZIP（fflate）或多选文件；忽略 `__MACOSX`/`._*`/非音频；按文件名归类可改；每轨静音/独奏/音量，一键静音吉他+贝斯；同一 AudioContext 同一时刻启动（采样级同步）；A–B 循环、预备拍、BPM/拍号/起始偏移、Tap tempo；按小节编辑和弦（调内级数，复用 Jam）显示当前/下一和弦；按和弦谱生成鼓组（开关/音量）。单个混音文件时如实说明需外部分轨工具。Dexie v3 新增 `songs`/`songFiles`（存原始压缩字节），旧 attempts/录音保留；显示本机占用，删除需确认。手机解码为 22.05 kHz 单声道，超软上限提示“建议在 Mac 上使用”，超硬上限拒绝。变速推迟（见 ADR-0004）。
+- **公开分轨来源清单**（`src/content/stemSources.json`）：ccMixter（Admiral Bob、brad sucks）、ccMixter 浏览页、Cambridge MT、NIN Ghosts、Karaoke Version（重录翻版，非原版母带）、Demucs（外部工具，权重主要用于研究）。只给原站链接、作者、协议与来源页写明的 BPM/调；应用不转存/不代理下载。匹配清单或用户填了来源时显示署名/协议/原链接；否则只标“我的文件”。
+- **本轮“额外改进”（共 3 项）**：输入削波提示；设备不可用回退提示；内置麦克风监听防啸叫确认。其余想法写入 ROADMAP。
+
+验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
+
+| 检查 | 结果 |
+|---|---|
+| `npx tsc --noEmit` | 通过 |
+| `npm run test` | 32 个文件 192 项通过（调音保留 fake timers、Amp 预设微调/恢复/自定义上限、分轨归类/忽略垃圾文件/增益独奏静音/A–B/预备拍/鼓组与和弦谱对齐/内存预算/tap tempo、来源清单 https 与字段、i18n 键一致） |
+| `npm run build` | 通过（仅 alphaTab chunk 警告） |
+| `npm run docs:check` | 同步 |
+| E2E 移动 + 桌面 Chromium | 全量 116 项通过。新增 `tests/audio.spec.ts`（伪造两台设备：所选“PreSonus”振荡器在调音器显示 A2，切到音阶页输入仍开，刷新后不自动开、再开时请求同一设备，拔掉后回退并提示；总音量 40% 作用于 Jam master 节点、静音目标为 0、刷新后保留；Amp Rock 微调→已修改→恢复→刷新保留）与 `tests/songs.spec.ts`（合成 ZIP 沿用 ccMixter 文件名含 `__MACOSX`：归类、署名、静音吉他贝斯、独奏、刷新后保留；6 轨同一 `when` 启动、鼓 kick 与和弦谱小节对齐；A–B 与预备拍、离页关闭上下文；单文件“我的文件”与删除确认；v2→v3 迁移后旧作答与录音仍在） |
+| 浏览器用户旅程 | 见交付消息与 `files/screens/audio-*` |
+| 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机（设备记忆/回退、增益、监听耳感与延迟）、iPhone 大分轨内存峰值、Safari OfflineAudioContext 22.05 kHz 重采样、真实 ccMixter ZIP |
+
+风险位置：`src/ui/useMicrophone.ts`（全局输入生命周期与 generation）；`src/audio/output.ts`（各上下文 master 节点）；`src/ui/SongsView.tsx` 解码/内存预算与 `stemPlayer.ts` 循环/预备拍；`src/storage/db.ts` v3 迁移。
+## 0.L 上一轮：乐句分阶段学习与随进行变化的参考乐曲（已推送并部署）
 
 已发布：`68a4944` 于 2026-12-10 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（自 e518896，无强推）；CI 三分支与 Deploy GitHub Pages（run 48550760916）均 success，公网 https://yiliang23333.github.io/GT_trainer/ 返回 200，加载的 index 脚本与本地构建内容一致（换行规范化后）。
 
-基线：本地 `d70954c`（Jam 轮候选），先提交 `a9a4a11`，再按审阅修正速度贯通与推荐措辞（本节已合并描述）。**当前行为以本节为准**，0.J 为同批发布的上一轮。
+基线：本地 `d70954c`（Jam 轮候选），先提交 `a9a4a11`，再按审阅修正速度贯通与推荐措辞（本节已合并描述）。本节为已发布 ab600b4 前的内容；当前候选见 §0。
 
 - **根因修复**：原 `JamView` 只按来源 presetId 过滤参考乐曲；在自建/已存/乐句来源时退回全部 22 首（例如默认 Am–F–C–G 改第 1 小节为 ii 后列表变成 22 首）。现在推荐只依据经 `jamChords` 解析后的实际和弦（调号、大小调、小节、voicing），与来源无关。
 - **纯匹配函数** `src/theory/progressionMatch.ts`：按级数（相对主音半音）+ 和弦性质（大/小/属七/大七/减/五度和弦等）比较，保留顺序；分档 exact（同型，可移调）、rotation（循环起点不同）、extended（重复/延长小节）、skeleton（三和弦/七和弦骨架相近）、segment（曲中某段含该进行）。`src/content/songRecommend.ts` 在此之上排序，返回三组：harmony（已核实的和弦片段匹配）、form（仅曲式证据）、inspiration；只有调式/风格证据的曲目放在分开的“同调式/风格灵感”档（key/color/style），不称为同进行。`jamSongs.json` 新增曲段级 `harmony` metadata（带来源）；未核实的曲目不编进行（例如 Imagine 只核实 C 调，只能作灵感）。

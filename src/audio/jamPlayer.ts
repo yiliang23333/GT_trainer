@@ -119,27 +119,8 @@ export class JamPlayer {
   }
 
   private noiseBuffer(): AudioBuffer {
-    if (!this.noise) {
-      const length = Math.floor(this.context.sampleRate * 0.5);
-      const buffer = this.context.createBuffer(1, length, this.context.sampleRate);
-      const data = buffer.getChannelData(0);
-      // Deterministic pseudo-random noise (no Math.random so tests stay reproducible).
-      let seed = 22222;
-      for (let index = 0; index < length; index++) {
-        seed = (seed * 16807) % 2147483647;
-        data[index] = seed / 1073741823.5 - 1;
-      }
-      this.noise = buffer;
-    }
+    this.noise ??= noiseBuffer(this.context);
     return this.noise;
-  }
-
-  private envelope(peak: number, start: number, attack: number, decay: number): GainNode {
-    const gain = this.context.createGain();
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
-    return gain;
   }
 
   private play(event: JamEvent): void {
@@ -149,42 +130,8 @@ export class JamPlayer {
   }
 
   private drum(sound: DrumSound, time: number, velocity: number): void {
-    const ctx = this.context;
-    const out = this.parts.drums;
-    if (sound === 'kick') {
-      const osc = ctx.createOscillator();
-      osc.frequency.setValueAtTime(140, time);
-      osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
-      osc.connect(this.envelope(0.9 * velocity, time, 0.003, 0.25)).connect(out);
-      this.track(osc, time, time + 0.3);
-      return;
-    }
-    if (sound === 'click' || sound === 'clickAccent') {
-      const osc = ctx.createOscillator();
-      osc.type = 'square';
-      osc.frequency.value = sound === 'clickAccent' ? 1600 : 1100;
-      osc.connect(this.envelope(0.25, time, 0.002, 0.04)).connect(out);
-      this.track(osc, time, time + 0.06);
-      return;
-    }
-    const source = ctx.createBufferSource();
-    source.buffer = this.noiseBuffer();
-    const filter = ctx.createBiquadFilter();
-    const settings = { snare: { type: 'bandpass', freq: 1800, peak: 0.5, decay: 0.16 }, hat: { type: 'highpass', freq: 7000, peak: 0.18, decay: 0.045 }, ride: { type: 'highpass', freq: 5000, peak: 0.12, decay: 0.35 } } as const;
-    const setting = settings[sound];
-    filter.type = setting.type;
-    filter.frequency.value = setting.freq;
-    source.connect(filter).connect(this.envelope(setting.peak * velocity, time, 0.002, setting.decay)).connect(out);
-    this.track(source, time, time + setting.decay + 0.05);
-    if (sound === 'snare') {
-      const body = ctx.createOscillator();
-      body.type = 'triangle';
-      body.frequency.value = 190;
-      body.connect(this.envelope(0.3 * velocity, time, 0.002, 0.08)).connect(out);
-      this.track(body, time, time + 0.12);
-    }
+    for (const { node, stopAt } of synthDrum(this.context, this.parts.drums, this.noiseBuffer(), sound, time, velocity)) this.track(node, time, stopAt);
   }
-
   private bass(midi: number, time: number, duration: number, velocity: number): void {
     const ctx = this.context;
     const osc = ctx.createOscillator();
@@ -226,4 +173,63 @@ export class JamPlayer {
       this.track(osc, start, time + duration + (pad ? 0.8 : 0.2));
     });
   }
+}
+
+/** Half a second of deterministic noise for snares/hats (no Math.random so tests stay reproducible). */
+export function noiseBuffer(context: BaseAudioContext): AudioBuffer {
+  const length = Math.floor(context.sampleRate * 0.5);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  let seed = 22222;
+  for (let index = 0; index < length; index++) {
+    seed = (seed * 16807) % 2147483647;
+    data[index] = seed / 1073741823.5 - 1;
+  }
+  return buffer;
+}
+
+function envelope(context: BaseAudioContext, peak: number, start: number, attack: number, decay: number): GainNode {
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+  return gain;
+}
+
+/**
+ * One synthesized drum hit into `out`. Returns the source nodes (not yet started) with their stop time;
+ * the caller starts and tracks them so it can silence them all on stop. Shared by Jam and imported songs.
+ */
+export function synthDrum(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer, sound: DrumSound, time: number, velocity: number): { node: AudioScheduledSourceNode; stopAt: number }[] {
+  if (sound === 'kick') {
+    const osc = context.createOscillator();
+    osc.frequency.setValueAtTime(140, time);
+    osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+    osc.connect(envelope(context, 0.9 * velocity, time, 0.003, 0.25)).connect(out);
+    return [{ node: osc, stopAt: time + 0.3 }];
+  }
+  if (sound === 'click' || sound === 'clickAccent') {
+    const osc = context.createOscillator();
+    osc.type = 'square';
+    osc.frequency.value = sound === 'clickAccent' ? 1600 : 1100;
+    osc.connect(envelope(context, 0.25, time, 0.002, 0.04)).connect(out);
+    return [{ node: osc, stopAt: time + 0.06 }];
+  }
+  const source = context.createBufferSource();
+  source.buffer = noise;
+  const filter = context.createBiquadFilter();
+  const settings = { snare: { type: 'bandpass', freq: 1800, peak: 0.5, decay: 0.16 }, hat: { type: 'highpass', freq: 7000, peak: 0.18, decay: 0.045 }, ride: { type: 'highpass', freq: 5000, peak: 0.12, decay: 0.35 } } as const;
+  const setting = settings[sound];
+  filter.type = setting.type;
+  filter.frequency.value = setting.freq;
+  source.connect(filter).connect(envelope(context, setting.peak * velocity, time, 0.002, setting.decay)).connect(out);
+  const nodes: { node: AudioScheduledSourceNode; stopAt: number }[] = [{ node: source, stopAt: time + setting.decay + 0.05 }];
+  if (sound === 'snare') {
+    const body = context.createOscillator();
+    body.type = 'triangle';
+    body.frequency.value = 190;
+    body.connect(envelope(context, 0.3 * velocity, time, 0.002, 0.08)).connect(out);
+    nodes.push({ node: body, stopAt: time + 0.12 });
+  }
+  return nodes;
 }

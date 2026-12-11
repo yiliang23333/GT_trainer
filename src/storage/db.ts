@@ -19,11 +19,35 @@ export interface RecordingMeta {
 }
 interface RecordingAudio { id: number; wav: ArrayBuffer }
 
+/** A user-imported song: stems' settings and chart live here, the original files in songFiles. */
+export interface SongStemMeta { name: string; role: import('../audio/stems').StemRole; volume: number; muted: boolean; solo: boolean; bytes: number }
+export interface SongSource { catalogId?: string; title: string; author: string; url: string; license: string; licenseUrl: string }
+export interface SongMeta {
+  id: number;
+  name: string;
+  createdAt: number;
+  bytes: number;
+  stems: SongStemMeta[];
+  bpm: number;
+  beatsPerBar: number;
+  offset: number;
+  tonic: string;
+  mode: 'major' | 'minor';
+  voicing: 'triad' | 'seventh';
+  chart: (string | null)[];
+  repeat: boolean;
+  /** Only set for a catalog match or when the user typed the source in; unknown files stay "my file". */
+  source: SongSource | null;
+}
+interface SongFile { id?: number; songId: number; index: number; name: string; type: string; data: ArrayBuffer }
+
 class TrainerDb extends Dexie {
   attempts!: Table<StoredAttempt, number>;
   recordings!: Table<RecordingMeta, number>;
   recordingAudio!: Table<RecordingAudio, number>;
   practiceLog!: Table<Completion, string>;
+  songs!: Table<SongMeta, number>;
+  songFiles!: Table<SongFile, number>;
   constructor() {
     super('gt-trainer');
     this.version(1).stores({ attempts: '++id, runId, time' });
@@ -33,6 +57,15 @@ class TrainerDb extends Dexie {
       recordings: '++id, createdAt',
       recordingAudio: 'id',
       practiceLog: 'id, completedAt'
+    });
+    // v3 only adds the imported-song tables; attempts, recordings and the practice log are untouched.
+    this.version(3).stores({
+      attempts: '++id, runId, time',
+      recordings: '++id, createdAt',
+      recordingAudio: 'id',
+      practiceLog: 'id, completedAt',
+      songs: '++id, createdAt',
+      songFiles: '++id, songId'
     });
   }
 }
@@ -61,7 +94,7 @@ export function storageProblem(error: unknown): StorageProblem {
 
 /** Every store failure is announced so the UI can show it; practice itself keeps working. */
 export const STORAGE_ERROR_EVENT = 'gt-storage-error';
-export function reportStorageError(area: 'stats' | 'log' | 'recording', error: unknown): void {
+export function reportStorageError(area: 'stats' | 'log' | 'recording' | 'song', error: unknown): void {
   console.error(`Saving ${area} failed`, error);
   window.dispatchEvent(new CustomEvent(STORAGE_ERROR_EVENT, { detail: { area, problem: storageProblem(error) } }));
 }
@@ -134,4 +167,47 @@ export async function deleteRecording(id: number): Promise<void> {
     await store.recordingAudio.delete(id);
   });
   changed();
+}
+
+// ---- imported songs (user's own files, this device only) ----
+export const SONGS_EVENT = 'gt-songs-changed';
+const songsChanged = () => window.dispatchEvent(new Event(SONGS_EVENT));
+
+export async function saveSong(meta: Omit<SongMeta, 'id'>, files: readonly { name: string; type: string; data: ArrayBuffer }[]): Promise<number> {
+  const store = open();
+  const id = await store.transaction('rw', store.songs, store.songFiles, async () => {
+    const created = await store.songs.add(meta as SongMeta);
+    await store.songFiles.bulkAdd(files.map((file, index) => ({ songId: created, index, name: file.name, type: file.type, data: file.data })));
+    return created;
+  });
+  songsChanged();
+  return id;
+}
+
+export async function listSongs(): Promise<SongMeta[]> {
+  return open().songs.orderBy('createdAt').reverse().toArray();
+}
+
+export async function loadSongFiles(songId: number): Promise<{ name: string; type: string; data: ArrayBuffer }[]> {
+  const rows = await open().songFiles.where('songId').equals(songId).toArray();
+  return rows.sort((a, b) => a.index - b.index).map(({ name, type, data }) => ({ name, type, data }));
+}
+
+/** Saves mixer, timing and chart edits; the audio files are never rewritten. */
+export async function updateSong(id: number, changes: Partial<Omit<SongMeta, 'id' | 'createdAt' | 'bytes'>>): Promise<void> {
+  const updated = await open().songs.update(id, changes);
+  if (updated !== 1 && Object.keys(changes).length > 0) {
+    const exists = await open().songs.get(id);
+    if (!exists) throw new Error('Song missing');
+  }
+  songsChanged();
+}
+
+export async function deleteSong(id: number): Promise<void> {
+  const store = open();
+  await store.transaction('rw', store.songs, store.songFiles, async () => {
+    await store.songs.delete(id);
+    await store.songFiles.where('songId').equals(id).delete();
+  });
+  songsChanged();
 }

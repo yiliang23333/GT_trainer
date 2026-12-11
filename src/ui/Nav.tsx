@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { studioHasUnsaved } from './studioGuard';
 import './modules.css';
 
-export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'ear', 'phrases', 'jam', 'studio'] as const;
+export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'ear', 'phrases', 'jam', 'studio', 'songs'] as const;
 export type View = typeof VIEWS[number];
 
 const parse = (hash: string): View => {
@@ -59,7 +59,7 @@ export function useHashView(): [View, (view: View) => void] {
 export const NAV_GROUPS: readonly { id: 'practice' | 'learn' | 'record'; views: readonly View[] }[] = [
   { id: 'practice', views: ['today', 'fretboard', 'ear'] },
   { id: 'learn', views: ['scales', 'chords', 'keys', 'phrases'] },
-  { id: 'record', views: ['jam', 'studio'] },
+  { id: 'record', views: ['jam', 'studio', 'songs'] },
 ];
 
 export function ModuleNav({ view, onChange }: { view: View; onChange: (view: View) => void }) {
