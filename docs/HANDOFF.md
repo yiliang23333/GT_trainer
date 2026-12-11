@@ -1,10 +1,12 @@
 # 项目交接 / Handoff
 
-更新：2026-12-11（本地候选：全局输入/总音量/Amp 预设/调音提示保留 + 我的分轨 `#/songs`；未推送，线上仍为 ab600b4）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-11（已发布：全局输入/总音量/Amp 预设/调音提示保留 + 我的分轨 `#/songs` 与内置 CC 练习曲，见 §0）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（本地候选，未推送、未部署）
+## 0. 最新一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（已推送并部署）
 
-基线：已发布的 `ab600b4`（线上仍是 ab600b4，下方 0.L 起为已发布内容）。依据用户试用反馈。提交：`b9b0b5b`（全局音频）及其后的分轨/文档提交（最终 SHA 见交付消息）。决策见 [ADR-0003 全局音频输入/输出](decisions/ADR-0003-global-audio-io.md)、[ADR-0004 用户导入分轨](decisions/ADR-0004-user-imported-stems.md) 与 [ADR-0005 内置 CC 分轨](decisions/ADR-0005-builtin-cc-stems.md)。
+已发布：`c2f2885d872f4f8f0bf530e20d68d55524236542` 于 2026-12-11 经用户授权（“上线 同时更新git”）自 `ab600b4` 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（无强推）；CI 三分支（runs 48768567348 / 48768567441 / 48768567636）与 Deploy GitHub Pages（run 48768567351）均 success。公网 https://yiliang23333.github.io/GT_trainer/ 返回 200，index 脚本与本地构建内容一致（换行规范化后），含新分轨文案；13 个内置 mp3 与 ATTRIBUTION、third-party-notices 均 200 且大小与仓库一致；sw.js 不预缓存 `stems/`。本说明为其后的纯文档提交。真机项仍未验证（见下表）。
+
+基线：`ab600b4`（下方 0.L 起为更早已发布内容）。依据用户试用反馈。提交：`b9b0b5b`（全局音频）至 `c2f2885`（内置分轨文案/错误处理收尾）。决策见 [ADR-0003 全局音频输入/输出](decisions/ADR-0003-global-audio-io.md)、[ADR-0004 用户导入分轨](decisions/ADR-0004-user-imported-stems.md) 与 [ADR-0005 内置 CC 分轨](decisions/ADR-0005-builtin-cc-stems.md)。
 
 - **调音提示保留**（`src/practice/tunerHold.ts`、`TunerPanel`）：有信号实时更新；断开 350 ms 内不变（防闪烁），之后弱化显示最后一次“调高/调低”，4 秒后清空（转弦钮 + 重拨约 2–3 秒）。
 - **全局输入**（`src/ui/AudioBar.tsx`、`useMicrophone.ts`、`microphone.ts`）：所有页面顶栏都有输入开关、状态点/电平、**削波提示**；用户点击才开启，切页（练习页之间）保持同一输入并用于所有音高判断；进入录音室、切后台、`pagehide`、点关闭即释放；刷新不自动开。所选设备存 `gt-trainer.audio.v1`，不可用时回退默认输入并**显示回退提示**。输入增益 → 干声检测；Amp 只在监听支路；监听默认关，像内置麦克风时开监听需**二次确认（防啸叫）**。不提供输出设备选择（不用/不伪造 setSinkId），iOS 设备列表以浏览器为准。

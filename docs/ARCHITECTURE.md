@@ -75,9 +75,9 @@ flowchart LR
 - 三者不共享上下文：麦克风只与节拍器同页共存；切到其他模块会先释放麦克风并停止节拍器，因此模块播放时不会同时录音。iOS 上多上下文的路由/音量和上下文数量上限尚待真机验证；若实测有问题，再考虑合并输出上下文，而不是预先改动。
 - 浏览器限制：音频必须由用户手势启动；iPhone 静音开关会让 Web Audio 无声；麦克风需 HTTPS/localhost；iOS Safari 无震动 API，网页无法驱动 Apple Watch，以视觉拍点和提示音替代；切到后台会暂停麦克风、节拍器与播放。
 
-> **2026-12-11 本地候选更新**（见 [ADR-0003](decisions/ADR-0003-global-audio-io.md)）：上面的“仅指板页”输入已改为**全局输入**——`AudioBar` 挂在 App 外壳，`useMicrophone` 在除录音室外的所有页面保持同一输入（练习页切换不重开），切后台/`pagehide`/关闭/进入录音室释放。链路：`getUserMedia(exact 已存设备 → 不可用回退默认)` → 声道选择 → 输入增益 → 干声 Analyser（pitchy 检测、电平/削波）；另一路 → Amp（`src/audio/amp.ts`）→ 监听增益（默认 0）→ master。所有上下文的输出都经 `src/audio/output.ts` 的 `outputNode(context)`（master GainNode，读取 `gt-trainer.audio.v1` 的总音量/静音，`setTargetAtTime` 实时更新）再到 destination；输入电平不受影响。
+> **2026-12-11 更新（已发布 c2f2885）**（见 [ADR-0003](decisions/ADR-0003-global-audio-io.md)）：上面的“仅指板页”输入已改为**全局输入**——`AudioBar` 挂在 App 外壳，`useMicrophone` 在除录音室外的所有页面保持同一输入（练习页切换不重开），切后台/`pagehide`/关闭/进入录音室释放。链路：`getUserMedia(exact 已存设备 → 不可用回退默认)` → 声道选择 → 输入增益 → 干声 Analyser（pitchy 检测、电平/削波）；另一路 → Amp（`src/audio/amp.ts`）→ 监听增益（默认 0）→ master。所有上下文的输出都经 `src/audio/output.ts` 的 `outputNode(context)`（master GainNode，读取 `gt-trainer.audio.v1` 的总音量/静音，`setTargetAtTime` 实时更新）再到 destination；输入电平不受影响。
 
-### 我的分轨 / User stems（本地候选，见 [ADR-0004](decisions/ADR-0004-user-imported-stems.md)）
+### 我的分轨 / User stems（已发布，见 [ADR-0004](decisions/ADR-0004-user-imported-stems.md)）
 
 ```text
 ZIP(fflate)/多文件 → 过滤 __MACOSX/._*/非音频 → 文件名归类 → Dexie v3 songFiles(原始字节)
@@ -91,7 +91,7 @@ StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独�
 
 **内置 CC 练习曲**（[ADR-0005](decisions/ADR-0005-builtin-cc-stems.md)）：目录 `src/content/builtinStems.json`（经 `builtinStems.ts` 校验：只允许 CC BY/BY-SA/BY-NC/BY-NC-SA，署名字段齐全，文件与大小一致）；音频在 `public/stems/<id>/`（含 `ATTRIBUTION.txt`），Workbox 不预缓存。点击 → 逐轨 `fetch` 显示进度（可中止/重试）→ 解码 → 存入同一 `songs`/`songFiles` 表（`SongMeta.builtinId`）→ 打开并预填角色/静音吉他/BPM/调/估计的起点与和弦谱。切歌前 `closeCurrent()` 停止并清空播放器缓冲；React 状态只存时长与字节数，不持有 AudioBuffer，保证旧歌 PCM 在新歌解码前可回收。
 
-### Studio 信号链 / Studio graph（Phase 3 最小子集，本地候选）
+### Studio 信号链 / Studio graph（Phase 3 最小子集，已发布）
 
 `#/studio` 使用自己的 `StudioEngine`（`src/audio/studio.ts`），在用户点击内同步创建一个 AudioContext，与练习麦克风、节拍器、模块合成器互不共享；指板页的判分仍只用自己的干声输入。
 
@@ -109,13 +109,13 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 - `visibilitychange`(hidden)/`pagehide`/离开模块：先 flush 采集保存已录内容，再停止所有声源、停止音轨并 close 上下文；监听复位为关闭。
 - 不支持时明确提示：非安全上下文、无 getUserMedia/AudioContext、无 AudioWorklet、权限拒绝、无设备、设备占用/断开。WAV 用 Blob URL 下载；iOS 下载行为待真机核实。
 
-### Jam 伴奏 / Backing track（本地候选）
+### Jam 伴奏 / Backing track（已发布）
 
 - 纯理论：`src/theory/jam.ts`（调内级数→和弦符号、移位、大小调切换、小节计时）；节奏型：`src/audio/jamPattern.ts`（各 groove 的鼓/贝斯/comping 事件，纯函数）；内容：`src/content/jam.json`（预设）与 `jamSongs.json`（参考乐曲元数据，带 provenance 与来源 URL）。
 - `src/audio/jamPlayer.ts` 用前瞻调度（可注入时钟与定时器，单测用假上下文）在 `StudioEngine` 的同一 AudioContext 上合成，输出到 `backingGain → destination`，不进入录音/循环总线，所以 Jam 内录音只有吉他干声（录音时关闭 Amp）。重复开始/换进行/改速度先停止并断开已排程的声源，避免叠音与定时器泄漏。
 - `useStudio` 的 `onRelease` 监听在离页/后台/卸载释放时停止并丢弃播放器；Jam 与录音室共用 `studioGuard` 的未保存音频确认。自建进行存 localStorage（`src/storage/jamLibrary.ts`，逐项校验、上限 50），不改 Dexie 版本。
-- **参考乐曲推荐（本地候选）**：`src/theory/progressionMatch.ts`（纯函数：把当前和弦与曲段级数比较，保留顺序与大小/属七等性质，按同型/循环起点/延长/骨架/片段分档，返回移调半音数）→ `src/content/songRecommend.ts`（对 `jamSongs.json` 中带来源的曲段 `harmony` 打分；`formOnly` 曲段只有曲式证据，整体循环吻合时单列“同曲式参考”，不进入同进行档；无曲段和声的只按调式/风格进入“灵感”）→ `src/ui/SongRecommendations.tsx`（当前匹配结论只由动态理由生成，歌曲静态文案只写曲目本身事实）。输入来自 `JamView` 实际解析的和弦，与预设/来源无关。
-- **乐句课程（本地候选）**：`phrases.json` 每条带 `part`（1/2）、`difficulty`、`prerequisite`、`lessonKey`（解析时校验先修存在、小节数能被和弦数整除，保证伴奏和弦与谱面小节对齐）；课程文本在 `*.modules.json` 的 `content.lessons`。进度（当前课/步骤/练习速度、自报已练过）存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`；`bpm` 可选，兼容旧数据），不动 Dexie/attempts/录音。路由 `#/phrases?id=&step=&bpm=` 用 `history.replaceState` 同步；当前练习速度是播放、进 Jam（`bpm`）与 Jam 返回（`step=apply&bpm=`）的唯一来源，换步骤/速度先停止示范播放。
+- **参考乐曲推荐（已发布）**：`src/theory/progressionMatch.ts`（纯函数：把当前和弦与曲段级数比较，保留顺序与大小/属七等性质，按同型/循环起点/延长/骨架/片段分档，返回移调半音数）→ `src/content/songRecommend.ts`（对 `jamSongs.json` 中带来源的曲段 `harmony` 打分；`formOnly` 曲段只有曲式证据，整体循环吻合时单列“同曲式参考”，不进入同进行档；无曲段和声的只按调式/风格进入“灵感”）→ `src/ui/SongRecommendations.tsx`（当前匹配结论只由动态理由生成，歌曲静态文案只写曲目本身事实）。输入来自 `JamView` 实际解析的和弦，与预设/来源无关。
+- **乐句课程（已发布）**：`phrases.json` 每条带 `part`（1/2）、`difficulty`、`prerequisite`、`lessonKey`（解析时校验先修存在、小节数能被和弦数整除，保证伴奏和弦与谱面小节对齐）；课程文本在 `*.modules.json` 的 `content.lessons`。进度（当前课/步骤/练习速度、自报已练过）存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`；`bpm` 可选，兼容旧数据），不动 Dexie/attempts/录音。路由 `#/phrases?id=&step=&bpm=` 用 `history.replaceState` 同步；当前练习速度是播放、进 Jam（`bpm`）与 Jam 返回（`step=apply&bpm=`）的唯一来源，换步骤/速度先停止示范播放。
 - 设备检查（`src/ui/DeviceCheck.tsx`、`src/audio/deviceCheck.ts`）读取 `MediaStreamTrack.getSettings()` 与 AudioContext 的 baseLatency/outputLatency，左右声道各一个 Analyser 计算峰值以提示单侧输入；诊断文本不含设备 ID 和设备名（统一写“Audio input”及声道数，因设备名可能被用户改成个人名字）；界面上显示的设备名中的所有格人名被替换。延迟均为浏览器估计，未实测。
 
 ## 4. 数据与兼容 / Data & Compatibility
@@ -126,7 +126,7 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 
 当前无调性上下文的找音题以 C/C#/…/B 作为统一 pitch class 拼写，支持常见降号等音归一化；所有弦/八度合法位置均接受。标准调弦 MIDI（1→6 弦）为 64/59/55/50/45/40，仅允许 0–12 品，错误边界抛出 RangeError；不以默认值掩盖无效输入。题目/计数只在内存，初始 E，下一题随机但不重复上题；切语言独立于练习状态。
 
-GitHub Pages 部署为静态 Web：Vite base、manifest start_url/scope 固定 `/GT_trainer/`，无路由器；本地生产预览已验证资源与缓存后断网重新加载。Workbox 预缓存 JS/CSS/HTML/manifest/原创 PNG 图标与 Bravura woff2（加入 alphaTab 后约 1.9 MiB；alphaTab 主块约 1.25 MB 为懒加载但仍预缓存以便离线看谱；其 worker 块未使用，已用 `globIgnores` 排除），只为此子路径导航提供 index.html；首次安装接管页面，更新等待用户确认，不自动重置正在练习的数据。重新加载本身会清空内存状态；浏览器可能清理缓存。尚未发布 Pages，真机安装及版本更新仍待验收。较大音频模型不默认全部离线缓存。
+GitHub Pages 部署为静态 Web：Vite base、manifest start_url/scope 固定 `/GT_trainer/`，无路由器；本地生产预览已验证资源与缓存后断网重新加载。Workbox 预缓存 JS/CSS/HTML/manifest/原创 PNG 图标与 Bravura woff2（加入 alphaTab 后约 1.9 MiB；alphaTab 主块约 1.25 MB 为懒加载但仍预缓存以便离线看谱；其 worker 块未使用，已用 `globIgnores` 排除），只为此子路径导航提供 index.html；首次安装接管页面，更新等待用户确认，不自动重置正在练习的数据。重新加载本身会清空内存状态；浏览器可能清理缓存。Pages 已发布，真机安装及版本更新仍待验收。较大音频模型不默认全部离线缓存。
 
 默认数据留在设备本地；不规划强制账户服务。导出/备份、容量提示和隐私控制随实际存储功能落实；浏览器数据可能被清理。
 

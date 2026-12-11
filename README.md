@@ -16,7 +16,7 @@
 - **录音室 Studio**：主动开启输入、电平、Amp/Drive 旁通、监听（默认关）、录音回放与 WAV 导出、Looper 叠录；录完自动存入本机录音库（可播放、改名、导出、删除；循环可保存混音快照），只在本机、不上传。
 - **Jam 伴奏 / Backing tracks**（`#/jam`）：Web Audio 合成鼓/贝斯/和弦（无采样），7 个原创风格预设（含「放 C 大调和弦，在 A 小调 vi 级里 Jam」、蓝调 shuffle、摇滚、放克 E 多利亚、爵士 ii–V–I、金属 E 弗里几亚、D 多利亚 vamp）；逐小节显示当前和弦、可用音阶与和弦音；可用调内级数自建进行并存本机；乐句卡可「用伴奏练」；可边听伴奏边录吉他干声到录音库；附经来源核实的参考乐曲卡（只含元数据与搜索链接），按当前和弦进行推荐并说明相关原因（同型/循环起点/骨架近似/同曲式/仅风格灵感）。
 - **设备检查**（录音室）：设备名/声道/采样率/浏览器报告的延迟估计、语音处理是否已关、单侧声道提示、复制诊断信息；声卡真机检查清单见 [HARDWARE_TEST_PRESONUS](docs/HARDWARE_TEST_PRESONUS.md)。
-- **（本地候选，尚未发布）全局音频与我的分轨**：所有页面顶栏的输入开关（选声卡一次，所有练习的判音都用它；离页/后台释放）、总音量与静音、5 个可微调 Amp 预设、调音提示保留 4 秒；`#/songs` 导入你自己有权使用的分轨（ZIP 或多文件），静音吉他/贝斯、独奏、A–B 循环、预备拍、按小节和弦与简单鼓组；附公开分轨来源清单（只链接原站，不转存）；另内置 3 首 ccMixter 上 Admiral Bob 的 CC 分轨练习曲（慢布鲁斯 Cm、南方摇滚 A、摇滚 105 BPM），点击才下载、存本机后离线可用，默认静音吉他。音频不属于项目代码许可，各按 CC BY / BY-NC 3.0 授权，署名见 `public/stems/*/ATTRIBUTION.txt`。见 [ADR-0003](docs/decisions/ADR-0003-global-audio-io.md)、[ADR-0004](docs/decisions/ADR-0004-user-imported-stems.md)、[ADR-0005](docs/decisions/ADR-0005-builtin-cc-stems.md)。
+- **全局音频与我的分轨（已发布）**：所有页面顶栏的输入开关（选声卡一次，所有练习的判音都用它；离页/后台释放）、总音量与静音、5 个可微调 Amp 预设、调音提示保留 4 秒；`#/songs` 导入你自己有权使用的分轨（ZIP 或多文件），静音吉他/贝斯、独奏、A–B 循环、预备拍、按小节和弦与简单鼓组；附公开分轨来源清单（只链接原站，不转存）；另内置 3 首 ccMixter 上 Admiral Bob 的 CC 分轨练习曲（慢布鲁斯 Cm、南方摇滚 A、摇滚 105 BPM），点击才下载、存本机后离线可用，默认静音吉他。音频不属于项目代码许可，各按 CC BY / BY-NC 3.0 授权，署名见 `public/stems/*/ATTRIBUTION.txt`。见 [ADR-0003](docs/decisions/ADR-0003-global-audio-io.md)、[ADR-0004](docs/decisions/ADR-0004-user-imported-stems.md)、[ADR-0005](docs/decisions/ADR-0005-builtin-cc-stems.md)。
 - 统一的浅色/深色界面，按练习/学习/录音分组导航；中英双语，PWA 离线。
 
 真实 iPhone 麦克风/真吉他、Intel Mac 与 PreSonus 声卡尚未验收，节奏、叠录与伴奏延迟未校准，见 [HANDOFF](docs/HANDOFF.md)。
