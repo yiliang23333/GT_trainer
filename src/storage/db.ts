@@ -36,8 +36,10 @@ export interface SongMeta {
   voicing: 'triad' | 'seventh';
   chart: (string | null)[];
   repeat: boolean;
-  /** Only set for a catalog match or when the user typed the source in; unknown files stay "my file". */
+  /** Only set when the user typed the source in or confirmed a catalog suggestion; otherwise "my file". */
   source: SongSource | null;
+  /** Catalog id whose file list exactly equals the import, awaiting the user's yes/no. Removed once answered. */
+  sourceSuggestion?: string | undefined;
 }
 interface SongFile { id?: number; songId: number; index: number; name: string; type: string; data: ArrayBuffer }
 

@@ -469,5 +469,5 @@
       "scoreTempo": "The score shows the written tempo, {{bpm}} BPM; playback and the backing track use your current practice tempo, {{tempo}} BPM."
     }
   },
-  "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1)"
+  "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1, Dexie Apache-2.0; React, Tonal, fflate and others MIT)"
 }

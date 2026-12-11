@@ -131,7 +131,7 @@
 | [public/icon-192.png](../public/icon-192.png) | 原创 192 px PWA 图标 |
 | [public/icon-512.png](../public/icon-512.png) | 原创 512 px PWA/maskable 图标 |
 | [public/apple-touch-icon.png](../public/apple-touch-icon.png) | 原创 180 px Apple 主屏幕图标 |
-| [public/third-party-notices.txt](../public/third-party-notices.txt) | 构建中第三方组件许可说明：alphaTab MPL-2.0、Bravura OFL 1.1 全文；页脚链接 |
+| [public/third-party-notices.txt](../public/third-party-notices.txt) | 构建中第三方组件许可说明：alphaTab MPL-2.0、Bravura OFL 1.1、Dexie Apache-2.0 全文，fflate/React/scheduler/i18next/react-i18next/html-parse-stringify/pitchy/fft.js/Tonal 的 MIT 声明；页脚链接 |
 | [.github/workflows/ci.yml](../.github/workflows/ci.yml) | 任意推送/PR：npm ci、FILE_INDEX 同步检查、单测与构建（不部署） |
 | [scripts/file-index.mjs](../scripts/file-index.mjs) | `docs:index` 重新生成本表与文件数（保留说明、新文件标 TODO）；`docs:check` 不同步或缺说明时失败 |
 | [scripts/file-index.test.ts](../scripts/file-index.test.ts) | 索引生成/检查纯函数测试 |
@@ -195,8 +195,8 @@
 | [src/audio/stems.test.ts](../src/audio/stems.test.ts) | 分轨归类、增益、A–B、小节/鼓组对齐、tap tempo、内存预算单测 |
 | [src/audio/stems.ts](../src/audio/stems.ts) | 分轨纯函数：文件过滤与归类、静音/独奏增益、循环、小节时间、鼓组事件、内存估算 |
 | [src/content/stemSources.json](../src/content/stemSources.json) | 公开分轨来源清单（原站链接、作者、协议、来源页 BPM/调；不转存） |
-| [src/content/stemSources.test.ts](../src/content/stemSources.test.ts) | 来源清单校验（https、字段齐全）与文件名匹配单测 |
-| [src/content/stemSources.ts](../src/content/stemSources.ts) | 来源清单类型、校验与按导入文件名匹配 |
+| [src/content/stemSources.test.ts](../src/content/stemSources.test.ts) | 来源清单校验（https、字段齐全）与文件名集合完全一致才匹配的单测（部分重合不匹配） |
+| [src/content/stemSources.ts](../src/content/stemSources.ts) | 来源清单类型、校验与导入文件名集合完全一致时的建议匹配（仅提示，由用户确认署名） |
 | [src/i18n/audio.en.json](../src/i18n/audio.en.json) | 英文：全局音频栏与 Amp 文案 |
 | [src/i18n/audio.zh.json](../src/i18n/audio.zh.json) | 中文：全局音频栏与 Amp 文案 |
 | [src/i18n/songs.en.json](../src/i18n/songs.en.json) | 英文：我的分轨页与来源清单文案 |

@@ -46,6 +46,9 @@ function chordLabel(tonic: string, mode: SongMeta['mode'], voicing: SongMeta['vo
   try { return jamChords(tonic, mode, [numeral], voicing)[0]?.symbol ?? numeral; } catch { return numeral; }
 }
 
+const DEFAULT_BPM = 120;
+const DEFAULT_TONIC = 'C';
+
 const toSongSource = (source: StemSource): SongSource | null => source.license
   ? { catalogId: source.id, title: source.title, author: source.author, url: source.url, license: source.license.name, licenseUrl: source.license.url }
   : null;
@@ -191,22 +194,24 @@ export function SongsView() {
       const typed = sourceForm.title.trim() && /^https:\/\//.test(sourceForm.url.trim())
         ? { title: sourceForm.title.trim(), author: sourceForm.author.trim(), url: sourceForm.url.trim(), license: sourceForm.license.trim(), licenseUrl: /^https:\/\//.test(sourceForm.licenseUrl.trim()) ? sourceForm.licenseUrl.trim() : '' }
         : null;
-      const source = match ? toSongSource(match) : typed;
+      // A catalog match is only offered for confirmation; nothing is credited until the user says yes.
+      const suggestion = !typed && match?.license ? match.id : undefined;
       const folder = files[0]?.name.includes('/') ? files[0].name.split('/').filter(Boolean).slice(-2, -1)[0] : undefined;
       const meta: Omit<SongMeta, 'id'> = {
-        name: match?.title ?? typed?.title ?? folder ?? stemTitle(files[0]!.name),
+        name: typed?.title ?? folder ?? stemTitle(files[0]!.name),
         createdAt: Date.now(),
         bytes: files.reduce((sum, file) => sum + file.data.byteLength, 0),
         stems: files.map(file => ({ name: stemTitle(file.name), role: classifyStem(file.name), volume: 0.8, muted: false, solo: false, bytes: file.data.byteLength })),
-        bpm: match?.bpm ?? 120,
+        bpm: DEFAULT_BPM,
         beatsPerBar: 4,
         offset: 0,
-        tonic: match?.key ?? 'C',
+        tonic: DEFAULT_TONIC,
         mode: 'major',
         voicing: 'triad',
         chart: [null, null, null, null],
         repeat: true,
-        source
+        source: typed,
+        ...(suggestion ? { sourceSuggestion: suggestion } : {})
       };
       setBusy('saving');
       let id: number;
@@ -324,6 +329,21 @@ export function SongsView() {
     persist({ ...song, stems: song.stems.map((stem, at) => at === index ? { ...stem, ...change } : stem) });
   };
   const setSongField = <K extends keyof SongMeta>(key: K, value: SongMeta[K]) => { if (song) persist({ ...song, [key]: value }); };
+  const suggested = song?.sourceSuggestion ? STEM_SOURCES.find(item => item.id === song.sourceSuggestion) : undefined;
+  /** The user's answer to "is this the catalog song?": only "yes" writes the credit; either answer is kept. */
+  const answerSuggestion = (accept: boolean) => {
+    if (!song) return;
+    const credit = accept && suggested ? toSongSource(suggested) : null;
+    if (!credit || !suggested) { persist({ ...song, sourceSuggestion: undefined }); return; }
+    persist({
+      ...song,
+      sourceSuggestion: undefined,
+      source: credit,
+      name: suggested.title,
+      bpm: song.bpm === DEFAULT_BPM && suggested.bpm ? suggested.bpm : song.bpm,
+      tonic: song.tonic === DEFAULT_TONIC && suggested.key ? suggested.key : song.tonic
+    });
+  };
 
   return (
     <section className="module songs-view studio" aria-labelledby="songs-title">
@@ -394,6 +414,15 @@ export function SongsView() {
                   <a href={song.source.url} target="_blank" rel="noopener noreferrer">{t('songs.sourcePage')}</a>
                 </p>
               : <p className="hint" data-testid="song-own">{t('songs.ownFile')}</p>}
+            {!song.source && suggested?.license && (
+              <div className="notice" role="group" aria-labelledby="source-suggest-text" data-testid="source-suggest">
+                <p id="source-suggest-text">{t('songs.suggest.text', { title: suggested.title, author: suggested.author, license: suggested.license.name })}</p>
+                <div className="btn-row">
+                  <button type="button" className="btn primary" data-testid="source-suggest-yes" onClick={() => answerSuggestion(true)}>{t('songs.suggest.yes')}</button>
+                  <button type="button" className="btn" data-testid="source-suggest-no" onClick={() => answerSuggestion(false)}>{t('songs.suggest.no')}</button>
+                </div>
+              </div>
+            )}
             {singleMix && <p className="notice" data-testid="songs-single-mix">{t('songs.singleMix')}</p>}
             {saveFailed && <p className="warning" role="alert" data-testid="song-save-failed">{t('songs.saveFailed')}</p>}
 

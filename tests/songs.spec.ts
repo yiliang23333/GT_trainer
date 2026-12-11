@@ -72,6 +72,12 @@ test('imports a ccMixter-style ZIP, ignores macOS junk, credits the source and m
   await expect(rows).toHaveCount(6);
   expect(await rows.evaluateAll(items => items.map(item => item.getAttribute('data-role')))).toEqual(['bass', 'drums', 'guitar', 'keys', 'keys', 'guitar']);
   await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation');
+  // An exact file-set match is only suggested; nothing is credited until the user confirms.
+  await expect(page.getByTestId('song-attribution')).toHaveCount(0);
+  await expect(page.getByTestId('song-own')).toBeVisible();
+  await expect(page.getByTestId('source-suggest')).toContainText('Admiral Bob');
+  await page.getByTestId('source-suggest-yes').click();
+  await expect(page.getByTestId('source-suggest')).toHaveCount(0);
   const credit = page.getByTestId('song-attribution');
   await expect(credit).toContainText('Admiral Bob');
   await expect(credit.getByRole('link', { name: 'CC BY 3.0' })).toHaveAttribute('href', /creativecommons\.org\/licenses\/by\/3\.0/);
@@ -92,10 +98,51 @@ test('imports a ccMixter-style ZIP, ignores macOS junk, credits the source and m
     .toEqual(['true/false', 'false/true', 'true/false', 'false/false', 'false/false', 'true/false']);
   await expect(page.getByTestId('song-tonic')).toHaveValue('A');
   await expect(page.getByTestId('song-bpm')).toHaveValue('79');
+  await expect(page.getByTestId('song-attribution')).toContainText('Admiral Bob');
+  await expect(page.getByTestId('source-suggest')).toHaveCount(0);
+});
+
+test('own files whose names merely overlap a catalog entry get no credit and no suggestion', async ({ page }) => {
+  await page.goto('./#/songs');
+  await page.getByTestId('songs-import').setInputFiles([
+    { name: 'bass.mp3', mimeType: 'audio/wav', buffer: Buffer.from(wav(3, 110)) },
+    { name: 'drums.mp3', mimeType: 'audio/wav', buffer: Buffer.from(wav(3, 220)) }
+  ]);
+  await expect(page.getByTestId('song-name')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId('song-name')).not.toHaveText('Vocalist Sting Operation');
+  await expect(page.getByTestId('song-own')).toBeVisible();
+  await expect(page.getByTestId('song-attribution')).toHaveCount(0);
+  await expect(page.getByTestId('source-suggest')).toHaveCount(0);
+  await expect(page.getByTestId('song-bpm')).toHaveValue('120');
+});
+
+test('answering "No" to a catalog suggestion keeps the files as my files, also after a reload', async ({ page }) => {
+  await importZip(page);
+  await expect(page.getByTestId('source-suggest')).toBeVisible();
+  await page.getByTestId('source-suggest-no').click();
+  await expect(page.getByTestId('source-suggest')).toHaveCount(0);
+  await expect(page.getByTestId('song-own')).toBeVisible();
+  // The answer is written asynchronously; wait until IndexedDB has it before reloading.
+  await expect.poll(() => page.evaluate(() => new Promise(resolve => {
+    const request = indexedDB.open('gt-trainer');
+    request.onsuccess = () => {
+      const all = request.result.transaction('songs').objectStore('songs').getAll();
+      all.onsuccess = () => { request.result.close(); resolve((all.result as { sourceSuggestion?: string }[]).map(song => song.sourceSuggestion ?? 'none')); };
+    };
+  }))).toEqual(['none']);
+  await page.reload();
+  await page.getByTestId('song-open').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation', { timeout: 20000 });
+  await expect(page.getByTestId('song-own')).toBeVisible();
+  await expect(page.getByTestId('song-attribution')).toHaveCount(0);
+  await expect(page.getByTestId('source-suggest')).toHaveCount(0);
+  await expect(page.getByTestId('song-bpm')).toHaveValue('120');
 });
 
 test('starts every stem at the same instant and lines generated kicks up with the chord chart', async ({ page }) => {
   await importZip(page);
+  await page.getByTestId('source-suggest-yes').click();
+  await expect(page.getByTestId('song-tonic')).toHaveValue('A');
   await page.getByTestId('count-in').uncheck();
   await page.getByTestId('song-bpm').fill('120');
   await page.getByTestId('chart-bar-0').selectOption('I');

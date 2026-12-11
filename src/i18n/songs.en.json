@@ -9,7 +9,7 @@
       "hint": "Choose a ZIP (__MACOSX, ._ files and non-audio files are ignored) or select several audio files at once. Each file becomes a track, guessed from its name as guitar, bass, drums, vocals or keys — you can change it.",
       "choose": "Choose a ZIP or audio files",
       "sourceToggle": "Source details (optional)",
-      "sourceHint": "If the files come from a public page, enter the source and licence so the credit is shown while playing. Without them, and unless the files match the list below, they are treated as “my file”.",
+      "sourceHint": "If the files come from a public page, enter the source and licence so the credit is shown while playing. Without them the files are “my file”; only when the imported files exactly match one entry in the list below are you asked whether to credit it, and nothing is shown until you confirm.",
       "field": { "title": "Title", "author": "Author", "url": "Source page (https)", "license": "Licence name", "licenseUrl": "Licence link (https)" }
     },
     "busy": { "reading": "Reading files…", "decoding": "Decoding audio (phones use mono 22.05 kHz to save memory)…", "saving": "Saving on this device…", "loading": "Opening…" },
@@ -32,6 +32,11 @@
     "attribution": "“{{title}}” by {{author}} ·",
     "sourcePage": "source page",
     "ownFile": "My file (no source given, so no licence is shown).",
+    "suggest": {
+      "text": "These files exactly match “{{title}}” ({{author}} · {{license}}) from the public stem sources. Credit it?",
+      "yes": "Credit this source",
+      "no": "No, these are my files"
+    },
     "singleMix": "This is a single mixed file: the browser can't separate guitar or bass out of a mix, so it can't “remove the guitar”. You can still use it with an A–B loop, chord chart and drums; to remove the guitar, first get separate stems with a separation tool (see the list below).",
     "now": "Now",
     "next": "Next",

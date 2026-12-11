@@ -22,8 +22,13 @@ describe('public stem source catalog', () => {
   });
 
   it('recognises an import by its file names (ignoring case and folders) and nothing else', () => {
-    expect(matchStemSource(['/bass.mp3', '/lead guitar.mp3', '/drums.mp3'])?.id).toBe('admiralbob-vocalist-sting-operation');
-    expect(matchStemSource(['stems/GuitarLead.mp3', 'Vox.mp3'])?.id).toBe('bradsucks-total-breakdown');
+    const all = ['bass.mp3', 'drums.mp3', 'lead guitar.mp3', 'organ.mp3', 'rhodes.mp3', 'rhythm guitar.mp3'];
+    expect(matchStemSource(all.map(name => `Vocalist Sting Operation/${name.toUpperCase()}`))?.id).toBe('admiralbob-vocalist-sting-operation');
+    expect(matchStemSource(['stems/bass.mp3', 'Drums.mp3', 'GuitarLead.mp3', 'GuitarRhythm.mp3', 'vox.mp3', 'VoxBg.mp3'])?.id).toBe('bradsucks-total-breakdown');
+    // Generic names that merely overlap a catalog entry must never credit someone else's work.
+    expect(matchStemSource(['bass.mp3', 'drums.mp3'])).toBeNull();
+    expect(matchStemSource(['/bass.mp3', '/lead guitar.mp3', '/drums.mp3'])).toBeNull();
+    expect(matchStemSource([...all, 'my take.wav'])).toBeNull();
     expect(matchStemSource(['bass.mp3', 'my take.wav'])).toBeNull();
     expect(matchStemSource([])).toBeNull();
   });

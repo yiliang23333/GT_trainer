@@ -49,9 +49,16 @@ export const STEM_SOURCES: readonly StemSource[] = parseStemSources(data);
 
 const base = (name: string) => (name.split(/[\\/]/).pop() ?? name).toLowerCase();
 
-/** The catalog entry whose download contains all of the imported audio file names, if any. */
+/**
+ * The catalog entry whose file list is exactly the imported audio file names (case and folders ignored).
+ * A partial overlap such as "bass.mp3 + drums.mp3" is too common to identify anyone's work, so it never matches.
+ * The result is only a suggestion: the UI must ask the user before crediting the import to this source.
+ */
 export function matchStemSource(names: readonly string[], sources: readonly StemSource[] = STEM_SOURCES): StemSource | null {
-  if (names.length === 0) return null;
-  const imported = names.map(base);
-  return sources.find(source => source.files && imported.every(name => source.files!.some(file => file.toLowerCase() === name))) ?? null;
+  const imported = new Set(names.map(base));
+  if (imported.size === 0) return null;
+  return sources.find(source => {
+    const files = new Set((source.files ?? []).map(file => file.toLowerCase()));
+    return files.size === imported.size && [...imported].every(name => files.has(name));
+  }) ?? null;
 }

@@ -469,5 +469,5 @@
       "scoreTempo": "谱面标注的是原谱速度 {{bpm}} BPM；播放和伴奏使用当前练习速度 {{tempo}} BPM。"
     }
   },
-  "thirdPartyNotices": "第三方组件许可（alphaTab MPL-2.0、Bravura 字体 OFL-1.1）"
+  "thirdPartyNotices": "第三方组件许可（alphaTab MPL-2.0、Bravura 字体 OFL-1.1、Dexie Apache-2.0，React、Tonal、fflate 等 MIT）"
 }

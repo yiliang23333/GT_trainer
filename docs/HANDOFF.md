@@ -11,7 +11,7 @@
 - **总音量**（`src/audio/output.ts`）：所有输出（节拍器、合成播放/练耳/乐句、Jam、录音回放/Looper、监听、分轨与鼓组）经每个上下文的 master 节点；默认 100% 不改原响度，可静音，持久保存，实时生效，不影响输入。
 - **Amp 预设**（`src/audio/ampPresets.ts`、`AmpControls`）：Clean/Blues/Rock/Lead/Heavy 5 个原创名称；微调后显示“已修改”、可恢复、可存最多 8 个自定义预设；全局栏和录音室共用。
 - **我的分轨 `#/songs`**（`src/ui/SongsView.tsx`、`src/audio/stems.ts`、`stemPlayer.ts`）：导入 ZIP（fflate）或多选文件；忽略 `__MACOSX`/`._*`/非音频；按文件名归类可改；每轨静音/独奏/音量，一键静音吉他+贝斯；同一 AudioContext 同一时刻启动（采样级同步）；A–B 循环、预备拍、BPM/拍号/起始偏移、Tap tempo；按小节编辑和弦（调内级数，复用 Jam）显示当前/下一和弦；按和弦谱生成鼓组（开关/音量）。单个混音文件时如实说明需外部分轨工具。Dexie v3 新增 `songs`/`songFiles`（存原始压缩字节），旧 attempts/录音保留；显示本机占用，删除需确认。手机解码为 22.05 kHz 单声道，超软上限提示“建议在 Mac 上使用”，超硬上限拒绝。变速推迟（见 ADR-0004）。
-- **公开分轨来源清单**（`src/content/stemSources.json`）：ccMixter（Admiral Bob、brad sucks）、ccMixter 浏览页、Cambridge MT、NIN Ghosts、Karaoke Version（重录翻版，非原版母带）、Demucs（外部工具，权重主要用于研究）。只给原站链接、作者、协议与来源页写明的 BPM/调；应用不转存/不代理下载。匹配清单或用户填了来源时显示署名/协议/原链接；否则只标“我的文件”。
+- **公开分轨来源清单**（`src/content/stemSources.json`）：ccMixter（Admiral Bob、brad sucks）、ccMixter 浏览页、Cambridge MT、NIN Ghosts、Karaoke Version（重录翻版，非原版母带）、Demucs（外部工具，权重主要用于研究）。只给原站链接、作者、协议与来源页写明的 BPM/调；应用不转存/不代理下载。署名不自动套用：导入文件名集合与清单条目**完全一致**（忽略大小写/文件夹）时只提示“关联署名？”，用户确认后才显示署名/协议/原链接（回答持久保存）；部分重合不提示；用户手填来源时直接使用；否则只标“我的文件”。
 - **本轮“额外改进”（共 3 项）**：输入削波提示；设备不可用回退提示；内置麦克风监听防啸叫确认。其余想法写入 ROADMAP。
 
 验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
@@ -19,10 +19,10 @@
 | 检查 | 结果 |
 |---|---|
 | `npx tsc --noEmit` | 通过 |
-| `npm run test` | 32 个文件 192 项通过（调音保留 fake timers、Amp 预设微调/恢复/自定义上限、分轨归类/忽略垃圾文件/增益独奏静音/A–B/预备拍/鼓组与和弦谱对齐/内存预算/tap tempo、来源清单 https 与字段、i18n 键一致） |
+| `npm run test` | 32 个文件 193 项通过（调音保留 fake timers、Amp 预设微调/恢复/自定义上限、分轨归类/忽略垃圾文件/增益独奏静音/A–B/预备拍/鼓组与和弦谱对齐/内存预算/tap tempo、来源清单 https 与字段、来源仅文件集合完全一致才匹配（2 轨/3 轨子集/超集均不匹配）、i18n 键一致） |
 | `npm run build` | 通过（仅 alphaTab chunk 警告） |
 | `npm run docs:check` | 同步 |
-| E2E 移动 + 桌面 Chromium | 全量 116 项通过。新增 `tests/audio.spec.ts`（伪造两台设备：所选“PreSonus”振荡器在调音器显示 A2，切到音阶页输入仍开，刷新后不自动开、再开时请求同一设备，拔掉后回退并提示；总音量 40% 作用于 Jam master 节点、静音目标为 0、刷新后保留；Amp Rock 微调→已修改→恢复→刷新保留）与 `tests/songs.spec.ts`（合成 ZIP 沿用 ccMixter 文件名含 `__MACOSX`：归类、署名、静音吉他贝斯、独奏、刷新后保留；6 轨同一 `when` 启动、鼓 kick 与和弦谱小节对齐；A–B 与预备拍、离页关闭上下文；单文件“我的文件”与删除确认；v2→v3 迁移后旧作答与录音仍在） |
+| E2E 移动 + 桌面 Chromium | 全量 120 项中 119 项通过；失败的 `[mobile-chromium] integration.spec.ts:70`（调音→听我练→Studio→返回）单独 `--repeat-each=3` 6/6 通过，判为时序偶发，未定位。新增 `tests/audio.spec.ts`（伪造两台设备：所选“PreSonus”振荡器在调音器显示 A2，切到音阶页输入仍开，刷新后不自动开、再开时请求同一设备，拔掉后回退并提示；总音量 40% 作用于 Jam master 节点、静音目标为 0、刷新后保留；Amp Rock 微调→已修改→恢复→刷新保留）与 `tests/songs.spec.ts`（合成 ZIP 沿用 ccMixter 文件名含 `__MACOSX`：归类、完全一致才提示并在确认后署名、静音吉他贝斯、独奏、刷新后保留；`bass.mp3`+`drums.mp3` 不署名不提示；点“不是”刷新后仍为“我的文件”；6 轨同一 `when` 启动、鼓 kick 与和弦谱小节对齐；A–B 与预备拍、离页关闭上下文；单文件“我的文件”与删除确认；v2→v3 迁移后旧作答与录音仍在） |
 | 浏览器用户旅程 | 见交付消息与 `files/screens/audio-*` |
 | 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机（设备记忆/回退、增益、监听耳感与延迟）、iPhone 大分轨内存峰值、Safari OfflineAudioContext 22.05 kHz 重采样、真实 ccMixter ZIP |
 
@@ -354,4 +354,4 @@ npm run dev
 
 只需要仓库，不需要旧聊天记录。按 AGENTS → HANDOFF → ROADMAP → ARCHITECTURE → ADR 的顺序阅读，并按上方命令复现。每次先说明本次的小步范围。真机、权限、网络问题分别记录；不确定的写 TODO。不得写入 Token；提交、推送和部署需要明确授权。
 
-当前没有 LICENSE，这不等于公共领域。仓库内没有受版权保护的歌曲谱、录音或课程素材；乐句均为原创。构建产物包含 alphaTab（MPL-2.0，未修改源码）与其 Bravura 字体（SIL OFL 1.1）：公开分发时须保留其许可证/版权声明（见 ADR-0002），Pages 部署即属于分发；`public/third-party-notices.txt` 由页脚链接，提供 MPL 源码地址与 OFL 全文。alphaTab 只在超过 10 小节或 2 个音轨时自动绘制“♪ alphaTab.net”署名（当前乐句不触发）；出现时不得隐藏或裁切。
+当前没有 LICENSE，这不等于公共领域。仓库内没有受版权保护的歌曲谱、录音或课程素材；乐句均为原创。构建产物包含 alphaTab（MPL-2.0，未修改源码）与其 Bravura 字体（SIL OFL 1.1）：公开分发时须保留其许可证/版权声明（见 ADR-0002），Pages 部署即属于分发；`public/third-party-notices.txt` 由页脚链接，提供 MPL 源码地址与 OFL 全文，以及其余打包运行时依赖的声明（Dexie Apache-2.0 全文与 NOTICE；fflate、React/react-dom/scheduler、i18next、react-i18next、html-parse-stringify、pitchy、fft.js、Tonal 的 MIT 文本）。alphaTab 只在超过 10 小节或 2 个音轨时自动绘制“♪ alphaTab.net”署名（当前乐句不触发）；出现时不得隐藏或裁切。
