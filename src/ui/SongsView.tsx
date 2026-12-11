@@ -308,7 +308,12 @@ export function SongsView() {
     setDownload({ id: entry.id, done: 0, total });
     setBusy('downloading');
     try {
-      const again = (await listSongs()).find(item => item.builtinId === entry.id);
+      let again: SongMeta | undefined;
+      try { again = (await listSongs()).find(item => item.builtinId === entry.id); } catch (error) {
+        reportStorageError('song', error);
+        if (token === generation.current) setProblem(storageProblem(error));
+        return;
+      }
       if (again) { setBusy(null); setDownload(null); await onOpen(again); return; }
       let done = 0;
       const files: ImportedFile[] = [];
@@ -474,7 +479,7 @@ export function SongsView() {
           {BUILTIN_SONGS.map(entry => {
             const stored = songs.find(item => item.builtinId === entry.id);
             const size = mb(builtinBytes(entry));
-            const key = `${entry.tonic} ${t(`jam.mode.${entry.mode}`)}`;
+            const key = entry.modeUnstated ? t('songs.builtin.keyNoMode', { tonic: entry.tonic }) : `${entry.tonic} ${t(`jam.mode.${entry.mode}`)}`;
             const active = download?.id === entry.id ? download : null;
             return (
               <li key={entry.id} data-testid="builtin-song" data-id={entry.id} data-stored={stored ? 'true' : 'false'} aria-current={song?.builtinId === entry.id ? 'true' : undefined}>
@@ -708,6 +713,7 @@ export function SongsView() {
                   <option value="minor">{t('jam.mode.minor')}</option>
                 </select>
               </label>
+              {builtin?.modeUnstated && <p className="hint" data-testid="builtin-mode-note">{t('songs.builtin.modeEditorNote', { tonic: builtin.tonic })}</p>}
               <label>{t('jam.voicing.label')}
                 <select value={song.voicing} data-testid="song-voicing" onChange={event => setSongField('voicing', event.target.value as SongMeta['voicing'])}>
                   <option value="triad">{t('jam.voicing.triad')}</option>

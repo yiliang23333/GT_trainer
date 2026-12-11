@@ -13,8 +13,8 @@
    - 《Slow Blues Backing Track in Cm》（2010，CC BY 3.0，<https://ccmixter.org/files/admiralbob77/28495>），C 小调，55 BPM。作者要求署名并附原页面链接，且不得登记 ContentID——这两点写入 `ATTRIBUTION.txt` 与界面说明。
    - 《Vocalist Sting Operation》（2022，CC BY 3.0，<https://ccmixter.org/files/admiralbob77/65897>），A，79 BPM。
    - 《Chardonnay 2007 (A good year)》feat. Mind Map That!（2010，CC BY-NC 3.0，<https://ccmixter.org/files/admiralbob77/28658>），105 BPM，调为分析估计（E 小调）。界面明示“非商业（NC）”。
-   - 原计划的 brad sucks《Total Breakdown》(16636, CC BY-NC 3.0) 的下载主机 ccmixtermedia.org 在开发网络中无法解析，没有绕过网络限制去取；以同作者同协议族、同为 105 BPM 摇滚风格的 Chardonnay 2007 替代。Total Breakdown 仍保留在来源清单中作为外链。
-3. **改动并如实标注**：全部转码为单声道 44.1 kHz、96 kbps MP3，按最短轨对齐尾部并加 0.5 s 淡出；为控制手机解码内存，把非练习用的键盘轨合并（Slow Blues：鼓 + Rhodes → `drums-rhodes.mp3`；Vocalist：Organ + Rhodes → `keys-organ-rhodes.mp3`）。每个目录的 `ATTRIBUTION.txt` 写明曲名、作者、年份、原页面、协议与协议链接和全部改动；界面显示“已转码/压缩并合并部分轨，非原始文件”。
+   - 原计划的 brad sucks《Total Breakdown》(16636, CC BY-NC 3.0) 的下载主机 ccmixtermedia.org 在开发网络中无法解析，没有绕过网络限制去取；以 Admiral Bob（与前两首同作者，非 brad sucks）的同协议（CC BY-NC 3.0）、同为 105 BPM 摇滚风格的 Chardonnay 2007 替代。Total Breakdown 仍保留在来源清单中作为外链。
+3. **改动并如实标注**：全部转码为单声道 44.1 kHz、96 kbps MP3，按最短轨对齐尾部并加 0.5 s 淡出；为控制手机解码内存，把非练习用的伴奏轨合并（Slow Blues：鼓 + Rhodes → `drums-rhodes.mp3`；Vocalist：Organ + Rhodes → `keys-organ-rhodes.mp3`）。每个目录的 `ATTRIBUTION.txt` 写明曲名、作者、年份、原页面、协议与协议链接和全部改动；界面显示“已转码/压缩并合并部分轨，非原始文件”。
 4. **按需加载，不预缓存**：音频放在同源静态目录 `public/stems/<id>/`，Workbox `globIgnores` 排除 `stems/**`，首次安装不下载。用户点击“加载”才逐轨下载（显示进度、可失败重试，失败不保存半成品），解码成功后存进 IndexedDB（与用户导入共用 `songs`/`songFiles` 表，`SongMeta.builtinId` 标记，无需新的 Dexie 版本），之后离线可用；删除需确认，删除后可重新加载；重复点击直接打开已存副本、不重复建库。内置曲与“我导入的分轨”分开展示。
 5. **预填但不编造**：打开后自动填好轨道角色、默认静音吉他（贝斯/鼓/键盘保留）、来源页的 BPM/调/拍号。第 1 小节起点和初始和弦谱只来自对分轨的分析（鼓轨起拍、按小节贝斯根音），界面标“自动估计，可能有误，可编辑”；准确度不够就留空：
    - Slow Blues：起点 8.73 s（鼓入点，= 55 BPM 的 2 小节，贝斯弱起在 3.26 s），12 小节 `i i i i iv iv i i v v i i`，根音逐小节吻合；v 是 Gm 还是 G7 未确认，界面注明。

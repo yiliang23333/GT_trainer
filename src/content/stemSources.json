@@ -1,8 +1,8 @@
 {
   "provenance": {
     "checkedAt": "2026-12-11",
-    "method": "Each page was opened and read; only values stated on the source page are copied. No audio is stored, proxied or rehosted by the app — users download from the original site and import the files themselves.",
-    "notes": "Cambridge MT returned HTTP 403 to the automated fetch; its terms are summarised from the coordinator's manual check on 2026-12-11 and from the page title. Licences can change: the user must read the source page before use."
+    "method": "Each page was opened and read (except Cambridge MT, see notes); only values stated on the source page are copied. No audio from these external sources is stored, proxied or rehosted by the app — users download from the original site and import the files themselves. The separately licensed built-in songs are listed in builtinStems.json.",
+    "notes": "Cambridge MT returned HTTP 403 to the automated fetch; its terms were NOT verified clause by clause — the entry rests only on the page title and second-hand summaries. Licences can change: the user must read the source page before use."
   },
   "sources": [
     {

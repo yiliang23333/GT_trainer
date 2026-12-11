@@ -17,6 +17,8 @@ export interface BuiltinSong {
   mode: 'major' | 'minor';
   /** The source page gives no key: the tonic is our estimate from the bass. */
   keyEstimated?: boolean;
+  /** The source page names only the tonic; `mode` is just the chord editor's starting setting, not a verified mode. */
+  modeUnstated?: boolean;
   bpm: number;
   beatsPerBar: number;
   duration: number;

@@ -306,6 +306,44 @@ test('built-in CC song: downloads on tap with retry, starts with guitars muted, 
   await expect(rows.nth(2)).toHaveAttribute('data-muted', 'true');
 });
 
+test('built-in song: a failed library read before download shows a storage error, leaves no half-open state, and can be retried', async ({ page }) => {
+  await page.addInitScript(() => {
+    const flags = window as unknown as { failSongsRead?: boolean };
+    for (const proto of [IDBIndex.prototype, IDBObjectStore.prototype] as unknown as Record<string, (...args: unknown[]) => unknown>[]) {
+      for (const method of ['openCursor', 'getAll']) {
+        const original = proto[method]!;
+        proto[method] = function (this: IDBIndex | IDBObjectStore, ...args: unknown[]) {
+          const store = 'objectStore' in this ? this.objectStore.name : this.name;
+          if (flags.failSongsRead && store === 'songs') throw new DOMException('read failed', 'UnknownError');
+          return original.apply(this, args);
+        };
+      }
+    }
+  });
+  let requests = 0;
+  await page.route('**/stems/admiralbob-vocalist-sting-operation/*.mp3', route => { requests++; return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.from(wav(3, 330)) }); });
+  await page.goto('./#/songs');
+  const item = page.locator('[data-testid="builtin-song"][data-id="admiralbob-vocalist-sting-operation"]');
+  // The source page only says "key of A": the card must not present a verified major/minor mode.
+  await expect(item.getByTestId('builtin-meta')).toContainText('A 调（来源未注明调式）');
+  await expect(item.getByTestId('builtin-meta')).not.toContainText('大调');
+
+  await page.evaluate(() => { (window as unknown as { failSongsRead?: boolean }).failSongsRead = true; });
+  await item.getByTestId('builtin-load').click();
+  await expect(page.getByTestId('songs-error')).toBeVisible();
+  await expect(page.getByTestId('builtin-progress')).toHaveCount(0);
+  await expect(page.getByTestId('song-name')).toHaveCount(0);
+  await expect(item).toHaveAttribute('data-stored', 'false');
+  await expect(item.getByTestId('builtin-load')).toBeEnabled();
+  expect(requests).toBe(0);
+
+  await page.evaluate(() => { (window as unknown as { failSongsRead?: boolean }).failSongsRead = false; });
+  await item.getByTestId('builtin-load').click();
+  await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation', { timeout: 20000 });
+  await expect(page.getByTestId('songs-error')).toHaveCount(0);
+  await expect(page.getByTestId('builtin-mode-note')).toContainText('不代表已核实的歌曲调式');
+});
+
 test('switching built-in songs lets go of the previous song’s decoded audio before decoding the next', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'needs a forced GC through CDP');
   const cdp = await context.newCDPSession(page);

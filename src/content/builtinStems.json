@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "checkedAt": "2026-12-12",
+    "checkedAt": "2026-12-11",
     "method": "Licence, author, year, BPM and key were read from each ccMixter page and the ccMixter API (api/query?f=json&ids=28495,65897,28658). The ZIPs were downloaded from the page's own download link and transcoded with ffmpeg: mono, 44.1 kHz, 96 kbps MP3, trimmed to the last audible note with a 0.5 s fade; some non-practice parts were summed into one track (see 'mergedFrom'). These are modified copies, not the original files.",
     "analysis": "Bar-1 offset and chord charts are estimates from the stems: a beat-grid fit on the drum stem (the fit peaks at the page BPM), the drums' entry point, and per-bar bass pitch plus chroma. Where the harmony could not be put into the one-chord-per-bar chart, the chart is left blank.",
     "substitution": "The coordinator's third pick, brad sucks 'Total Breakdown' (ccMixter 16636), downloads from ccmixtermedia.org, whose host did not resolve during preparation, so it was replaced by another instrumental CC rock stem set by Admiral Bob (28658)."
@@ -41,6 +41,7 @@
       "style": "rock",
       "tonic": "A",
       "mode": "major",
+      "modeUnstated": true,
       "bpm": 79,
       "beatsPerBar": 4,
       "duration": 219,

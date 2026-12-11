@@ -3,7 +3,7 @@
     "eyebrow": "Record · Play with stems",
     "title": "My stems",
     "intro": "Import stems you have the right to use (a ZIP or several audio files), mute guitar and bass, and practise with the rest of the band. Set an A–B loop, count-in, tempo/meter/start offset, write chords per bar and generate a simple drum part from the chart.",
-    "privacy": "Files stay in this browser only: nothing is uploaded, rehosted or downloaded by the app. Only import audio you own or whose licence allows it; the browser may delete it when clearing site data.",
+    "privacy": "Files you import stay in this browser only and are never uploaded. Only import audio you own or whose licence allows it; the browser may delete it when clearing site data. The three CC-licensed built-in songs below are the only audio the app provides: they download from this site only when you tap and are then kept on this device. The app never downloads or rehosts audio from the external sources listed.",
     "import": {
       "title": "Import",
       "hint": "Choose a ZIP (__MACOSX, ._ files and non-audio files are ignored) or select several audio files at once. Each file becomes a track, guessed from its name as guitar, bass, drums, vocals or keys — you can change it.",
@@ -92,6 +92,8 @@
       "intro": "Three Creative Commons stem sets that ship with the app. They download only when you tap (about 8–14 MB) and are then kept on this device for offline use. Guitars start muted while bass and drums play; every track can be turned back on.",
       "meta": "{{style}} · {{key}} · {{bpm}} BPM · {{duration}} · {{size}} MB",
       "keyEstimated": "{{key}} (estimate)",
+      "keyNoMode": "Key of {{tonic}} (mode not stated by the source)",
+      "modeEditorNote": "The source page only says “key of {{tonic}}” without a mode. Major/minor here is just the chord editor's setting for listing degree chords, not a verified mode of the song.",
       "tracks": "Tracks: {{list}}",
       "page": "Original page",
       "ncShort": "Non-commercial only (NC)",
@@ -119,7 +121,7 @@
     "kind": { "stems": "Public stems", "library": "Stem library", "paid": "Paid re-recorded backing", "tool": "External separation tool" },
     "sources": {
       "title": "Public stems you can use legally",
-      "intro": "These pages were checked on 2026-12-11. Read the licence on the original site, download the ZIP or files there, then import them here. The app never rehosts or proxies any audio.",
+      "intro": "These pages were checked on 2026-12-11. Read the licence on the original site, download the ZIP or files there, then import them here. The app never rehosts or proxies audio from these external sources (the built-in songs above are separately licensed and ship with the app).",
       "bpm": "{{bpm}} BPM (per source page)",
       "key": "key: {{key}} (per source page)",
       "offline": "External links need a connection; they can't open offline."
@@ -129,7 +131,7 @@
       "bradsucks-total-breakdown": "Rock; stems are Bass, Drums, GuitarLead, GuitarRhythm, Vox and VoxBg. CC BY-NC 3.0: credit required, non-commercial use only.",
       "ccmixter-samples": "ccMixter's stems/samples browser. Licences differ per track; check each page before downloading.",
       "nin-ghosts-multitrack": "Nine Inch Nails, Ghosts I–IV multitracks: instrumental and very large (several GB) — best picked a few tracks at a time on a computer. CC BY-NC-SA 3.0 US.",
-      "cambridge-mt": "Cambridge MT “Mixing Secrets” free multitrack library: hundreds of real band projects (WAV in ZIPs, very large — suits a Mac). Educational, non-commercial use only; no rehosting or bundling into other products. Read the site's terms first (checked manually by the coordinator on 2026-12-11; the site refused the automated fetch).",
+      "cambridge-mt": "Cambridge MT “Mixing Secrets” free multitrack library: hundreds of real band projects (WAV in ZIPs, very large — suits a Mac). Educational, non-commercial use only; no rehosting or bundling into other products. Not verified clause by clause: the site returned HTTP 403 to automated access on 2026-12-11, so this summary rests only on the page title and second-hand summaries. Read the terms on the original site before use.",
       "karaoke-version": "Paid Custom Backing Tracks: remove guitar, bass and other parts, then download an MP3 to practise real pop songs. These are re-recorded versions, not the original masters.",
       "demucs": "To split songs you legally own: Demucs's htdemucs_6s model separates a guitar part and runs on a CPU (an Intel Mac works, slowly). The code is MIT-licensed; the authors describe the pretrained weights as mainly for research, and guitar separation quality is limited. Listed as an external tool only; it is not built into the app."
     }
