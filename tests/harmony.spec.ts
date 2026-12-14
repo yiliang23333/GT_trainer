@@ -70,6 +70,15 @@ test('a drill opens Jam with the same chords, key, style and tempo', async ({ pa
   await expect(page.locator('#jam-bpm, [data-testid="jam-bpm"]').first()).toHaveValue('64');
 });
 
+test('shape cards keep the open strings of a shape whose fretted notes start above fret 1', async ({ page }) => {
+  await page.goto('./#/harmony?id=change-twelve-bar-a');
+  const board = page.getByTestId('harmony-board-now');
+  await expect(page.getByTestId('harmony-shape-now')).toContainText('x02020');
+  await expect(board.locator('.diagram-frets span').nth(1)).toHaveText(/Open|空弦/);
+  await expect(board.locator('.mark-root, .mark-tone')).toHaveCount(5);
+  await expect(page.getByTestId('harmony-shape-now')).toContainText(/6/);
+});
+
 test('an invalid chart link falls back to the first preset instead of failing', async ({ page }) => {
   await page.goto('./#/jam?tonic=C&mode=major&bars=I,nope&style=pop&bpm=80');
   await expect(page.getByTestId('jam-current')).toHaveAttribute('data-symbol', 'Am');

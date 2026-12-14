@@ -18,7 +18,7 @@
 | `npm run test` | 37 个文件 220 项通过（新增：效果参数映射/削波曲线单调有界/反馈上限/混响脉冲确定、旧设置迁移为效果关闭、预设微调与恢复；和声拍位与循环、导音/三音目标、窗口内位置、最易按法、共同音；12 个练习每个和弦都有按法/目标音、中英文齐全、坏数据被拒；`jamFromChart` 与哈希往返；自报进度取最高值、未知 ID 丢弃、坏 JSON 报错不当成空） |
 | `npm run build` | 通过（仅 alphaTab chunk 警告） |
 | `npm run docs:check` | 同步 |
-| E2E 移动 + 桌面 Chromium | 全量 140 项全部通过。新增 `tests/harmony.spec.ts`（开始前无 AudioContext；预备拍后和弦 C→G→C 循环；离页后上下文关闭且不再排音；自报 72 BPM 刷新后保留且恢复同一练习；练习→Jam 和弦/速度一致；坏深链接回退；Pop 乐句→Jam）与 `audio.spec.ts` 中效果面板（每个效果独立开关、预设微调/恢复/自定义保存、刷新保留、检测仍取干声） |
+| E2E 移动 + 桌面 Chromium | 全量 140 项全部通过；随后修复“和弦按法图在最低按弦≥2 品时丢掉空弦”（和弦页同样受影响，改为含空弦时从 0 品开始，和声卡补“不弹的弦”提示）并新增回归，harmony+modules 24 项通过。新增 `tests/harmony.spec.ts`（A7 `x02020` 显示空弦列与 5 个音；开始前无 AudioContext；预备拍后和弦 C→G→C 循环；离页后上下文关闭且不再排音；自报 72 BPM 刷新后保留且恢复同一练习；练习→Jam 和弦/速度一致；坏深链接回退；Pop 乐句→Jam）与 `audio.spec.ts` 中效果面板（每个效果独立开关、预设微调/恢复/自定义保存、刷新保留、检测仍取干声） |
 | 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机；效果链的真实延迟（压缩器前瞻、过采样）与 iPhone CPU 占用；效果耳感与削波/啸叫；和声练习没有自动识别（自报） |
 
 风险位置：`src/audio/amp.ts`（交叉淡入与 send 级、参数平滑）；`src/storage/audioSettings.ts`/`fx.ts` 的旧设置迁移；`src/ui/JamView.tsx` `initial()` 的和弦谱深链接解析；`src/ui/HarmonyView.tsx` 的节拍器 ref（避免 setBpm 依赖循环）。

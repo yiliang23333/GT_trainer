@@ -171,7 +171,9 @@ function ShapeCard({ chord, role }: { chord: JamChord; role: 'now' | 'next' }) {
   const voicing = easiestVoicing(chord);
   if (!voicing) return <article className="card voicing"><h3>{chord.symbol}</h3><p className="hint">{t('chords.noVoicing')}</p></article>;
   const marks = new Map<string, BoardMark>(voicing.notes.map(note => [positionKey(note), { label: note.degree, tone: note.degree === 'R' ? 'root' : 'tone' }]));
-  const from = voicing.baseFret <= 1 ? 0 : voicing.baseFret - 1;
+  const lowest = Math.min(...voicing.notes.map(note => note.fret));
+  const from = lowest === 0 || voicing.baseFret <= 1 ? 0 : voicing.baseFret - 1;
+  const muted = voicing.frets.map((fret, index) => fret === null ? 6 - index : null).filter((value): value is number => value !== null);
   const to = Math.max(from + 4, ...voicing.notes.map(note => note.fret));
   return (
     <article className="card voicing" data-testid={`harmony-shape-${role}`}>
@@ -179,6 +181,7 @@ function ShapeCard({ chord, role }: { chord: JamChord; role: 'now' | 'next' }) {
       <Fretboard testId={`harmony-board-${role}`} label={t('chords.voicingBoard', { symbol: chord.symbol, shape: voicing.shape })}
         from={from} to={to} marks={marks} openLabel={t('open')}
         describe={(position, mark) => `${t('position', { string: position.string, fret: position.fret })}${mark ? ` · ${mark.label}` : ''}`} />
+      <p className="hint">{muted.length ? t('chords.muted', { strings: muted.join(', ') }) : t('chords.allStrings')}</p>
     </article>
   );
 }

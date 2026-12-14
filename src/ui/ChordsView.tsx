@@ -84,7 +84,8 @@ function VoicingCard({ symbol, voicing, labelMode }: { symbol: string; voicing: 
     label: labelMode === 'note' ? note.note : note.degree,
     tone: note.degree === 'R' ? 'root' : 'tone'
   }]));
-  const from = voicing.baseFret <= 1 ? 0 : voicing.baseFret - 1;
+  const lowest = Math.min(...voicing.notes.map(note => note.fret));
+  const from = lowest === 0 || voicing.baseFret <= 1 ? 0 : voicing.baseFret - 1;
   const to = Math.max(from + 4, ...voicing.notes.map(note => note.fret));
   const muted = voicing.frets.map((fret, index) => fret === null ? 6 - index : null).filter((value): value is number => value !== null);
   const text = voicing.notes.map(note => `${t('position', { string: note.string, fret: note.fret })} ${note.note} (${note.degree})`).join('; ');
