@@ -1,7 +1,7 @@
 {
   "audioBar": {
     "barLabel": "音频：总音量与练习输入",
-    "ampTitle": "音箱 / 过载（只影响监听）",
+    "ampTitle": "音箱与效果器（仅监听）",
     "master": "总输出音量",
     "mute": "静音全部声音",
     "unmute": "取消静音",
@@ -35,11 +35,43 @@
     "save": "保存",
     "remove": "删除此预设",
     "preset": {
-      "clean": "清音",
-      "blues": "布鲁斯",
-      "rock": "摇滚",
-      "lead": "主音",
-      "heavy": "重失真"
-    }
+      "clean": "清音 Clean",
+      "blues": "布鲁斯 Blues",
+      "crunch": "轻过载 Crunch",
+      "classic-rock": "经典摇滚 Classic Rock",
+      "high-gain": "高增益 High Gain"
+    },
+    "chain": "信号顺序：压缩 → 过载/失真单块 → 音箱 + 均衡 → 延迟 → 混响",
+    "ampEq": "音箱与均衡",
+    "fxTitle": "效果器",
+    "on": "开",
+    "off": "关",
+    "toggle": "{{name}}：{{state}}",
+    "fx": {
+      "comp": "压缩 Compressor",
+      "pedal": "过载/失真单块",
+      "delay": "延迟 Delay",
+      "reverb": "混响 Reverb"
+    },
+    "knob": {
+      "bass": "低音 Bass",
+      "mid": "中音 Mid",
+      "treble": "高音 Treble",
+      "sustain": "延音 Sustain",
+      "compLevel": "输出",
+      "pedalType": "单块类型",
+      "overdrive": "过载 Overdrive",
+      "distortion": "失真 Distortion",
+      "pedalGain": "增益 Gain",
+      "pedalTone": "音色 Tone",
+      "pedalLevel": "音量 Level",
+      "time": "时间",
+      "feedback": "反馈（重复次数）",
+      "mix": "湿声比例 Mix",
+      "decay": "衰减（空间大小）"
+    },
+    "hint": "每个效果可单独开关；关掉的效果不参与处理。浏览器监听总有一定延迟（可在录音室“设备检查”看估计值），不保证零延迟；延迟反馈有上限，重复音一定会衰减。声音破碎或出现削波提示时，先降低音箱或单块音量，而不是输入增益。",
+    "saved": "已在本机保存「{{name}}」（含全部效果设置）。",
+    "full": "最多 {{count}} 个预设；删除一个后才能再保存。"
   }
 }

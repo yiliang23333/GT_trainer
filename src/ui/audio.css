@@ -33,3 +33,11 @@
   .audio-input { justify-content: flex-start; }
   .audio-input > .hint { text-align: left; }
 }
+.amp-controls .fx-switches { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.amp-controls .fx-switch { min-height: 44px; }
+.amp-controls .fx-switch[aria-pressed="true"] { border: 2px solid var(--brand); font-weight: 600; }
+.amp-controls .fx-card { border: 1px solid var(--line); border-radius: var(--r-sm, 10px); padding: 0 12px; margin: 8px 0; background: var(--surface); }
+.amp-controls .fx-card > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+.amp-controls .fx-card > summary small { font-weight: 400; color: var(--muted); }
+.amp-controls .fx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 16px; }
+.amp-controls .knobs:disabled { opacity: .55; }

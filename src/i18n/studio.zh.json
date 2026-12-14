@@ -37,8 +37,8 @@
       "meter": "输入电平"
     },
     "amp": {
-      "title": "2. Amp / Drive",
-      "enabled": "Amp/Drive",
+      "title": "2. 音箱与效果器",
+      "enabled": "音箱与效果器",
       "on": "效果：开启",
       "bypassed": "效果：旁通（干声）",
       "drive": "失真 Drive",

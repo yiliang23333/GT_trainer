@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 
 const openMore = async (page: Page) => {
   const more = page.getByTestId('audio-more');
-  if (!(await more.evaluate(element => (element as HTMLDetailsElement).open))) await more.locator('summary').click();
+  if (!(await more.evaluate(element => (element as HTMLDetailsElement).open))) await more.locator(':scope > summary').click();
 };
 
 test('the selected interface is used for detection on every page, remembered, and falls back with a notice', async ({ page }) => {
@@ -111,7 +111,7 @@ test('master volume persists, applies to new and playing outputs, and mute silen
 test('an amp preset can be tweaked, shows it was modified, restores, and is remembered', async ({ page }) => {
   await page.goto('./#/fretboard');
   await openMore(page);
-  await page.getByTestId('global-amp-preset').selectOption('rock');
+  await page.getByTestId('global-amp-preset').selectOption('classic-rock');
   await expect(page.locator('#global-amp-drive')).toHaveValue('6');
   await expect(page.getByTestId('global-amp-modified')).toHaveCount(0);
   await page.locator('#global-amp-drive').fill('9');
@@ -123,7 +123,76 @@ test('an amp preset can be tweaked, shows it was modified, restores, and is reme
   await page.locator('#global-amp-drive').fill('8.5');
   await page.reload();
   await openMore(page);
-  await expect(page.getByTestId('global-amp-preset')).toHaveValue('rock');
+  await expect(page.getByTestId('global-amp-preset')).toHaveValue('classic-rock');
   await expect(page.locator('#global-amp-drive')).toHaveValue('8.5');
   await expect(page.getByTestId('global-amp-modified')).toBeVisible();
+});
+
+test('effects switch on and off individually, a full-chain preset is saved, reused after reload, and detection stays dry', async ({ page }) => {
+  await page.goto('./#/fretboard');
+  await openMore(page);
+  await page.getByTestId('global-amp-preset').selectOption('high-gain');
+  await expect(page.getByTestId('global-amp-fx-pedal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'false');
+
+  // Turning the delay on and adjusting it marks the preset as modified.
+  await page.getByTestId('global-amp-fx-delay').click();
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('global-amp-card-delay').locator('summary').click();
+  await page.locator('#global-amp-delay-time').fill('450');
+  await page.locator('#global-amp-delay-feedback').fill('0.4');
+  await page.getByTestId('global-amp-fx-comp').click();
+  await page.locator('#global-amp-eq-mid').fill('3');
+  await expect(page.getByTestId('global-amp-modified')).toBeVisible();
+
+  await page.getByTestId('global-amp-save').click();
+  await page.getByTestId('global-amp-name').fill('Lead with echo');
+  await page.getByTestId('global-amp-save-confirm').click();
+  await expect(page.getByTestId('global-amp-saved')).toContainText('Lead with echo');
+  await expect(page.getByTestId('global-amp-modified')).toHaveCount(0);
+
+  // A different preset, then the saved one again after a reload: every effect comes back.
+  await page.getByTestId('global-amp-preset').selectOption('clean');
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await openMore(page);
+  await expect(page.getByTestId('global-amp-preset')).toHaveValue('clean');
+  const mine = await page.getByTestId('global-amp-preset').locator('option', { hasText: 'Lead with echo' }).getAttribute('value');
+  await page.getByTestId('global-amp-preset').selectOption(mine!);
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('global-amp-fx-comp')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('global-amp-fx-pedal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#global-amp-delay-time')).toHaveValue('450');
+  await expect(page.locator('#global-amp-eq-mid')).toHaveValue('3');
+  await expect(page.getByTestId('global-amp-modified')).toHaveCount(0);
+
+  // With a heavy chain (pedal, compressor, delay) the tuner still reads the dry note.
+  await page.getByTestId('audio-input-on').click();
+  await page.getByTestId('audio-device').selectOption('presonus');
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2');
+});
+
+test('settings saved before the effects chain keep their tone with every effect off', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('gt-trainer.audio.v1', JSON.stringify({
+      master: { volume: 0.6, muted: false },
+      input: { deviceId: '', label: '', channel: 'mix', trim: 3 },
+      amp: { enabled: true, drive: 7.5, tone: 4, level: -9 },
+      ampPreset: 'rock',
+      customPresets: [{ id: 'custom-old', name: 'Old crunch', amp: { drive: 4, tone: 6, level: -2 } }]
+    }));
+  });
+  await page.goto('./#/fretboard');
+  await openMore(page);
+  await expect(page.getByTestId('master-volume')).toHaveValue('0.6');
+  await expect(page.getByTestId('global-amp-preset')).toHaveValue('classic-rock');
+  await expect(page.locator('#global-amp-drive')).toHaveValue('7.5');
+  for (const fx of ['comp', 'pedal', 'delay', 'reverb']) await expect(page.getByTestId(`global-amp-fx-${fx}`)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#global-amp-eq-bass')).toHaveValue('0');
+  await expect(page.getByTestId('global-amp-modified')).toBeVisible();
+  await page.getByTestId('global-amp-preset').selectOption('custom-old');
+  await expect(page.locator('#global-amp-drive')).toHaveValue('4');
+  await expect(page.getByTestId('global-amp-modified')).toHaveCount(0);
 });

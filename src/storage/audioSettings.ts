@@ -1,5 +1,6 @@
 import { DEFAULT_AMP, type AmpSettings, type ChannelMode } from '../audio/amp';
-import { AMP_PRESETS, MAX_CUSTOM_PRESETS, type CustomPreset } from '../audio/ampPresets';
+import { AMP_PRESETS, LEGACY_PRESET_IDS, MAX_CUSTOM_PRESETS, parseCustomTone, type CustomPreset } from '../audio/ampPresets';
+import { parseAmpSettings } from '../audio/fx';
 
 /**
  * Audio preferences shared by every module: master output, the chosen input device and its gain/amp.
@@ -18,7 +19,7 @@ export const DEFAULT_AUDIO: AudioSettings = {
   master: { volume: 1, muted: false },
   input: { deviceId: '', label: '', channel: 'mix', trim: 0 },
   amp: DEFAULT_AMP,
-  ampPreset: 'rock',
+  ampPreset: 'classic-rock',
   customPresets: []
 };
 const KEY = 'gt-trainer.audio.v1';
@@ -28,14 +29,11 @@ const num = (value: unknown, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.slice(0, max) : '';
 
-function parseAmp(value: unknown, fallback: AmpSettings): AmpSettings {
-  const amp = isObject(value) ? value : {};
-  return {
-    enabled: typeof amp.enabled === 'boolean' ? amp.enabled : fallback.enabled,
-    drive: num(amp.drive, 0, 10, fallback.drive),
-    tone: num(amp.tone, 0, 10, fallback.tone),
-    level: num(amp.level, -24, 6, fallback.level)
-  };
+/** Older saves used rock/heavy/lead; they map to the closest current preset (the saved tone itself is kept). */
+function presetId(value: unknown, known: Set<string>): string | null {
+  if (typeof value !== 'string') return null;
+  if (known.has(value)) return value;
+  return LEGACY_PRESET_IDS[value] ?? null;
 }
 
 /** Every field is validated on its own; anything invalid falls back to its default. */
@@ -49,8 +47,7 @@ export function parseAudioSettings(raw: string | null): AudioSettings {
   if (Array.isArray(data.customPresets)) {
     for (const item of data.customPresets.slice(0, MAX_CUSTOM_PRESETS)) {
       if (!isObject(item) || typeof item.id !== 'string' || !item.id.startsWith('custom-') || !text(item.name, 40).trim()) continue;
-      const { drive, tone, level } = parseAmp(item.amp, DEFAULT_AMP);
-      customPresets.push({ id: item.id.slice(0, 40), name: text(item.name, 40), amp: { drive, tone, level } });
+      customPresets.push({ id: item.id.slice(0, 40), name: text(item.name, 40), amp: parseCustomTone(item.amp) });
     }
   }
   const presetIds = new Set([...AMP_PRESETS.map(preset => preset.id), ...customPresets.map(preset => preset.id)]);
@@ -65,8 +62,8 @@ export function parseAudioSettings(raw: string | null): AudioSettings {
       channel: input.channel === '1' || input.channel === '2' ? input.channel : 'mix',
       trim: num(input.trim, -12, 24, 0)
     },
-    amp: parseAmp(data.amp, DEFAULT_AMP),
-    ampPreset: typeof data.ampPreset === 'string' && presetIds.has(data.ampPreset) ? data.ampPreset : null,
+    amp: parseAmpSettings(data.amp, DEFAULT_AMP),
+    ampPreset: presetId(data.ampPreset, presetIds),
     customPresets
   };
 }

@@ -37,8 +37,8 @@
       "meter": "Input level"
     },
     "amp": {
-      "title": "2. Amp / Drive",
-      "enabled": "Amp/Drive",
+      "title": "2. Amp & effects",
+      "enabled": "Amp & effects",
       "on": "Effect: on",
       "bypassed": "Effect: bypassed (dry)",
       "drive": "Drive",

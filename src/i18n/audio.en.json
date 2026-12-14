@@ -1,7 +1,7 @@
 {
   "audioBar": {
     "barLabel": "Audio: master volume and practice input",
-    "ampTitle": "Amp / Drive (monitor only)",
+    "ampTitle": "Amp & effects (monitor only)",
     "master": "Master output volume",
     "mute": "Mute all sound",
     "unmute": "Unmute",
@@ -37,9 +37,41 @@
     "preset": {
       "clean": "Clean",
       "blues": "Blues",
-      "rock": "Rock",
-      "lead": "Lead",
-      "heavy": "Heavy"
-    }
+      "crunch": "Crunch",
+      "classic-rock": "Classic Rock",
+      "high-gain": "High Gain"
+    },
+    "chain": "Signal order: Compressor → Drive pedal → Amp + EQ → Delay → Reverb",
+    "ampEq": "Amp & EQ",
+    "fxTitle": "Effects",
+    "on": "On",
+    "off": "Off",
+    "toggle": "{{name}}: {{state}}",
+    "fx": {
+      "comp": "Compressor",
+      "pedal": "Drive pedal",
+      "delay": "Delay",
+      "reverb": "Reverb"
+    },
+    "knob": {
+      "bass": "Bass",
+      "mid": "Mid",
+      "treble": "Treble",
+      "sustain": "Sustain",
+      "compLevel": "Output",
+      "pedalType": "Pedal type",
+      "overdrive": "Overdrive",
+      "distortion": "Distortion",
+      "pedalGain": "Gain",
+      "pedalTone": "Tone",
+      "pedalLevel": "Level",
+      "time": "Time",
+      "feedback": "Feedback (repeats)",
+      "mix": "Mix",
+      "decay": "Decay (room size)"
+    },
+    "hint": "Each effect switches on and off on its own; turned-off effects add no processing. Browser monitoring always has some latency (see the device check in Studio); feedback is capped so delay repeats always fade. If the sound breaks up or the clip warning shows, lower the amp or pedal level, not the input gain.",
+    "saved": "Saved \"{{name}}\" with every effect setting on this device.",
+    "full": "Up to {{count}} presets; delete one to save another."
   }
 }

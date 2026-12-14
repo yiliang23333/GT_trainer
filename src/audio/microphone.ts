@@ -1,4 +1,4 @@
-import { AmpChain, type AmpSettings, type ChannelMode } from './amp';
+import { AmpChain, DEFAULT_AMP, type AmpSettings, type ChannelMode } from './amp';
 import { outputNode } from './output';
 import { dbToGain } from './studioDsp';
 
@@ -44,7 +44,7 @@ export interface MicHandle {
   stop: () => void;
 }
 
-const DEFAULT_OPTIONS: MicOptions = { deviceId: '', channel: 'mix', trimDb: 0, amp: { enabled: false, drive: 0, tone: 5, level: 0 } };
+const DEFAULT_OPTIONS: MicOptions = { deviceId: '', channel: 'mix', trimDb: 0, amp: { ...DEFAULT_AMP, enabled: false } };
 const missingDevice = (error: unknown) => {
   const name = typeof error === 'object' && error !== null && 'name' in error ? String((error as { name: unknown }).name) : '';
   return name === 'OverconstrainedError' || name === 'NotFoundError' || name === 'DevicesNotFoundError';
