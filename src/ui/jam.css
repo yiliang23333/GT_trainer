@@ -66,3 +66,18 @@
 .jam .song-card[data-kind="harmony"] { border-left: 4px solid var(--brand); }
 .jam .song-nomatch { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--sunk); }
 .jam .song-library-toggle { margin-top: 10px; }
+
+/* Harmony drills reuse the Jam stage; the drill list and chart are their own. */
+.harmony .harmony-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.harmony .harmony-pick { width: 100%; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; overflow-wrap: anywhere; }
+.harmony .harmony-pick small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+.harmony .harmony-pick[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); }
+.harmony .harmony-chart li { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 4px 8px; border-radius: var(--r-sm); border: 1px solid var(--line-soft); background: var(--surface); }
+.harmony .harmony-chart li small { color: var(--muted); font-size: .75rem; }
+.harmony .harmony-chart li[aria-current="step"] { background: var(--brand); color: var(--on-brand); border-color: var(--brand-strong); }
+.harmony .harmony-chart li[aria-current="step"] small { color: var(--on-brand); }
+.harmony .jam-chord.next[data-change="true"] { border: 2px dashed var(--brand); }
+.harmony .harmony-progress { margin-top: 14px; }
+.harmony .harmony-progress .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.harmony label.inline { display: flex; flex-direction: column; gap: 4px; }
+.harmony label.inline input[type="range"] { width: 100%; min-height: 44px; }

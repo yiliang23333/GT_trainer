@@ -4,7 +4,7 @@ import { JamPlayer } from '../audio/jamPlayer';
 import { barOfStep, clampJamBpm, COMP_STYLES, GROOVE_IDS, GROOVES, JAM_MAX_BPM, JAM_MIN_BPM, JAM_PARTS, type JamPart, type JamSetup } from '../audio/jamPattern';
 import { formatSeconds } from '../audio/studioDsp';
 import { phrases } from '../content';
-import { jamFromPhrase, jamPresets, MAX_JAM_BARS, referenceSongs, type JamConfig, type JamPreset, type ScaleChoice } from '../content/jam';
+import { jamFromChart, jamFromPhrase, jamPresets, MAX_JAM_BARS, referenceSongs, type JamConfig, type JamPreset, type ScaleChoice } from '../content/jam';
 import { recommendSongs, GROOVE_STYLE } from '../content/songRecommend';
 import { applyVoicing, diatonicDegree, diatonicNumerals, jamChords, switchMode, transposeRoot, type JamChord } from '../theory/jam';
 import { tokenize } from '../theory/progressionMatch';
@@ -35,7 +35,15 @@ function initial(): { source: Source; config: JamConfig } {
       return { source: { kind: 'phrase', id: phrase.id }, config: Number.isFinite(bpm) && bpm > 0 ? { ...config, bpm: clampJamBpm(bpm) } : config };
     } catch { /* fall back to the first preset */ }
   }
-  const presetId = hashQuery().get('preset');
+  const query = hashQuery();
+  const bars = query.get('bars');
+  if (bars) {
+    try {
+      const config = jamFromChart(query.get('tonic') ?? '', query.get('mode') ?? '', bars.split(','), query.get('style') ?? '', Number(query.get('bpm') ?? '80'));
+      return { source: { kind: 'custom' }, config };
+    } catch { /* fall back to the first preset */ }
+  }
+  const presetId = query.get('preset');
   const preset = jamPresets.find(item => item.id === presetId) ?? jamPresets[0]!;
   return { source: { kind: 'preset', id: preset.id }, config: configOf(preset) };
 }

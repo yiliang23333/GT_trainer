@@ -1,8 +1,29 @@
 # 项目交接 / Handoff
 
-更新：2026-12-11（已发布：全局输入/总音量/Amp 预设/调音提示保留 + 我的分轨 `#/songs` 与内置 CC 练习曲，见 §0）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-12（本地候选，**未推送/未部署**：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0；线上仍为 c2f2885/22cf88d，见 §0.G）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（已推送并部署）
+## 0. 最新一轮：Amp 效果链、和声练习与基础乐句（本地候选，未推送/未部署）
+
+基线 `22cf88d`（已发布）。提交：`6b9ba90`（效果链）及其后的内容/和声提交（见 `git log`）。**未推送、未部署**，需用户新授权。决策：[ADR-0006](decisions/ADR-0006-amp-fx-chain.md)。
+
+- **Amp 效果链**（`src/audio/fx.ts` 纯函数、`amp.ts` 的 `AmpChain`、`AmpControls`）：增益/音色、三段 EQ、压缩（sustain/level，自动补偿）、过载/失真踏板（gain/tone/level）、延迟（时间/反馈≤0.85/混合）、混响（衰减/混合，确定性脉冲），各自独立开关，面板“效果”分组简洁可折叠。预设 Clean/Blues/Crunch/Classic Rock/High Gain，微调显示“已修改”、可恢复、可保存整条链为自定义（≤8）。旧 `rock`/`heavy` 预设迁移到 Classic Rock/High Gain，`lead` 保留原值为“已修改”；旧存档缺失的效果解析为关闭，升级后听感不变。全局栏和录音室共用；音高检测仍是效果前干声；总音量仍在链后；输入权限/释放生命周期未改。
+- **和声练习 `#/harmony`**（`src/theory/harmony.ts`、`src/content/harmony.{json,ts}`、`src/ui/HarmonyView.tsx`、`src/storage/harmonyProgress.ts`）：3 级 12 个原创练习——L1 开放和弦转换（Em↔G、C↔G、A–D–E、Am–Dm–E），L2 两拍一换的 Pop 轴心、12 小节 A 布鲁斯、F 横按、混合利底亚摇滚，L3 根音/三音/ii–V–I 导音（指板窗口内标出目标音与根音，文字列出音名+级数，不只靠颜色）。节拍器预备一小节后显示当前/下一和弦、和弦谱高亮、最易按法与共同音；可一键打开同和弦谱的 Jam（`#/jam?tonic=&mode=&bars=&style=&bpm=`，解析失败回退首个预设）。进度为**自报**“干净速度”（取最高值）与当前练习，存 localStorage `gt-trainer.harmony.v1`，读写失败可见；不碰 Dexie 的 attempts/录音。
+- **乐句/进行内容**：新增 `pop` 风格（Jam groove 与 comp 复用现有类型）；Part 1 新增 6 条原创基础乐句（Blues 三度滑音/E boogie 律动、Rock 开放 E 律动/G 大五声动机、Pop C 和弦音旋律/G 分解），原有 ID 与深链接不变；进行库新增 rock-three-chord、pop-minor-start、pop-ballad-climb、mixolydian-rock。均为原创，不含任何现有乐曲内容。
+
+验证（Windows，Node 24.24.0，Playwright Chromium，4273 端口副本配置）：
+
+| 检查 | 结果 |
+|---|---|
+| `npx tsc --noEmit` | 通过 |
+| `npm run test` | 37 个文件 220 项通过（新增：效果参数映射/削波曲线单调有界/反馈上限/混响脉冲确定、旧设置迁移为效果关闭、预设微调与恢复；和声拍位与循环、导音/三音目标、窗口内位置、最易按法、共同音；12 个练习每个和弦都有按法/目标音、中英文齐全、坏数据被拒；`jamFromChart` 与哈希往返；自报进度取最高值、未知 ID 丢弃、坏 JSON 报错不当成空） |
+| `npm run build` | 通过（仅 alphaTab chunk 警告） |
+| `npm run docs:check` | 同步 |
+| E2E 移动 + 桌面 Chromium | 全量 140 项全部通过。新增 `tests/harmony.spec.ts`（开始前无 AudioContext；预备拍后和弦 C→G→C 循环；离页后上下文关闭且不再排音；自报 72 BPM 刷新后保留且恢复同一练习；练习→Jam 和弦/速度一致；坏深链接回退；Pop 乐句→Jam）与 `audio.spec.ts` 中效果面板（每个效果独立开关、预设微调/恢复/自定义保存、刷新保留、检测仍取干声） |
+| 真实设备 | **未运行**：物理 iPhone、Intel Mac、PreSonus 真机；效果链的真实延迟（压缩器前瞻、过采样）与 iPhone CPU 占用；效果耳感与削波/啸叫；和声练习没有自动识别（自报） |
+
+风险位置：`src/audio/amp.ts`（交叉淡入与 send 级、参数平滑）；`src/storage/audioSettings.ts`/`fx.ts` 的旧设置迁移；`src/ui/JamView.tsx` `initial()` 的和弦谱深链接解析；`src/ui/HarmonyView.tsx` 的节拍器 ref（避免 setBpm 依赖循环）。
+
+## 0.G 上一轮：全局输入/总音量/Amp 预设/调音保留 + 我的分轨（已推送并部署）
 
 已发布：`c2f2885d872f4f8f0bf530e20d68d55524236542` 于 2026-12-11 经用户授权（“上线 同时更新git”）自 `ab600b4` 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（无强推）；CI 三分支（runs 48768567348 / 48768567441 / 48768567636）与 Deploy GitHub Pages（run 48768567351）均 success。公网 https://yiliang23333.github.io/GT_trainer/ 返回 200，index 脚本与本地构建内容一致（换行规范化后），含新分轨文案；13 个内置 mp3 与 ATTRIBUTION、third-party-notices 均 200 且大小与仓库一致；sw.js 不预缓存 `stems/`。本说明为其后的纯文档提交。真机项仍未验证（见下表）。
 

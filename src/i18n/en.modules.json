@@ -25,9 +25,11 @@
       "jam": "Jam",
       "studio": "Studio",
       "songs": "Stems",
-      "today": "Today"
+      "today": "Today",
+      "harmony": "Changes"
     },
-    "today": "Today"
+    "today": "Today",
+    "harmony": "Changes & harmony"
   },
   "common": {
     "root": "Root",
@@ -109,6 +111,10 @@
       "metal": {
         "name": "Metal",
         "note": "Natural minor is the base; Phrygian's b2 adds weight and harmonic minor's major seventh gives a classical/neo-classical colour."
+      },
+      "pop": {
+        "name": "Pop",
+        "note": "Melodies built on chord tones over I–V–vi–IV and friends. Major scale and major pentatonic carry the tune; arpeggiated picking fills the space."
       }
     },
     "chordTypes": {
@@ -168,6 +174,22 @@
       "minorVamp": {
         "name": "i7–IV7 vamp",
         "note": "Dorian funk vamp: the major IV7 over a minor tonic is the Dorian colour. Keep the rhythm tight."
+      },
+      "threeChord": {
+        "name": "I–IV–V–IV",
+        "note": "Three-chord rock: the backbone of rock, blues and pop. Change on beat 1 without stopping the strum."
+      },
+      "popMinorStart": {
+        "name": "vi–IV–I–V",
+        "note": "The same four chords as I–V–vi–IV, started from vi, so it sounds darker. Good for hearing how the starting chord changes the mood."
+      },
+      "balladClimb": {
+        "name": "I–iii–IV–V",
+        "note": "iii shares two notes with I, so the first change is smooth; IV–V then climbs back to I. A common ballad move."
+      },
+      "mixoRock": {
+        "name": "I–♭VII–IV–I",
+        "note": "Borrows ♭VII from Mixolydian, a whole step below the tonic. A classic-rock sound that is outside the plain major key."
       }
     },
     "phrases": {
@@ -234,6 +256,30 @@
       "metalEPhrygianLead": {
         "title": "♭2 lead over moving power chords",
         "note": "A simple lead line over E5–F5–G5–F5 that targets each chord’s root or 5th and finally resolves F to E."
+      },
+      "bluesAThirdSlide": {
+        "title": "Minor-to-major third move",
+        "note": "Starts on C (♭3), steps up to C♯ (the 3rd of A7) and settles on A. The ♭3→3 rub is the core blues sound over a dominant chord."
+      },
+      "bluesEBoogieRiff": {
+        "title": "E boogie riff",
+        "note": "Low-string riff: open E alternates with B, C♯ and D (5, 6, ♭7). Shuffle the eighth notes and palm-mute lightly."
+      },
+      "rockEOpenRiff": {
+        "title": "Open-E pentatonic riff",
+        "note": "A two-bar riff on the open low E with notes from E minor pentatonic. Keep the open string ringing evenly between fretted notes."
+      },
+      "rockGMajorPentHook": {
+        "title": "G major pentatonic hook",
+        "note": "A bright, country-rock style hook from G major pentatonic (G A B D E) that comes home to the open G string."
+      },
+      "popCChordToneMelody": {
+        "title": "Chord-tone melody over C–G–Am–F",
+        "note": "Each bar starts on a tone of its chord and uses at most one passing note, so the melody fits I–V–vi–IV."
+      },
+      "popGArpeggioPattern": {
+        "title": "Arpeggio picking over G–Em–C–D",
+        "note": "Pick each chord one string at a time, out and back. Hold the chord shape so notes ring into each other."
       }
     },
     "lessons": {
@@ -332,6 +378,104 @@
         "why": "E Phrygian has F as its ♭2; E5 and F5 come from that scale, giving the dark metal colour.",
         "slow": "Practise the gallop on one note at the slow tempo before adding the F.",
         "variation": "Replace the F with G or A for one bar and compare the colour."
+      },
+      "bluesAThirdSlide": {
+        "goal": "Hear and play the ♭3→3 move that gives blues its bittersweet sound.",
+        "why": "The A blues scale has C (♭3) but A7 contains C♯ (3). Moving C→C♯ resolves the clash; C♯ is marked as outside the scale on purpose.",
+        "slow": "At the slow tempo, play only C→C♯→A until the half step is clean, then add the rest. On a real guitar, try sliding or bending C up to C♯.",
+        "variation": "Use the same C→C♯ move over D7 (F→F♯) and E7 (G→G♯) in a twelve-bar blues."
+      },
+      "bluesEBoogieRiff": {
+        "goal": "Keep a steady boogie pattern on the low strings with an even shuffle feel.",
+        "why": "B, C♯ and D are the 5th, 6th and ♭7 of E, so the riff spells E7 while the open string keeps the pulse.",
+        "slow": "Count \"1-and 2-and\" aloud. Palm-mute lightly and keep the open E at the same volume as the fretted notes.",
+        "variation": "Move the same shape to A (open A string) and B (2nd fret on the A string) to play a whole twelve-bar blues."
+      },
+      "rockEOpenRiff": {
+        "goal": "Play a tight, repeating riff against the open string.",
+        "why": "Every fretted note (G, A, B, D) is in E minor pentatonic and sits on top of the E5 power chord without clashing.",
+        "slow": "Start at 70 BPM, palm-mute the open E and accent the fretted notes. Speed up only when it stays even.",
+        "variation": "Keep the rhythm and replace bar 2's ending with your own two notes from E minor pentatonic."
+      },
+      "rockGMajorPentHook": {
+        "goal": "Learn a major pentatonic shape that sounds bright rather than bluesy.",
+        "why": "G major pentatonic has no 4th or 7th, so every note sits safely over G and the hook sounds open and happy.",
+        "slow": "Play the first bar alone, then the second. Let the final open G ring for its full value.",
+        "variation": "Play the same idea over C (move up five frets) and listen to which notes now land on C's chord tones."
+      },
+      "popCChordToneMelody": {
+        "goal": "Write and play melody that follows the chords by starting each bar on a chord tone.",
+        "why": "C, E and G fit C; D and B fit G; C, E and A fit Am; C, A and F fit F. Passing notes appear only between chord tones.",
+        "slow": "Strum or loop the chords in Jam, then sing each bar's first note before playing it.",
+        "variation": "Keep the first note of each bar and change the rest. Check that each bar still starts on a chord tone."
+      },
+      "popGArpeggioPattern": {
+        "goal": "Pick chord shapes as arpeggios with a steady right hand.",
+        "why": "Every note comes from the current chord, so the pattern outlines G–Em–C–D without needing a melody.",
+        "slow": "Hold each chord shape for the whole bar. Use down strokes going up to the thin strings and up strokes coming back.",
+        "variation": "Try the same pattern over I–V–vi–IV in G (G–D–Em–C)."
+      }
+    },
+    "harmony": {
+      "changeEmG": {
+        "title": "Em ↔ G",
+        "note": "Em and G in G major (vi → I).",
+        "how": "Em needs only two fingers on strings 5 and 4. Lift them together and land G bass-strings first, then add the high-string note if it is late. Strum four down-strokes per chord."
+      },
+      "changeCG": {
+        "title": "C ↔ G",
+        "note": "The two most common open chords in C (I → V).",
+        "how": "Move the ring finger first, it travels furthest. Try both G fingerings and keep the one that lands faster."
+      },
+      "changeADE": {
+        "title": "A – D – E – A",
+        "note": "I – IV – V – I in A, the basis of countless rock and blues songs.",
+        "how": "Strum only the root-string side first (A on string 5, D on string 4, E on string 6), then add the full shape once the hand finds each position without looking."
+      },
+      "changeAmDmE": {
+        "title": "Am – Dm – E – Am",
+        "note": "Minor key with a major V (E), the harmonic-minor colour.",
+        "how": "Am and E use the same finger shape moved one string: notice it, and the change becomes one motion. Let the G# in E pull back to A."
+      },
+      "changePopAxisHalf": {
+        "title": "G – D – Em – C, two beats each",
+        "note": "I – V – vi – IV with a change every two beats.",
+        "how": "Play it at four beats per chord in the Level 1 way first, then here. Keep the strumming hand moving even if the left hand is late."
+      },
+      "changeTwelveBarA": {
+        "title": "Twelve-bar blues in A",
+        "note": "A7 – D7 – E7 over twelve bars.",
+        "how": "Say the bar number aloud. The changes into bars 5, 9, 10 and 12 are the ones people miss; look ahead to them one bar early."
+      },
+      "changeBarreF": {
+        "title": "F – Bb – C – F with barres",
+        "note": "Barre I – IV – V – I in F: root on string 6, then string 5.",
+        "how": "Press with the side of the index finger and only as hard as needed. If a barre buzzes, play just strings 4–6 at first; get the full shape later."
+      },
+      "changeMixoRock": {
+        "title": "D – C – G – D",
+        "note": "I – bVII – IV – I in D: a borrowed bVII gives the classic-rock sound.",
+        "how": "C sits a whole tone below D: hear how it avoids the leading tone. Use power-chord or open shapes, whichever lands on time."
+      },
+      "tonesRootsPop": {
+        "title": "Roots on C – G – Am – F",
+        "note": "Find the root of every chord without leaving frets 0–5.",
+        "how": "Play the root on beat 1 of each chord, then any chord tone on the other beats. This is the map every later target builds on."
+      },
+      "tonesThirdsPop": {
+        "title": "3rds on C – G – Am – F",
+        "note": "Land on the 3rd of each chord (E, B, C, A).",
+        "how": "The 3rd says major or minor. Sing it before you play it; in this progression the 3rds move by small steps, so look for the nearest one."
+      },
+      "tonesThirdsBlues": {
+        "title": "3rds on A7 – D7 – A7 – E7",
+        "note": "Major 3rds over dominant chords, frets 4–9.",
+        "how": "C# over A7, F# over D7, G# over E7: playing them on beat 1 makes a blues line follow the band instead of one scale."
+      },
+      "tonesGuideIiVI": {
+        "title": "Guide tones on Dm7 – G7 – Cmaj7",
+        "note": "The 3rd and 7th of each chord in a ii–V–I, frets 2–7.",
+        "how": "Start on F (b3 of Dm7), it becomes the b7 of G7, then step down to E (3 of Cmaj7). The 7th of each chord falls by a half step into the next 3rd: that is the jazz sound."
       }
     }
   },
@@ -469,5 +613,61 @@
       "scoreTempo": "The score shows the written tempo, {{bpm}} BPM; playback and the backing track use your current practice tempo, {{tempo}} BPM."
     }
   },
-  "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1, Dexie Apache-2.0; React, Tonal, fflate and others MIT)"
+  "thirdPartyNotices": "Third-party notices (alphaTab MPL-2.0, Bravura font OFL-1.1, Dexie Apache-2.0; React, Tonal, fflate and others MIT)",
+  "harmony": {
+    "eyebrow": "Chord changes & basic harmony",
+    "title": "Change on time, aim for chord tones",
+    "intro": "Short loops to play on your guitar with the click: first switch shapes in time, then land on the root, 3rd or 7th of each chord. Start slow; tempo only goes up when every change is clean.",
+    "levelLabel": "Level",
+    "level": {
+      "1": "Level 1 · Open changes",
+      "2": "Level 2 · Faster & longer",
+      "3": "Level 3 · Chord tones"
+    },
+    "levelNote": {
+      "1": "Two to four open chords, four beats each. Keep strumming through the change, even if a string buzzes at first.",
+      "2": "Two beats per chord, a twelve-bar form, a barre shape and a borrowed chord.",
+      "3": "Single notes: find the target tone of each chord inside one hand position before the change arrives."
+    },
+    "chart": "Chord chart",
+    "countIn": "Count-in",
+    "changeNow": "Change on the next beat",
+    "stopped": "Stopped — press Start, count in for one bar, then play.",
+    "beatStatus": "Beat {{beat}} of {{beats}} on this chord",
+    "start": "Start with click",
+    "stop": "Stop",
+    "bpm": "Tempo {{bpm}} BPM",
+    "audioError": "Audio could not start in this browser. You can still read the chart and shapes.",
+    "stoppedInBackground": "The click stopped because the page went to the background.",
+    "howTitle": "How to practise",
+    "changeTip": "Look at the next shape during the last beat, lift all fingers together and land them as one. A slightly late change in time is better than a perfect one that stops the beat.",
+    "tonesTip": "Play one note per beat. On beat 1 of every chord, land on a highlighted target; on the other beats walk to the next target. Labels show the degree (R, 3, b7…); roots are only reference points.",
+    "shapesTitle": "Now and next shape",
+    "role": {
+      "now": "Now",
+      "next": "Next"
+    },
+    "common": "Shared notes you can keep in mind: {{notes}}",
+    "noCommon": "No shared notes — move the whole hand.",
+    "tonesTitle": "Targets on {{symbol}}",
+    "toneBoard": "Target tones of {{symbol}} between frets {{from}} and {{to}}",
+    "target": {
+      "root": "Aim for the root: {{notes}}",
+      "third": "Aim for the 3rd: {{notes}}",
+      "seventh": "Aim for the 7th: {{notes}}",
+      "guide": "Aim for the guide tones (3rd and 7th): {{notes}}"
+    },
+    "noTarget": "This chord has no such tone; play its root.",
+    "toneLegend": "Labelled with the degree; R marks roots for orientation.",
+    "progressTitle": "Your tempo",
+    "best": "Best clean tempo you reported: {{bpm}} BPM",
+    "noBest": "No clean run reported yet.",
+    "bestShort": "best {{bpm}}",
+    "markClean": "I played every change cleanly at {{bpm}} BPM",
+    "toJam": "Play over a band in Jam",
+    "saved": "Saved on this device.",
+    "notSaved": "Could not save (browser storage is blocked or full). You can keep practising.",
+    "storageError": "Saved drill progress could not be read or written on this device. Practice still works; progress may not be kept.",
+    "selfReport": "Self-reported: the app does not listen or score these drills. Only press it when you really played every change in time."
+  }
 }

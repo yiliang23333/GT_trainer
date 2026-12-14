@@ -92,6 +92,7 @@ const MINOR_SCALES: readonly ScaleId[] = ['naturalMinor', 'minorPentatonic', 'bl
 const STYLE_GROOVE: Record<Style, { groove: GrooveId; comp: CompStyle }> = {
   blues: { groove: 'shuffle', comp: 'strum' },
   rock: { groove: 'rock', comp: 'power' },
+  pop: { groove: 'pop', comp: 'arpeggio' },
   jazz: { groove: 'swing', comp: 'arpeggio' },
   funk: { groove: 'funk', comp: 'strum' },
   metal: { groove: 'gallop', comp: 'power' }
@@ -109,6 +110,24 @@ export function jamFromPhrase(phrase: PhraseDef): JamConfig {
     groove, comp, voicing: 'asWritten', bpm: clampJamBpm(phrase.bpm),
     scale: { root: phrase.root, id: phrase.scale }, altScales: []
   };
+}
+
+/**
+ * Backing for a plain chord chart (e.g. a harmony drill or a `#/jam?tonic=&mode=&bars=` link):
+ * the style picks groove/comp, the mode picks a safe pentatonic with the full scale as an alternative.
+ * Throws ContentError when the chart does not resolve.
+ */
+export function jamFromChart(tonic: string, mode: string, bars: readonly string[], style: string, bpm: number): JamConfig {
+  if (!(STYLES as readonly string[]).includes(style)) throw new ContentError(`chart: unknown style ${style}`);
+  const { groove, comp } = STYLE_GROOVE[style as Style];
+  const major = mode === 'major';
+  const config = validateJamConfig({
+    tonic, mode, groove, comp, voicing: 'asWritten', bpm: Number.isFinite(bpm) ? clampJamBpm(Math.round(bpm)) : NaN,
+    scale: { root: tonic, id: major ? 'majorPentatonic' : 'minorPentatonic' },
+    altScales: [{ root: tonic, id: major ? 'major' : 'naturalMinor' }]
+  }, 'chart', [...bars]);
+  if (config.bars.length === 0) throw new ContentError('chart: needs at least one chord');
+  return config;
 }
 
 export const HARMONY_SECTIONS = ['verse', 'form', 'cadence', 'bass', 'vamp', 'sequences', 'cadences', 'opening'] as const;

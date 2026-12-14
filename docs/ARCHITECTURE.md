@@ -91,6 +91,19 @@ StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独�
 
 **内置 CC 练习曲**（[ADR-0005](decisions/ADR-0005-builtin-cc-stems.md)）：目录 `src/content/builtinStems.json`（经 `builtinStems.ts` 校验：只允许 CC BY/BY-SA/BY-NC/BY-NC-SA，署名字段齐全，文件与大小一致）；音频在 `public/stems/<id>/`（含 `ATTRIBUTION.txt`），Workbox 不预缓存。点击 → 逐轨 `fetch` 显示进度（可中止/重试）→ 解码 → 存入同一 `songs`/`songFiles` 表（`SongMeta.builtinId`）→ 打开并预填角色/静音吉他/BPM/调/估计的起点与和弦谱。切歌前 `closeCurrent()` 停止并清空播放器缓冲；React 状态只存时长与字节数，不持有 AudioBuffer，保证旧歌 PCM 在新歌解码前可回收。
 
+### Amp 效果链 / Amp FX chain（本地候选，见 [ADR-0006](decisions/ADR-0006-amp-fx-chain.md)）
+
+```text
+输入增益 ┬→ 干声检测（pitchy/和弦/起音，不经效果）
+         └→ AmpChain: comp* → pedal(OD/Dist)* → HPF → drive(tanh 4x) → EQ 低/中/高 → cab LPF → level → delay+ → reverb+ → 监听/录音 → master(总音量)
+```
+
+`*` 串联级在效果与直通间等功率交叉淡入；`+` send 级只改湿声增益。纯参数映射/校验/迁移在 `src/audio/fx.ts`，预设在 `ampPresets.ts`，存储在 `storage/audioSettings.ts`（旧存档缺失的效果解析为关闭）。
+
+### 和声练习 / Harmony drills（本地候选）
+
+`src/theory/harmony.ts`（纯函数：拍→当前/下一和弦、根音/三音/七音/导音目标、指板位置、最易按法、共同音）；内容 `src/content/harmony.json` 经 `harmony.ts` 严格校验；`src/ui/HarmonyView.tsx` 复用 `useMetronome`（经总音量、切后台停止）与 Jam 的 `jamChords`；`jamFromChart` 让 `#/jam?tonic=&mode=&bars=&style=&bpm=` 深链接打开同一和弦谱的伴奏（解析失败回退首个预设）。自报进度存 localStorage `gt-trainer.harmony.v1`，不碰 Dexie。
+
 ### Studio 信号链 / Studio graph（Phase 3 最小子集，已发布）
 
 `#/studio` 使用自己的 `StudioEngine`（`src/audio/studio.ts`），在用户点击内同步创建一个 AudioContext，与练习麦克风、节拍器、模块合成器互不共享；指板页的判分仍只用自己的干声输入。

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "harmonyDrillSet",
+  "provenance": {
+    "type": "original",
+    "author": "GT Trainer project",
+    "note": "Generic chord changes and chord-tone exercises written for this app; no song charts."
+  },
+  "drills": [
+    { "id": "change-em-g", "key": "changeEmG", "level": 1, "kind": "change", "style": "pop", "tonic": "G", "mode": "major", "bars": ["vi", "I"], "beatsPerChord": 4, "bpm": 60 },
+    { "id": "change-c-g", "key": "changeCG", "level": 1, "kind": "change", "style": "pop", "tonic": "C", "mode": "major", "bars": ["I", "V"], "beatsPerChord": 4, "bpm": 60 },
+    { "id": "change-a-d-e", "key": "changeADE", "level": 1, "kind": "change", "style": "rock", "tonic": "A", "mode": "major", "bars": ["I", "IV", "V", "I"], "beatsPerChord": 4, "bpm": 60 },
+    { "id": "change-am-dm-e", "key": "changeAmDmE", "level": 1, "kind": "change", "style": "rock", "tonic": "A", "mode": "minor", "bars": ["i", "iv", "V", "i"], "beatsPerChord": 4, "bpm": 60 },
+    { "id": "change-pop-axis-half", "key": "changePopAxisHalf", "level": 2, "kind": "change", "style": "pop", "tonic": "G", "mode": "major", "bars": ["I", "V", "vi", "IV"], "beatsPerChord": 2, "bpm": 66 },
+    { "id": "change-twelve-bar-a", "key": "changeTwelveBarA", "level": 2, "kind": "change", "style": "blues", "tonic": "A", "mode": "major", "bars": ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"], "beatsPerChord": 4, "bpm": 72 },
+    { "id": "change-barre-f", "key": "changeBarreF", "level": 2, "kind": "change", "style": "rock", "tonic": "F", "mode": "major", "bars": ["I", "IV", "V", "I"], "beatsPerChord": 4, "bpm": 56 },
+    { "id": "change-mixo-rock", "key": "changeMixoRock", "level": 2, "kind": "change", "style": "rock", "tonic": "D", "mode": "major", "bars": ["I", "bVII", "IV", "I"], "beatsPerChord": 4, "bpm": 80 },
+    { "id": "tones-roots-pop", "key": "tonesRootsPop", "level": 3, "kind": "tones", "style": "pop", "tonic": "C", "mode": "major", "bars": ["I", "V", "vi", "IV"], "beatsPerChord": 4, "bpm": 60, "target": "root", "window": [0, 5] },
+    { "id": "tones-thirds-pop", "key": "tonesThirdsPop", "level": 3, "kind": "tones", "style": "pop", "tonic": "C", "mode": "major", "bars": ["I", "V", "vi", "IV"], "beatsPerChord": 4, "bpm": 60, "target": "third", "window": [0, 5] },
+    { "id": "tones-thirds-blues", "key": "tonesThirdsBlues", "level": 3, "kind": "tones", "style": "blues", "tonic": "A", "mode": "major", "bars": ["I7", "IV7", "I7", "V7"], "beatsPerChord": 4, "bpm": 66, "target": "third", "window": [4, 9] },
+    { "id": "tones-guide-ii-v-i", "key": "tonesGuideIiVI", "level": 3, "kind": "tones", "style": "jazz", "tonic": "C", "mode": "major", "bars": ["ii7", "V7", "Imaj7", "Imaj7"], "beatsPerChord": 4, "bpm": 60, "target": "guide", "window": [2, 7] }
+  ]
+}

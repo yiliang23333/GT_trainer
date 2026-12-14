@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { studioHasUnsaved } from './studioGuard';
 import './modules.css';
 
-export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'ear', 'phrases', 'jam', 'studio', 'songs'] as const;
+export const VIEWS = ['today', 'fretboard', 'scales', 'chords', 'keys', 'harmony', 'ear', 'phrases', 'jam', 'studio', 'songs'] as const;
 export type View = typeof VIEWS[number];
 
 const parse = (hash: string): View => {
@@ -58,7 +58,7 @@ export function useHashView(): [View, (view: View) => void] {
 /** Visual grouping only; every view in VIEWS appears exactly once and Today stays first. */
 export const NAV_GROUPS: readonly { id: 'practice' | 'learn' | 'record'; views: readonly View[] }[] = [
   { id: 'practice', views: ['today', 'fretboard', 'ear'] },
-  { id: 'learn', views: ['scales', 'chords', 'keys', 'phrases'] },
+  { id: 'learn', views: ['scales', 'chords', 'keys', 'harmony', 'phrases'] },
   { id: 'record', views: ['jam', 'studio', 'songs'] },
 ];
 

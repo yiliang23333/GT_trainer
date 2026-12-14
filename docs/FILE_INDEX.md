@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12-11（本地候选：全局音频栏/总音量/Amp 预设/调音保留、我的分轨与来源清单、内置 CC 练习曲、ADR-0003/0004/0005；未发布）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-12（本地候选未发布：Amp 效果链 fx.ts/ADR-0006、和声练习 #/harmony 及其内容/进度/测试）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **203 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **215 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -231,5 +231,17 @@
 | [src/content/builtinStems.json](../src/content/builtinStems.json) | 内置 CC 练习曲目录：署名/协议/原页面、风格/调/BPM、各轨文件/角色/默认静音/大小、分析估计的起点与和弦谱及来源说明 |
 | [src/content/builtinStems.test.ts](../src/content/builtinStems.test.ts) | 内置练习曲单测：协议白名单（拒绝 ND）、署名字段、磁盘文件大小、ATTRIBUTION 内容、和弦谱合法 |
 | [src/content/builtinStems.ts](../src/content/builtinStems.ts) | 内置练习曲类型与校验（只允许 CC BY/BY-SA/BY-NC/BY-NC-SA）、NC 判断、按 id 查找与总下载大小 |
+| [docs/decisions/ADR-0006-amp-fx-chain.md](decisions/ADR-0006-amp-fx-chain.md) | Amp 效果链决定：内置节点、固定顺序、交叉淡入启停、旧设置迁移为效果关闭、延迟未实测 |
+| [src/audio/fx.test.ts](../src/audio/fx.test.ts) | 效果链纯函数测试：压缩/踏板/延迟/混响参数映射、削波曲线有界、旧存档迁移 |
+| [src/audio/fx.ts](../src/audio/fx.ts) | 效果链纯描述：设置形状/范围/默认、逐字段校验迁移、参数映射与确定性混响脉冲 |
+| [src/content/harmony.json](../src/content/harmony.json) | 和声练习内容：3 级 12 个原创和弦转换与和弦音练习（provenance original） |
+| [src/content/harmony.test.ts](../src/content/harmony.test.ts) | 和声练习内容测试：按法/目标音可解析、中英文齐全、坏数据被拒、Jam 和弦谱深链接往返 |
+| [src/content/harmony.ts](../src/content/harmony.ts) | 和声练习解析校验与 Jam 和弦谱深链接（jamFromDrill / jamChartHash） |
+| [src/storage/harmonyProgress.test.ts](../src/storage/harmonyProgress.test.ts) | 自报干净速度进度测试：取最高值、丢弃未知 ID、坏数据报错 |
+| [src/storage/harmonyProgress.ts](../src/storage/harmonyProgress.ts) | 和声练习自报进度（localStorage gt-trainer.harmony.v1）读写与校验 |
+| [src/theory/harmony.test.ts](../src/theory/harmony.test.ts) | 和声纯函数测试：拍位/下一和弦、根音/三音/导音目标、指板窗口、最易按法、共同音 |
+| [src/theory/harmony.ts](../src/theory/harmony.ts) | 和声练习纯函数：拍→当前/下一和弦、和弦音目标与指板位置、最易按法、共同音 |
+| [src/ui/HarmonyView.tsx](../src/ui/HarmonyView.tsx) | #/harmony 页：级别/练习列表、节拍器跟和弦、按法与目标音指板、自报进度、打开 Jam |
+| [tests/harmony.spec.ts](../tests/harmony.spec.ts) | 和声练习 E2E：预备拍后和弦推进、离页停声、自报进度刷新保留、练习→Jam、Pop 乐句 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

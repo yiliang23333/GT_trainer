@@ -25,9 +25,11 @@
       "jam": "伴奏",
       "studio": "录音室",
       "songs": "分轨",
-      "today": "今日"
+      "today": "今日",
+      "harmony": "换和弦"
     },
-    "today": "今日"
+    "today": "今日",
+    "harmony": "换和弦与和声"
   },
   "common": {
     "root": "根音",
@@ -109,6 +111,10 @@
       "metal": {
         "name": "Metal",
         "note": "自然小调打底；Phrygian 的 b2 带来压迫感，和声小调的大七度给出古典/新古典色彩。"
+      },
+      "pop": {
+        "name": "流行",
+        "note": "在 I–V–vi–IV 等进行上，用和弦音写旋律。大调音阶和大调五声负责旋律，分解和弦填充空间。"
       }
     },
     "chordTypes": {
@@ -168,6 +174,22 @@
       "minorVamp": {
         "name": "i7–IV7 律动",
         "note": "多利亚放克律动：小调主和弦上的大 IV7 就是多利亚色彩。节奏要紧。"
+      },
+      "threeChord": {
+        "name": "I–IV–V–IV",
+        "note": "三和弦摇滚：摇滚、蓝调、流行的骨架。在第 1 拍换和弦，扫弦不中断。"
+      },
+      "popMinorStart": {
+        "name": "vi–IV–I–V",
+        "note": "和 I–V–vi–IV 是同样四个和弦，只是从 vi 开始，听起来更暗。适合体会起始和弦如何改变情绪。"
+      },
+      "balladClimb": {
+        "name": "I–iii–IV–V",
+        "note": "iii 与 I 有两个共同音，第一次换和弦很顺；IV–V 再一路推回 I。常见的抒情走法。"
+      },
+      "mixoRock": {
+        "name": "I–♭VII–IV–I",
+        "note": "从混合利底亚借来 ♭VII（比主音低一个全音），是经典摇滚常见的声音，不在纯大调内。"
       }
     },
     "phrases": {
@@ -234,6 +256,30 @@
       "metalEPhrygianLead": {
         "title": "移动力量和弦上的 ♭2 主奏",
         "note": "在 E5–F5–G5–F5 上的简单主奏线，瞄准每个和弦的根音或五音，最后由 F 解决到 E。"
+      },
+      "bluesAThirdSlide": {
+        "title": "小三度到大三度",
+        "note": "从 C（♭3）开始，半音走到 C♯（A7 的三音），落在 A。♭3→3 的摩擦是属和弦上蓝调味道的核心。"
+      },
+      "bluesEBoogieRiff": {
+        "title": "E 调 Boogie 低音 riff",
+        "note": "低音弦 riff：空弦 E 与 B、C♯、D（5、6、♭7）交替。八分音符用 shuffle 律动，轻微闷音。"
+      },
+      "rockEOpenRiff": {
+        "title": "空弦 E 五声 riff",
+        "note": "以低音 E 空弦为基础、用 E 小调五声音阶写的两小节 riff。按弦音之间保持空弦均匀。"
+      },
+      "rockGMajorPentHook": {
+        "title": "G 大调五声乐句",
+        "note": "用 G 大调五声（G A B D E）写的明亮乡村摇滚风格乐句，最后回到 G 空弦。"
+      },
+      "popCChordToneMelody": {
+        "title": "C–G–Am–F 和弦音旋律",
+        "note": "每小节从当前和弦的和弦音开始，最多一个经过音，所以旋律贴合 I–V–vi–IV。"
+      },
+      "popGArpeggioPattern": {
+        "title": "G–Em–C–D 分解和弦",
+        "note": "每个和弦按住，逐弦往外再往回拨，让音彼此延续。"
       }
     },
     "lessons": {
@@ -332,6 +378,104 @@
         "why": "E 弗里几亚的 ♭2 是 F；E5 与 F5 都来自这个音阶，带来暗色金属感。",
         "slow": "先在慢练速度下只用一个音练 gallop，再加入 F。",
         "variation": "某一小节把 F 换成 G 或 A，比较色彩。"
+      },
+      "bluesAThirdSlide": {
+        "goal": "听到并弹出 ♭3→3 这个让蓝调又甜又苦的动作。",
+        "why": "A 蓝调音阶里有 C（♭3），而 A7 里是 C♯（3）。C→C♯ 化解了冲突；C♯ 特意标为音阶外音。",
+        "slow": "用慢速只练 C→C♯→A，直到半音干净，再加上其余音。真吉他上可以试着把 C 滑或推到 C♯。",
+        "variation": "在 12 小节蓝调里，把同样的动作用在 D7（F→F♯）和 E7（G→G♯）上。"
+      },
+      "bluesEBoogieRiff": {
+        "goal": "在低音弦上保持稳定的 boogie 型，shuffle 律动均匀。",
+        "why": "B、C♯、D 是 E 的 5、6、♭7 音，所以 riff 勾勒出 E7，空弦负责保持律动。",
+        "slow": "数出“1 和 2 和”。轻微闷音，空弦 E 与按弦音音量一致。",
+        "variation": "把同样的指型移到 A（A 弦空弦）和 B（A 弦 2 品），弹完整的 12 小节蓝调。"
+      },
+      "rockEOpenRiff": {
+        "goal": "对着空弦弹出紧凑、重复的 riff。",
+        "why": "所有按弦音（G、A、B、D）都在 E 小调五声里，叠在 E5 强力和弦上不冲突。",
+        "slow": "从 70 BPM 开始，空弦 E 闷音，按弦音加重。保持均匀后再提速。",
+        "variation": "保持节奏，用 E 小调五声里的两个音改写第 2 小节的结尾。"
+      },
+      "rockGMajorPentHook": {
+        "goal": "学一个听起来明亮而不是蓝调味的大调五声指型。",
+        "why": "G 大调五声没有 4 音和 7 音，每个音放在 G 上都安全，所以乐句开阔、明快。",
+        "slow": "先单独弹第一小节，再弹第二小节。最后的 G 空弦让它响满时值。",
+        "variation": "把同一想法移到 C（上移五品），听哪些音落在 C 的和弦音上。"
+      },
+      "popCChordToneMelody": {
+        "goal": "让每小节从和弦音开始，写出并弹出跟着和弦走的旋律。",
+        "why": "C、E、G 属于 C；D、B 属于 G；C、E、A 属于 Am；C、A、F 属于 F。经过音只出现在和弦音之间。",
+        "slow": "在 Jam 里循环这些和弦，每小节先唱出第一个音再弹。",
+        "variation": "保留每小节第一个音，改写其余音。检查每小节是否仍从和弦音开始。"
+      },
+      "popGArpeggioPattern": {
+        "goal": "右手稳定地把和弦指型弹成分解和弦。",
+        "why": "每个音都来自当前和弦，所以不用旋律也能勾勒出 G–Em–C–D。",
+        "slow": "整个小节按住和弦。往细弦方向用下拨，回来用上拨。",
+        "variation": "在 G 调的 I–V–vi–IV（G–D–Em–C）上用同样的拨弦型。"
+      }
+    },
+    "harmony": {
+      "changeEmG": {
+        "title": "Em ↔ G",
+        "note": "G 大调中的 Em 和 G（vi → I）。",
+        "how": "Em 只需要两根手指按在 5、4 弦。一起抬起，先落 G 的低音弦部分，来不及时最后再补高音弦的音。每个和弦下扫四次。"
+      },
+      "changeCG": {
+        "title": "C ↔ G",
+        "note": "C 调里最常用的两个开放和弦（I → V）。",
+        "how": "无名指走得最远，先动它。G 的两种指法都试一下，留下落得更快的那种。"
+      },
+      "changeADE": {
+        "title": "A – D – E – A",
+        "note": "A 调的 I – IV – V – I，无数摇滚和布鲁斯的基础。",
+        "how": "先只扫根音所在一侧（A 在 5 弦、D 在 4 弦、E 在 6 弦），手能不看就找到位置后再加完整把型。"
+      },
+      "changeAmDmE": {
+        "title": "Am – Dm – E – Am",
+        "note": "小调里用大三和弦 V（E），和声小调的色彩。",
+        "how": "Am 和 E 是同一个指型挪一根弦：意识到这一点，换和弦就是一个动作。听 E 里的 G# 怎样拉回 A。"
+      },
+      "changePopAxisHalf": {
+        "title": "G – D – Em – C，每个两拍",
+        "note": "I – V – vi – IV，每两拍换一次。",
+        "how": "先按第 1 级的方式每个和弦四拍练熟，再来这里。即使左手晚了，右手也要继续扫。"
+      },
+      "changeTwelveBarA": {
+        "title": "A 调十二小节布鲁斯",
+        "note": "十二小节里的 A7 – D7 – E7。",
+        "how": "把小节数念出来。进入第 5、9、10、12 小节时最容易错过，提前一小节看向它们。"
+      },
+      "changeBarreF": {
+        "title": "F – Bb – C – F（横按）",
+        "note": "F 调横按的 I – IV – V – I：根音在 6 弦，再到 5 弦。",
+        "how": "用食指侧面按，只用必要的力气。横按有杂音时先只弹 4–6 弦，之后再练完整把型。"
+      },
+      "changeMixoRock": {
+        "title": "D – C – G – D",
+        "note": "D 调的 I – bVII – IV – I：借用的 bVII 带来经典摇滚味道。",
+        "how": "C 比 D 低一个全音：听它怎样避开导音。强力和弦或开放和弦都可以，哪个能按时落下就用哪个。"
+      },
+      "tonesRootsPop": {
+        "title": "C – G – Am – F 的根音",
+        "note": "不离开 0–5 品，找到每个和弦的根音。",
+        "how": "每个和弦第 1 拍弹根音，其余拍子弹任意和弦音。这是之后所有目标音的地图。"
+      },
+      "tonesThirdsPop": {
+        "title": "C – G – Am – F 的三音",
+        "note": "落到每个和弦的三音（E、B、C、A）。",
+        "how": "三音决定大还是小。先唱再弹；这个进行里三音都是小步移动，找最近的那个。"
+      },
+      "tonesThirdsBlues": {
+        "title": "A7 – D7 – A7 – E7 的三音",
+        "note": "属七和弦上的大三度，4–9 品。",
+        "how": "A7 上的 C#、D7 上的 F#、E7 上的 G#：在第 1 拍弹它们，布鲁斯旋律就会跟着乐队走，而不是只套一个音阶。"
+      },
+      "tonesGuideIiVI": {
+        "title": "Dm7 – G7 – Cmaj7 的引导音",
+        "note": "ii–V–I 中每个和弦的三音和七音，2–7 品。",
+        "how": "从 F（Dm7 的 b3）开始，它变成 G7 的 b7，再下行到 E（Cmaj7 的 3）。每个和弦的七音半音下行进入下一个和弦的三音：这就是爵士的声音。"
       }
     }
   },
@@ -469,5 +613,61 @@
       "scoreTempo": "谱面标注的是原谱速度 {{bpm}} BPM；播放和伴奏使用当前练习速度 {{tempo}} BPM。"
     }
   },
-  "thirdPartyNotices": "第三方组件许可（alphaTab MPL-2.0、Bravura 字体 OFL-1.1、Dexie Apache-2.0，React、Tonal、fflate 等 MIT）"
+  "thirdPartyNotices": "第三方组件许可（alphaTab MPL-2.0、Bravura 字体 OFL-1.1、Dexie Apache-2.0，React、Tonal、fflate 等 MIT）",
+  "harmony": {
+    "eyebrow": "换和弦与基础和声",
+    "title": "跟拍换和弦，瞄准和弦音",
+    "intro": "跟着节拍器在吉他上弹的短循环：先做到按时换把型，再在每个和弦上落到根音、三音或七音。先慢练，只有每次换和弦都干净时才提速。",
+    "levelLabel": "难度",
+    "level": {
+      "1": "第 1 级 · 开放和弦转换",
+      "2": "第 2 级 · 更快更长",
+      "3": "第 3 级 · 和弦音"
+    },
+    "levelNote": {
+      "1": "2–4 个开放和弦，每个 4 拍。换和弦时右手继续扫，刚开始有杂音也没关系。",
+      "2": "每个和弦 2 拍、十二小节、横按把位和借用和弦。",
+      "3": "弹单音：在和弦到来前，在同一把位里找到该和弦的目标音。"
+    },
+    "chart": "和弦谱",
+    "countIn": "预备拍",
+    "changeNow": "下一拍换和弦",
+    "stopped": "已停止 — 点开始，先数一小节预备拍再弹。",
+    "beatStatus": "本和弦第 {{beat}} / {{beats}} 拍",
+    "start": "开始（带节拍器）",
+    "stop": "停止",
+    "bpm": "速度 {{bpm}} BPM",
+    "audioError": "此浏览器无法启动音频。仍可查看和弦谱与按法。",
+    "stoppedInBackground": "页面进入后台，节拍器已停止。",
+    "howTitle": "怎么练",
+    "changeTip": "在最后一拍看向下一个把型，手指一起抬起、一起落下。按时但稍不完美的换和弦，好过完美但断了节奏的换和弦。",
+    "tonesTip": "每拍弹一个音。每个和弦的第 1 拍落到高亮的目标音，其余拍子走向下一个目标。标签是级数（R、3、b7…），R 只用于定位。",
+    "shapesTitle": "当前与下一个把型",
+    "role": {
+      "now": "当前",
+      "next": "下一个"
+    },
+    "common": "两个和弦的共同音：{{notes}}",
+    "noCommon": "没有共同音 — 整只手移动。",
+    "tonesTitle": "{{symbol}} 的目标音",
+    "toneBoard": "{{symbol}} 在 {{from}}–{{to}} 品之间的目标音",
+    "target": {
+      "root": "瞄准根音：{{notes}}",
+      "third": "瞄准三音：{{notes}}",
+      "seventh": "瞄准七音：{{notes}}",
+      "guide": "瞄准引导音（三音和七音）：{{notes}}"
+    },
+    "noTarget": "这个和弦没有该音，弹根音即可。",
+    "toneLegend": "标签是级数；R 表示根音，仅供定位。",
+    "progressTitle": "你的速度",
+    "best": "你自报的最快干净速度：{{bpm}} BPM",
+    "noBest": "还没有自报过干净的一遍。",
+    "bestShort": "最快 {{bpm}}",
+    "markClean": "我在 {{bpm}} BPM 下每次换和弦都干净",
+    "toJam": "到 Jam 里跟乐队伴奏练",
+    "saved": "已保存在本机。",
+    "notSaved": "未能保存（浏览器存储被禁用或已满）。仍可继续练习。",
+    "storageError": "本机无法读取或写入换和弦练习进度。练习仍可进行，但进度可能不会保留。",
+    "selfReport": "自报：App 不会听或评判这些练习。只有真的每次都按时换好了再点。"
+  }
 }
