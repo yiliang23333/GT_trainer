@@ -1,10 +1,10 @@
 # 项目交接 / Handoff
 
-更新：2026-12-12（本地候选，**未推送/未部署**：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0；线上仍为 c2f2885/22cf88d，见 §0.G）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-14（已发布 1365eb5：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
-## 0. 最新一轮：Amp 效果链、和声练习与基础乐句（本地候选，未推送/未部署）
+## 0. 最新一轮：Amp 效果链、和声练习与基础乐句（已推送并部署）
 
-基线 `22cf88d`（已发布）。提交：`6b9ba90`（效果链）及其后的内容/和声提交（见 `git log`）。**未推送、未部署**，需用户新授权。决策：[ADR-0006](decisions/ADR-0006-amp-fx-chain.md)。
+基线 `22cf88d`（已发布）。提交：`6b9ba90`（效果链）及其后的内容/和声提交（见 `git log`）。**已发布**：`1365eb503ac6234464926d532333ff34fa6d1c8c` 于 2026-12-14 经用户授权自 `22cf88d` 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（无强推）；CI 三分支（runs 49248408200 / 49248407756 / 49248407703）与 Deploy GitHub Pages（run 49248407726）均 success；公网返回 200，index 脚本与本地构建内容一致（换行规范化后），含 `#/harmony` 与效果链。发布前全量 E2E 142 项中 141 通过，唯一失败为未改动的节拍器用例（`tools.spec.ts:26`，单独 `--repeat-each=4` 8/8 通过，判为并行时序偶发）。本说明为其后的纯文档提交。决策：[ADR-0006](decisions/ADR-0006-amp-fx-chain.md)。
 
 - **Amp 效果链**（`src/audio/fx.ts` 纯函数、`amp.ts` 的 `AmpChain`、`AmpControls`）：增益/音色、三段 EQ、压缩（sustain/level，自动补偿）、过载/失真踏板（gain/tone/level）、延迟（时间/反馈≤0.85/混合）、混响（衰减/混合，确定性脉冲），各自独立开关，面板“效果”分组简洁可折叠。预设 Clean/Blues/Crunch/Classic Rock/High Gain，微调显示“已修改”、可恢复、可保存整条链为自定义（≤8）。旧 `rock`/`heavy` 预设迁移到 Classic Rock/High Gain，`lead` 保留原值为“已修改”；旧存档缺失的效果解析为关闭，升级后听感不变。全局栏和录音室共用；音高检测仍是效果前干声；总音量仍在链后；输入权限/释放生命周期未改。
 - **和声练习 `#/harmony`**（`src/theory/harmony.ts`、`src/content/harmony.{json,ts}`、`src/ui/HarmonyView.tsx`、`src/storage/harmonyProgress.ts`）：3 级 12 个原创练习——L1 开放和弦转换（Em↔G、C↔G、A–D–E、Am–Dm–E），L2 两拍一换的 Pop 轴心、12 小节 A 布鲁斯、F 横按、混合利底亚摇滚，L3 根音/三音/ii–V–I 导音（指板窗口内标出目标音与根音，文字列出音名+级数，不只靠颜色）。节拍器预备一小节后显示当前/下一和弦、和弦谱高亮、最易按法与共同音；可一键打开同和弦谱的 Jam（`#/jam?tonic=&mode=&bars=&style=&bpm=`，解析失败回退首个预设）。进度为**自报**“干净速度”（取最高值）与当前练习，存 localStorage `gt-trainer.harmony.v1`，读写失败可见；不碰 Dexie 的 attempts/录音。

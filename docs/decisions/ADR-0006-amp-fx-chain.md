@@ -1,6 +1,6 @@
 # ADR-0006：Amp 效果链（内置 Web Audio 节点）/ Amp effects chain
 
-状态：已接受（本地候选，未发布）。关联：[ADR-0003 全局音频输入/输出](ADR-0003-global-audio-io.md)。
+状态：已接受（2026-12-14 已随 1365eb5 发布）。关联：[ADR-0003 全局音频输入/输出](ADR-0003-global-audio-io.md)。
 
 ## 背景 / Context
 
