@@ -13,8 +13,16 @@
       "mode": "major",
       "defaultTonic": "C",
       "beatsPerBar": 4,
-      "bars": ["I", "V", "vi", "IV"],
-      "styles": ["rock"]
+      "bars": [
+        "I",
+        "V",
+        "vi",
+        "IV"
+      ],
+      "styles": [
+        "rock",
+        "pop"
+      ]
     },
     {
       "id": "doo-wop",
@@ -23,8 +31,16 @@
       "mode": "major",
       "defaultTonic": "G",
       "beatsPerBar": 4,
-      "bars": ["I", "vi", "IV", "V"],
-      "styles": ["rock"]
+      "bars": [
+        "I",
+        "vi",
+        "IV",
+        "V"
+      ],
+      "styles": [
+        "rock",
+        "pop"
+      ]
     },
     {
       "id": "jazz-ii-v-i",
@@ -33,8 +49,15 @@
       "mode": "major",
       "defaultTonic": "C",
       "beatsPerBar": 4,
-      "bars": ["ii7", "V7", "Imaj7", "Imaj7"],
-      "styles": ["jazz"]
+      "bars": [
+        "ii7",
+        "V7",
+        "Imaj7",
+        "Imaj7"
+      ],
+      "styles": [
+        "jazz"
+      ]
     },
     {
       "id": "twelve-bar-blues",
@@ -43,8 +66,23 @@
       "mode": "major",
       "defaultTonic": "A",
       "beatsPerBar": 4,
-      "bars": ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"],
-      "styles": ["blues"],
+      "bars": [
+        "I7",
+        "I7",
+        "I7",
+        "I7",
+        "IV7",
+        "IV7",
+        "I7",
+        "I7",
+        "V7",
+        "IV7",
+        "I7",
+        "V7"
+      ],
+      "styles": [
+        "blues"
+      ],
       "nonDiatonic": true
     },
     {
@@ -54,8 +92,16 @@
       "mode": "minor",
       "defaultTonic": "A",
       "beatsPerBar": 4,
-      "bars": ["i", "bVII", "bVI", "V"],
-      "styles": ["rock", "metal"],
+      "bars": [
+        "i",
+        "bVII",
+        "bVI",
+        "V"
+      ],
+      "styles": [
+        "rock",
+        "metal"
+      ],
       "nonDiatonic": true
     },
     {
@@ -65,8 +111,88 @@
       "mode": "minor",
       "defaultTonic": "E",
       "beatsPerBar": 4,
-      "bars": ["i7", "i7", "IV7", "IV7"],
-      "styles": ["funk"],
+      "bars": [
+        "i7",
+        "i7",
+        "IV7",
+        "IV7"
+      ],
+      "styles": [
+        "funk"
+      ],
+      "nonDiatonic": true
+    },
+    {
+      "id": "rock-three-chord",
+      "nameKey": "content.progressions.threeChord.name",
+      "noteKey": "content.progressions.threeChord.note",
+      "mode": "major",
+      "defaultTonic": "A",
+      "beatsPerBar": 4,
+      "bars": [
+        "I",
+        "IV",
+        "V",
+        "IV"
+      ],
+      "styles": [
+        "rock",
+        "blues",
+        "pop"
+      ]
+    },
+    {
+      "id": "pop-minor-start",
+      "nameKey": "content.progressions.popMinorStart.name",
+      "noteKey": "content.progressions.popMinorStart.note",
+      "mode": "major",
+      "defaultTonic": "C",
+      "beatsPerBar": 4,
+      "bars": [
+        "vi",
+        "IV",
+        "I",
+        "V"
+      ],
+      "styles": [
+        "pop",
+        "rock"
+      ]
+    },
+    {
+      "id": "pop-ballad-climb",
+      "nameKey": "content.progressions.balladClimb.name",
+      "noteKey": "content.progressions.balladClimb.note",
+      "mode": "major",
+      "defaultTonic": "G",
+      "beatsPerBar": 4,
+      "bars": [
+        "I",
+        "iii",
+        "IV",
+        "V"
+      ],
+      "styles": [
+        "pop"
+      ]
+    },
+    {
+      "id": "mixolydian-rock",
+      "nameKey": "content.progressions.mixoRock.name",
+      "noteKey": "content.progressions.mixoRock.note",
+      "mode": "major",
+      "defaultTonic": "D",
+      "beatsPerBar": 4,
+      "bars": [
+        "I",
+        "bVII",
+        "IV",
+        "I"
+      ],
+      "styles": [
+        "rock",
+        "pop"
+      ],
       "nonDiatonic": true
     }
   ]

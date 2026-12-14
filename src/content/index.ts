@@ -7,7 +7,7 @@ import phrasesJson from './phrases.json';
 import progressionsJson from './progressions.json';
 import stylesJson from './styles.json';
 
-export const STYLES = ['blues', 'rock', 'jazz', 'funk', 'metal'] as const;
+export const STYLES = ['blues', 'rock', 'pop', 'jazz', 'funk', 'metal'] as const;
 export type Style = typeof STYLES[number];
 
 export interface StyleGuide {

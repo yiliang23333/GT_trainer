@@ -43,7 +43,7 @@ describe('bundled content and translations', () => {
       expect(zhKeys.has(guide.nameKey)).toBe(true);
       expect(zhKeys.has(guide.noteKey)).toBe(true);
     }
-    expect(styleGuides.map(guide => guide.style)).toEqual(['blues', 'rock', 'jazz', 'funk', 'metal']);
+    expect(styleGuides.map(guide => guide.style)).toEqual(['blues', 'rock', 'jazz', 'funk', 'metal', 'pop']);
   });
 
   it('rejects invalid style content instead of defaulting', () => {
@@ -65,7 +65,7 @@ describe('bundled content and translations', () => {
     expect(() => parseProgressions(bad)).toThrow(ContentError);
   });
   it('validates original phrases: every style covered, notes in scale, full bars', () => {
-    expect(new Set(phrases.map(item => item.style))).toEqual(new Set(['blues', 'rock', 'jazz', 'funk', 'metal']));
+    expect(new Set(phrases.map(item => item.style))).toEqual(new Set(['blues', 'rock', 'pop', 'jazz', 'funk', 'metal']));
     for (const item of phrases) expect(zhKeys.has(item.titleKey) && zhKeys.has(item.noteKey)).toBe(true);
     type Raw = { events: { fret?: number; beats: number; outside?: boolean }[] };
     const outside = structuredClone(phrasesJson) as { phrases: Raw[] };
@@ -80,8 +80,11 @@ describe('bundled content and translations', () => {
   });
   it('keeps Part 1 as it was and adds two distinct Part 2 lessons per style with full lesson text', () => {
     expect(phrases.filter(item => item.part === 1).map(item => item.id)).toEqual([
-      'blues-a-box-call', 'blues-e-open-turn', 'rock-a-pentatonic-run', 'jazz-ii-v-i-line', 'funk-e-dorian-sixteenths', 'metal-e-phrygian-gallop'
+      'blues-a-box-call', 'blues-e-open-turn', 'rock-a-pentatonic-run', 'jazz-ii-v-i-line', 'funk-e-dorian-sixteenths', 'metal-e-phrygian-gallop',
+      'blues-a-third-slide', 'blues-e-boogie-riff', 'rock-e-open-riff', 'rock-g-major-pentatonic-hook', 'pop-c-chord-tone-melody', 'pop-g-arpeggio-pattern'
     ]);
+    // Everyday vocabulary: at least two beginner-friendly Part 1 phrases each for blues, rock and pop.
+    for (const style of ['blues', 'rock', 'pop']) expect(phrases.filter(item => item.part === 1 && item.style === style && item.difficulty <= 2).length, style).toBeGreaterThanOrEqual(2);
     const part2 = phrases.filter(item => item.part === 2);
     for (const style of ['blues', 'rock', 'jazz', 'funk', 'metal']) expect(part2.filter(item => item.style === style)).toHaveLength(2);
     // Distinct material, not one line transposed: no two phrases share the same interval/rhythm shape.
