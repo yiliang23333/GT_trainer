@@ -185,13 +185,16 @@ export type ChordVerdict =
  * A wrong answer is only given when another chord clearly wins; low-scoring or close calls
  * are "uncertain" and not scored.
  */
-export function judgeChord(target: StrumChordId, chromaVector: readonly number[]): ChordVerdict {
+export function judgeChord(target: StrumChordId, chromaVector: readonly number[], strictTemplates = false): ChordVerdict {
   const ranked = CANDIDATES.map(item => ({ label: item.label, score: cosine(chromaVector, item.template) })).sort((a, b) => b.score - a.score);
   const best = ranked[0];
   const targetLabel = chordLabel(target);
   const targetScore = ranked.find(item => item.label === targetLabel)?.score ?? 0;
   const score = Math.round(targetScore * 100) / 100;
   if (!best || best.score < CHORD_MIN_SCORE) return { kind: 'uncertain', reason: 'unclear', best: best?.label ?? null, score };
+  if (strictTemplates && (!STRUM_CHORDS.some(item => item.id === best.label) || best.score - ranked[1]!.score < CHORD_MARGIN)) {
+    return { kind: 'uncertain', reason: 'ambiguous', best: best.label, score };
+  }
   if (best.label === targetLabel || targetScore >= best.score - CHORD_MARGIN / 3) return { kind: 'correct', score };
   if (best.score - targetScore >= CHORD_MARGIN) return { kind: 'wrong', heard: best.label, score: Math.round(best.score * 100) / 100 };
   return { kind: 'uncertain', reason: 'ambiguous', best: best.label, score };

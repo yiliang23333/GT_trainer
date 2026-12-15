@@ -668,6 +668,14 @@
     "saved": "Saved on this device.",
     "notSaved": "Could not save (browser storage is blocked or full). You can keep practising.",
     "storageError": "Saved drill progress could not be read or written on this device. Practice still works; progress may not be kept.",
-    "selfReport": "Self-reported: the app does not listen or score these drills. Only press it when you really played every change in time."
+    "selfReport": "Clean tempo is self-reported, independent of live scoring. Only mark it when every change was in time.",
+    "listen": "Live scoring (experimental)",
+    "listenHelp": "Start input and clicks, then play after four beats. Use headphones and mute before changes. Any octave for notes; only supported open chords for strums. Timing is estimated. Scores go to local stats. Disabling scoring leaves global input on.",
+    "wait": "Waiting for you to play. Silence is not scored.",
+    "unsupported": "{{chord}} is not supported. Not scored.",
+    "uncertain": "Unclear or ambiguous. Not scored.",
+    "hit": "Hit: {{heard}}",
+    "miss": "Miss: {{heard}}",
+    "score": "Hits this run: {{hits}} / {{total}}"
   }
 }

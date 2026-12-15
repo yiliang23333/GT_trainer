@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chromaFromSamples } from '../audio/chroma';
+import { chordTemplate, chromaFromSamples } from '../audio/chroma';
 import { findAttack } from '../audio/onset';
 import { midiToFrequency } from '../audio/pitch';
 import {
@@ -9,6 +9,16 @@ import {
 
 const RATE = 44100;
 const SIZE = 4096;
+
+it('strict harmony excludes unsupported, indistinct and tied strums from scoring', () => {
+  const c = chordTemplate([0, 4, 7]);
+  const am = chordTemplate([9, 0, 4]);
+  expect(judgeChord('C', c, true).kind).toBe('correct');
+  expect(judgeChord('C', am, true).kind).toBe('wrong');
+  expect(judgeChord('C', chordTemplate([5, 9, 0]), true).kind).toBe('uncertain');
+  expect(judgeChord('C', c.map((x, i) => x + am[i]!), true).kind).toBe('uncertain');
+  expect(judgeChord('C', Array(12).fill(0), true).kind).toBe('uncertain');
+});
 
 /** Plucked-string-like tone: decaying harmonics with deterministic phases. */
 function strings(midis: readonly number[], options: { harmonics?: number; noise?: number; seed?: number; start?: number } = {}): Float32Array {

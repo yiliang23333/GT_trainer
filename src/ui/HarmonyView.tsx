@@ -10,6 +10,8 @@ import { Fretboard, type BoardMark } from './Fretboard';
 import { Icon } from './Icon';
 import { hashQuery } from './Nav';
 import { useMetronome } from './useMetronome';
+import type { Mic } from './useMicrophone';
+import { HarmonyListener } from './HarmonyListener';
 import './jam.css';
 
 const KNOWN = new Set(harmonyDrills.map(drill => drill.id));
@@ -21,7 +23,7 @@ function startDrill(progress: HarmonyProgress): HarmonyDrill {
   return fromLink ?? harmonyDrills.find(drill => drill.id === progress.current) ?? harmonyDrills[0]!;
 }
 
-export function HarmonyView() {
+export function HarmonyView({ mic }: { mic: Mic }) {
   const { t } = useTranslation();
   const [{ progress, ok: loaded }] = useState(() => loadHarmonyProgress(KNOWN));
   const [saved, setSaved] = useState<HarmonyProgress>(progress);
@@ -120,6 +122,8 @@ export function HarmonyView() {
         </div>
         {metronome.error && <p className="callout" role="alert"><Icon name="alert" />{t('harmony.audioError')}</p>}
         {metronome.stoppedInBackground && <p className="hint" role="status">{t('harmony.stoppedInBackground')}</p>}
+        <HarmonyListener key={drill.id} mic={mic} meter={metronome} drill={drill} chord={now}
+          chords={chords} countIn={COUNT_IN} />
       </section>
 
       <section aria-labelledby="harmony-how">

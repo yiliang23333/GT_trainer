@@ -96,7 +96,8 @@
     "timing": "Play-along timing (estimate): early {{early}} · on {{on}} · late {{late}}",
     "kind": {
       "scale": "Scale",
-      "chord": "Chords"
+      "chord": "Chords",
+      "harmony": "Harmony"
     }
   },
   "play": {

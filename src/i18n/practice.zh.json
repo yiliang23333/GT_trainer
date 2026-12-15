@@ -96,7 +96,8 @@
     "timing": "听我练节奏（估算）：早 {{early}} · 在拍 {{on}} · 晚 {{late}}",
     "kind": {
       "scale": "音阶",
-      "chord": "和弦"
+      "chord": "和弦",
+      "harmony": "和声"
     }
   },
   "play": {

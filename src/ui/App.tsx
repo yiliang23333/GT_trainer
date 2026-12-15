@@ -284,7 +284,7 @@ export function App() {
       {view === 'today' ? <TodayView goal={goal} reachable={[...new Set(rangePositions(session.range).map(noteAt))]} onStart={startShort} onResume={resumeGoal} onOpen={openFromToday} />
       : view !== 'fretboard' ? <>
         {view === 'ear' && goal?.kind === 'ear' && goalBar}
-        <ModuleView view={view} onEarAnswer={goal?.kind === 'ear' ? (correct, note) => setGoal(current => current && recordGoal(current, { correct, note, reactionMs: null })) : undefined} />
+        <ModuleView view={view} mic={mic} onEarAnswer={goal?.kind === 'ear' ? (correct, note) => setGoal(current => current && recordGoal(current, { correct, note, reactionMs: null })) : undefined} />
       </> : <>
       {goal && (goal.kind === 'scale' ? showPlay : !showPlay && !showStats) && goalBar}
       {!showPlay && <div className="mode-switch" role="group" aria-label={t('mode.label')}>
@@ -400,7 +400,7 @@ export function App() {
       </>}
       </>}
       <footer>
-        <p data-testid="footer-note">{t(view === 'fretboard' || view === 'today' ? 'footer' : view === 'studio' ? 'footerStudio' : view === 'jam' ? 'footerJam' : view === 'songs' ? 'footerSongs' : 'footerTheory')}</p>
+        <p data-testid="footer-note">{t(view === 'fretboard' || view === 'today' || view === 'harmony' ? 'footer' : view === 'studio' ? 'footerStudio' : view === 'jam' ? 'footerJam' : view === 'songs' ? 'footerSongs' : 'footerTheory')}</p>
         <p><a href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('thirdPartyNotices')}</a></p>
         {offlineReady && <p role="status">{t('offlineReady')}</p>}
         {needRefresh && <div role="status"><p>{t('updateReady')}</p><button onClick={() => {

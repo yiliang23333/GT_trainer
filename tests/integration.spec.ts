@@ -67,6 +67,29 @@ const pluck = async (page: Page, midis: number[]) => { await page.evaluate(value
 const silence = async (page: Page) => { await page.evaluate(() => window.rig.silence()); };
 const liveTracks = (page: Page) => page.evaluate(() => window.rig.tracks.filter(track => track.readyState === 'live').length);
 
+test('harmony listens after count-in, follows changes and logs scored notes separately', async ({ page }) => {
+  await page.goto('./#/harmony?id=tones-thirds-pop');
+  await page.getByTestId('harmony-listen').check();
+  await page.getByRole('button', { name: '开启麦克风' }).click();
+  await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
+  await page.getByTestId('harmony-bpm').fill('90');
+  await page.getByTestId('harmony-toggle').click();
+  const verdict = page.getByTestId('harmony-verdict');
+  await expect(verdict).toContainText('E ·');
+  await pluck(page, [52]);
+  await expect(verdict).toContainText('命中：E');
+  await silence(page);
+  await expect(verdict).toContainText('B ·');
+  await pluck(page, [52]);
+  await expect(verdict).toContainText('未命中：E');
+  await expect(page.getByTestId('harmony-score')).toContainText('1 / 2');
+  await page.getByTestId('harmony-toggle').click();
+  await expect(page.getByTestId('harmony-best')).toContainText('还没有');
+  await page.goto('./#/fretboard');
+  await page.getByTestId('open-stats').click();
+  await expect(page.getByTestId('stats-runs')).toContainText('和声 · 2');
+});
+
 test('tuner → play-along → Studio record/loop → practice: devices released, sound stopped, stats kept', async ({ page }) => {
   test.setTimeout(60000);
   const footer = page.getByTestId('footer-note');

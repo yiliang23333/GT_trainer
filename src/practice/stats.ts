@@ -8,9 +8,9 @@ export interface Attempt {
   time: number;
   /** Note name as asked (fretboard / scale step) or the chord symbol for strummed chords. */
   note: string;
-  /** −1 for chords, which have no single expected pitch. */
+  /** −1 for chords and harmony targets without a fixed octave. */
   expectedMidi: number;
-  questionType: QuestionType | 'scale' | 'chord';
+  questionType: QuestionType | 'scale' | 'chord' | 'harmony';
   input: 'listen' | 'tap';
   timed: boolean;
   outcome: Outcome;
@@ -32,7 +32,7 @@ export interface Summary {
   notes: NoteStat[];
   timing: Record<Timing, number>;
 }
-export type RunKind = 'fretboard' | 'scale' | 'chord';
+export type RunKind = 'fretboard' | 'scale' | 'chord' | 'harmony';
 export interface RunSummary extends Summary { runId: string; startedAt: number; timed: boolean; kind: RunKind }
 
 function average(values: number[]): number | null {
@@ -83,7 +83,7 @@ export function summarizeRuns(attempts: readonly Attempt[]): RunSummary[] {
 }
 
 function runKind(type: Attempt['questionType'] | undefined): RunKind {
-  return type === 'scale' || type === 'chord' ? type : 'fretboard';
+  return type === 'scale' || type === 'chord' || type === 'harmony' ? type : 'fretboard';
 }
 
 /** Answers recorded since the session had `previousAnswered` answers, oldest first. */
