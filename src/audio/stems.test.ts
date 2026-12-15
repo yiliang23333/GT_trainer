@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StemStretch } from './stemPlayerStretch';
 import {
   barAt, barStart, chartAt, classifyStem, currentAndNext, drumHits, guitarAndBass, isAudioEntry,
   memoryVerdict, normalizeLoop, songSegments, songTimeAt, stemGains, tapTempo
@@ -96,5 +97,56 @@ describe('memory budget', () => {
     expect(memoryVerdict(117e6, true)).toBe('ok');
     expect(memoryVerdict(255e6, true)).toBe('tooLarge');
     expect(memoryVerdict(255e6, false)).toBe('ok');
+  });
+
+  describe('shared WSOLA timeline', () => {
+    it.each([[22050, 0.5], [48000, 0.75], [22050, 0.95]] as const)(
+      'keeps pitches and simultaneous attacks aligned across blocks at %i Hz, %f speed', (rate, speed) => {
+        const notes = [220, 440];
+        const attacks = [0.3, 1.01, 2.22, 3.6];
+        const inputs = notes.map(hz => {
+          const data = Float32Array.from({ length: 4 * rate }, (_, i) => 0.1 * Math.sin(2 * Math.PI * hz * i / rate));
+          for (const at of attacks) data[Math.round(rate * at)] = 1;
+          return data;
+        });
+        const stretch = new StemStretch(inputs, rate, speed, 0, 4 * rate);
+        const outputs = inputs.map(data => new Float32Array(Math.round(data.length / speed)));
+        for (let i = 0; i < outputs[0]!.length; i += stretch.blockSize) {
+          stretch.render(outputs.map(data => data.subarray(i, i + stretch.blockSize)));
+        }
+        const peaks = outputs.map((data, index) => {
+          let crossings = 0;
+          for (let i = 1; i < data.length; i++) if (data[i - 1]! < 0 && data[i]! >= 0) crossings++;
+          expect(Math.abs(crossings * rate / data.length - notes[index]!)).toBeLessThan(1);
+          return attacks.map(at => {
+            const center = Math.round(at * rate / speed);
+            const radius = Math.round(rate * 0.03);
+            const first = data.subarray(center - radius, center + radius).findIndex(value => value > 0.3);
+            expect(first).toBeGreaterThanOrEqual(0);
+            return first;
+          });
+        });
+        expect(peaks[0]).toEqual(peaks[1]);
+      }
+    );
+
+    it('never reads past B or before A and pads short stems instead of independently looping them', () => {
+      const input = new Float32Array(22050).fill(1);
+      input.fill(0, 1000, 15000);
+      const stretch = new StemStretch([input, input.subarray(0, 400)], 22050, 0.5, 1000, 15000);
+      const outputs = [new Float32Array(28000), new Float32Array(28000)];
+      stretch.render(outputs);
+      expect(outputs.every(track => track.every(sample => sample === 0))).toBe(true);
+    });
+
+    it('keeps a soloed note in tune even when the other stem cancels it in the guide', () => {
+      const rate = 22050;
+      const tone = Float32Array.from({ length: rate }, (_, i) => Math.sin(2 * Math.PI * 440 * i / rate));
+      const stretch = new StemStretch([tone, tone.map(sample => -sample)], rate, 0.5, 0, rate);
+      const solo = new Float32Array(rate * 2);
+      stretch.render([solo, new Float32Array(solo.length)]);
+      const crossings = solo.reduce((n, value, i) => n + Number(solo[i - 1]! < 0 && value >= 0), 0);
+      expect(Math.abs(crossings / 2 - 440)).toBeLessThan(1);
+    });
   });
 });

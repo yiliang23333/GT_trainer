@@ -51,7 +51,10 @@
     "loopClear": "Clear loop",
     "loopRange": "Loop {{a}} → {{b}}",
     "loopOff": "No loop",
-    "noStretch": "Slowing down isn't offered yet: simple speed changes in the browser shift the pitch, and pitch-preserving playback lets the tracks drift apart.",
+    "speed": "Practice speed (preserve pitch)",
+    "practiceBpm": "Practice at {{bpm}} BPM",
+    "stretchHint": "Pause to change speed. Progress and A–B use original song time. Tap along at practice speed. Slowing down may soften attacks or introduce warbling.",
+    "stretchFailed": "Synchronized slow playback couldn't be sustained. Paused and reset to 100%. Press play to continue at original speed.",
     "mixer": {
       "title": "Stem mixer",
       "muteGuitarBass": "Mute guitar & bass",
@@ -67,7 +70,7 @@
     "role": { "guitar": "Guitar", "bass": "Bass", "drums": "Drums", "vocals": "Vocals", "keys": "Keys", "other": "Other" },
     "timing": {
       "title": "Tempo & bars",
-      "bpm": "BPM",
+      "bpm": "Original BPM",
       "tap": "Tap tempo",
       "meter": "Meter",
       "offset": "Bar 1 starts at (s)",

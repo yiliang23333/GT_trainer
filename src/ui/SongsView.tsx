@@ -102,6 +102,8 @@ export function SongsView() {
   const [cursor, setCursor] = useState(0);
   const [loop, setLoop] = useState<LoopRange | null>(null);
   const [countIn, setCountIn] = useState(true);
+  const [speed, setSpeed] = useState(1);
+  const [stretchFailed, setStretchFailed] = useState(false);
   const [drums, setDrums] = useState(false);
   const [drumVolume, setDrumVolume] = useState(0.6);
   const [sourceForm, setSourceForm] = useState({ title: '', author: '', url: '', license: '', licenseUrl: '' });
@@ -131,6 +133,14 @@ export function SongsView() {
       contextRef.current = context;
       const player = new StemPlayer(context, outputNode(context));
       player.onEnded = () => { if (mounted.current) { setPlaying(false); setCursor(0); } };
+      player.onStretchFailed = at => {
+        if (!mounted.current) return;
+        setPlaying(false);
+        setCursor(at);
+        setSpeed(1);
+        taps.current = [];
+        setStretchFailed(true);
+      };
       playerRef.current = player;
     }
     return contextRef.current;
@@ -212,6 +222,9 @@ export function SongsView() {
     setCursor(0);
     setPosition(0);
     setLoop(null);
+    setSpeed(1);
+    setStretchFailed(false);
+    taps.current = [];
     setSingleMix(meta.stems.length === 1);
   }, [drums, drumVolume, ensureContext]);
 
@@ -383,17 +396,18 @@ export function SongsView() {
   };
 
   const playOptions = useCallback((from: number, range: LoopRange | null) => song && ({
-    from, loop: range, countInBeats: countIn ? song.beatsPerBar : 0,
+    from, speed, phone: isPhone(), loop: range, countInBeats: countIn ? song.beatsPerBar : 0,
     timing: { bpm: song.bpm, beatsPerBar: song.beatsPerBar, offset: song.offset }, chart: song.chart, repeat: song.repeat
-  }), [countIn, song]);
+  }), [countIn, song, speed]);
 
   const play = (from = cursor, range = loop) => {
     const context = ensureContext();
     const options = playOptions(from, range);
     if (!options || !loaded) return;
     void context.resume();
+    setStretchFailed(false);
     playerRef.current!.play(options);
-    setPlaying(true);
+    setPlaying(playerRef.current!.playing);
   };
 
   const stop = () => {
@@ -630,7 +644,20 @@ export function SongsView() {
               <button type="button" className="btn" data-testid="loop-clear" disabled={!loop} onClick={() => changeLoop(null)}>{t('songs.loopClear')}</button>
               <span data-testid="loop-range">{loop ? t('songs.loopRange', { a: formatSeconds(loop.a), b: formatSeconds(loop.b) }) : t('songs.loopOff')}</span>
             </div>
-            <p className="hint">{t('songs.noStretch')}</p>
+            <label>{t('songs.speed')}
+              <select data-testid="song-speed" value={speed} disabled={playing} onChange={event => {
+                taps.current = [];
+                setSpeed(Number(event.target.value));
+                setStretchFailed(false);
+              }}>
+                {Array.from({ length: 11 }, (_, i) => 100 - i * 5).map(percent => (
+                  <option key={percent} value={percent / 100}>{percent}%</option>
+                ))}
+              </select>
+            </label>
+            <span data-testid="song-practice-bpm"> {t('songs.practiceBpm', { bpm: Number((song.bpm * speed).toFixed(2)) })}</span>
+            <p className="hint">{t('songs.stretchHint')}</p>
+            {stretchFailed && <p role="alert" data-testid="song-speed-error">{t('songs.stretchFailed')}</p>}
           </section>
 
           <section className="panel" aria-labelledby="song-mixer-title">
@@ -674,7 +701,7 @@ export function SongsView() {
                   onChange={event => { const value = Number(event.target.value); if (value > 0) setSongField('bpm', clampSongBpm(value)); }} />
               </label>
               <button type="button" className="btn" data-testid="song-tap" onClick={() => {
-                taps.current = [...taps.current, performance.now()].slice(-12);
+                taps.current = [...taps.current, performance.now() * speed].slice(-12);
                 const bpm = tapTempo(taps.current);
                 if (bpm) setSongField('bpm', bpm);
               }}>{t('songs.timing.tap')}</button>

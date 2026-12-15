@@ -6,6 +6,8 @@ declare global {
     songProbe: {
       stems: { when: number; offset: number; duration: number }[];
       kicks: number[];
+      clicks: number[];
+      blocks: { when: number; duration: number; crossings: number }[];
       contexts: AudioContext[];
     };
   }
@@ -39,7 +41,7 @@ function ccMixterZip(): Buffer {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    window.songProbe = { stems: [], kicks: [], contexts: [] };
+    window.songProbe = { stems: [], kicks: [], clicks: [], contexts: [], blocks: [] };
     const Original = window.AudioContext;
     class Tracked extends Original {
       constructor(options?: AudioContextOptions) { super(options); window.songProbe.contexts.push(this); }
@@ -55,6 +57,7 @@ test.beforeEach(async ({ page }) => {
     OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
       // The synthesised kick is the only sine oscillator (clicks are square, the snare body is triangle).
       if (this.type === 'sine') window.songProbe.kicks.push(when ?? 0);
+      if (this.type === 'square') window.songProbe.clicks.push(when ?? 0);
       return oscStart.call(this, when);
     };
   });
@@ -166,6 +169,92 @@ test('starts every stem at the same instant and lines generated kicks up with th
   const kicks = probe.kicks.map(when => Math.round((when - start) * 1000));
   expect(kicks).toEqual([0, 1000]);
   expect(probe.contexts).toBe(1);
+});
+
+test('scheduled PCM lasts twice as long at half speed, with no track gaps or rate shift', async ({ page }) => {
+  await page.goto('./#/songs');
+  await page.getByTestId('songs-import').setInputFiles([220, 440].map(hz => ({
+    name: `tone-${hz}.wav`, mimeType: 'audio/wav', buffer: Buffer.from(wav(1.5, hz))
+  })));
+  await page.getByTestId('song-speed').selectOption('0.5');
+  await page.getByTestId('count-in').uncheck();
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    const previous = [0, 0];
+    AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0, duration?: number) {
+      if (this.buffer) {
+        const data = this.buffer.getChannelData(0);
+        const track = window.songProbe.blocks.length % 2;
+        let crossings = Number(previous[track]! < 0 && data[0]! >= 0);
+        for (let i = 1; i < data.length; i++) if (data[i - 1]! < 0 && data[i]! >= 0) crossings++;
+        previous[track] = data[data.length - 1]!;
+        if (this.playbackRate.value !== 1 || offset !== 0) throw new Error('Expected unpitched block');
+        window.songProbe.blocks.push({ when, duration: this.buffer.duration, crossings });
+      }
+      start.call(this, when, offset, duration);
+    };
+  });
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-stop')).toBeVisible();
+  await expect(page.getByTestId('song-play')).toBeVisible({ timeout: 7000 });
+  await expect(page.getByTestId('song-speed-error')).toHaveCount(0);
+  const blocks = await page.evaluate(() => window.songProbe.blocks);
+  const crossings = [0, 0];
+  let duration = 0;
+  for (let i = 0; i < blocks.length; i += 2) {
+    const a = blocks[i]!, b = blocks[i + 1]!;
+    expect(a.when).toBeCloseTo(blocks[0]!.when + duration, 6);
+    expect(a.when).toBe(b.when);
+    expect(a.duration).toBe(b.duration);
+    duration += a.duration;
+    crossings[0]! += a.crossings;
+    crossings[1]! += b.crossings;
+  }
+  expect(duration).toBeCloseTo(3, 3);
+  crossings.forEach((count, i) => expect(Math.abs(count / duration - (i + 1) * 220)).toBeLessThan(2));
+});
+
+test('half speed scales the count-in, loop, chart and kicks without editing the source BPM', async ({ page }) => {
+  await importZip(page);
+  await page.getByTestId('song-speed').selectOption('0.5');
+  await expect(page.getByTestId('song-practice-bpm')).toContainText('60 BPM');
+  await expect(page.getByTestId('song-bpm')).toHaveValue('120');
+  await page.getByTestId('song-meter').selectOption('2');
+  await page.getByTestId('chart-bar-0').selectOption('I');
+  await page.getByTestId('chart-bar-1').selectOption('IV');
+  await page.getByTestId('drums-toggle').check();
+  await page.getByTestId('song-seek').fill('0.5');
+  await page.getByTestId('loop-a').click();
+  await page.getByTestId('song-seek').fill('1.5');
+  await page.getByTestId('loop-b').click();
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-speed')).toBeDisabled();
+  await expect(page.getByTestId('song-position')).toContainText('预备拍');
+  await expect(page.getByTestId('song-bar')).toContainText('第 2 小节', { timeout: 5000 });
+  await expect.poll(() => page.evaluate(() => window.songProbe.kicks.length), { timeout: 7000 }).toBeGreaterThanOrEqual(2);
+  const { clicks, kicks } = await page.evaluate(() => ({ clicks: window.songProbe.clicks, kicks: window.songProbe.kicks }));
+  expect(clicks[1]! - clicks[0]!).toBeCloseTo(1, 4);
+  expect(kicks[0]! - clicks[0]!).toBeCloseTo(3, 4);
+  expect(kicks[1]! - kicks[0]!).toBeCloseTo(2, 4);
+  await page.getByTestId('song-stop').click();
+  await expect(page.getByTestId('song-speed')).toBeEnabled();
+});
+
+test('a failed slow block stops every stem and allows normal playback', async ({ page }) => {
+  await importZip(page);
+  await page.getByTestId('count-in').uncheck();
+  await page.getByTestId('song-speed').selectOption('0.75');
+  await page.evaluate(() => {
+    const ctx = window.songProbe.contexts.at(-1)!;
+    const create = ctx.createBuffer.bind(ctx);
+    ctx.createBuffer = () => { ctx.createBuffer = create; throw new RangeError('Out of memory'); };
+  });
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-speed-error')).toBeVisible();
+  await expect(page.getByTestId('song-speed')).toHaveValue('1');
+  await page.getByTestId('song-play').click();
+  await expect(page.getByTestId('song-stop')).toBeVisible();
+  expect(await page.evaluate(() => window.songProbe.stems.length)).toBe(6);
 });
 
 test('A–B loop, count-in and leaving the page release the audio', async ({ page }) => {

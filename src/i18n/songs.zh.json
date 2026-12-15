@@ -51,7 +51,10 @@
     "loopClear": "取消循环",
     "loopRange": "循环 {{a}} → {{b}}",
     "loopOff": "未设循环",
-    "noStretch": "暂不提供变速：浏览器里简单变速会改变音高，保持音高的方式又会让各轨不同步，所以先不做。",
+    "speed": "练习速度（保持音高）",
+    "practiceBpm": "练习 {{bpm}} BPM",
+    "stretchHint": "暂停后可调速度。进度和 A–B 按原曲时间显示；请跟练习速度点按测速。慢放可能使鼓点变模糊或产生颤音。",
+    "stretchFailed": "本机无法稳定同步慢放，已暂停并恢复 100%。请按播放以原速继续。",
     "mixer": {
       "title": "分轨混音",
       "muteGuitarBass": "静音吉他和贝斯",
@@ -67,7 +70,7 @@
     "role": { "guitar": "吉他", "bass": "贝斯", "drums": "鼓", "vocals": "人声", "keys": "键盘", "other": "其他" },
     "timing": {
       "title": "速度与小节",
-      "bpm": "BPM",
+      "bpm": "原曲 BPM",
       "tap": "跟拍点按测速",
       "meter": "拍号",
       "offset": "第 1 小节起点（秒）",
