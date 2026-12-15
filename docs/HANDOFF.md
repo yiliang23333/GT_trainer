@@ -1,6 +1,6 @@
 # 项目交接 / Handoff
 
-更新：2026-12-14（已发布 1365eb5：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0）。所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-14（已发布 1365eb5：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0）。新 AI 可先读单文件接手摘要 [AI_START_HERE](../AI_START_HERE.md)（2026-12-15 新增，随状态变化需同步）；所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
 
 ## 0. 最新一轮：Amp 效果链、和声练习与基础乐句（已推送并部署）
 

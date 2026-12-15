@@ -8,6 +8,7 @@
 
 ## 先读顺序 / Read First
 
+0. [AI_START_HERE.md](AI_START_HERE.md)：给新 AI 的单文件接手摘要（状态、命令、架构、约束、下一步），可直接发给 Claude/MiniMax Code/Codex；与本文件冲突时以本文件和代码为准。
 1. [AGENTS.md](AGENTS.md)：本文件，协作边界与约定。
 2. [docs/HANDOFF.md](docs/HANDOFF.md)：最新进度、阻塞与交接。
 3. [docs/ROADMAP.md](docs/ROADMAP.md)：本次工作的阶段、范围和验收。

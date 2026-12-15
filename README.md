@@ -61,6 +61,7 @@ Pages 子路径、manifest 和离线壳已在本地生产预览验证。`npm run
 
 | 文档 | 用途 |
 |---|---|
+| [AI_START_HERE](AI_START_HERE.md) | 给新 AI（Claude、MiniMax Code、Codex 等）的单文件接手说明：clone 后把它发给 AI 即可继续开发 |
 | [AGENTS](AGENTS.md) | 所有 AI 编码工具的入口，含 MiniMax Code |
 | [CLAUDE](CLAUDE.md) | 指向统一 AI 入口 |
 | [HANDOFF](docs/HANDOFF.md) | 当前进展、阻塞、下一步与换设备交接 |
