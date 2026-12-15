@@ -90,6 +90,24 @@ test('harmony listens after count-in, follows changes and logs scored notes sepa
   await expect(page.getByTestId('stats-runs')).toContainText('和声 · 2');
 });
 
+test('harmony skips unsupported changes and recognizes a fresh open C strum', async ({ page }) => {
+  await page.goto('./#/harmony?id=change-barre-f');
+  await page.getByTestId('harmony-listen').check();
+  await page.getByRole('button', { name: '开启麦克风' }).click();
+  await expect(page.getByTestId('mic-status')).toHaveText('麦克风已开启。');
+  await page.getByTestId('harmony-bpm').fill('100');
+  await page.getByTestId('harmony-toggle').click();
+  const verdict = page.getByTestId('harmony-verdict');
+  await expect(verdict).toContainText('F 暂不支持');
+  await pluck(page, [48, 52, 55, 60, 64]);
+  await expect(verdict).toContainText('Bb 暂不支持');
+  await silence(page);
+  await expect(verdict).toContainText('C ·');
+  await expect(page.getByTestId('harmony-score')).toContainText('0 / 0');
+  await pluck(page, [48, 52, 55, 60, 64]);
+  await expect(page.getByTestId('harmony-score')).toContainText('1 / 1');
+});
+
 test('tuner → play-along → Studio record/loop → practice: devices released, sound stopped, stats kept', async ({ page }) => {
   test.setTimeout(60000);
   const footer = page.getByTestId('footer-note');

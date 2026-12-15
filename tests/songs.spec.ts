@@ -1,5 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { zipSync } from 'fflate';
+import type { SongMeta } from '../src/storage/db';
+
+// Mixer and credit changes render optimistically. Reload only after IndexedDB committed the edit.
+function storedSong(page: Page) {
+  return page.evaluate(() => new Promise<SongMeta | undefined>((resolve, reject) => {
+    const request = indexedDB.open('gt-trainer');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const all = request.result.transaction('songs').objectStore('songs').getAll();
+      request.result.close();
+      all.onerror = () => reject(all.error);
+      all.onsuccess = () => resolve(all.result[0]);
+    };
+  }));
+}
 
 declare global {
   interface Window {
@@ -93,6 +108,7 @@ test('imports a ccMixter-style ZIP, ignores macOS junk, credits the source and m
   await expect(rows.nth(1)).toHaveAttribute('data-solo', 'true');
 
   // Settings persist with the song after a reload.
+  await expect.poll(async () => (await storedSong(page))?.stems[1]?.solo).toBe(true);
   await page.reload();
   await expect(page.getByTestId('song-item')).toHaveCount(1);
   await page.getByTestId('song-open').click();
@@ -125,14 +141,10 @@ test('answering "No" to a catalog suggestion keeps the files as my files, also a
   await page.getByTestId('source-suggest-no').click();
   await expect(page.getByTestId('source-suggest')).toHaveCount(0);
   await expect(page.getByTestId('song-own')).toBeVisible();
-  // The answer is written asynchronously; wait until IndexedDB has it before reloading.
-  await expect.poll(() => page.evaluate(() => new Promise(resolve => {
-    const request = indexedDB.open('gt-trainer');
-    request.onsuccess = () => {
-      const all = request.result.transaction('songs').objectStore('songs').getAll();
-      all.onsuccess = () => { request.result.close(); resolve((all.result as { sourceSuggestion?: string }[]).map(song => song.sourceSuggestion ?? 'none')); };
-    };
-  }))).toEqual(['none']);
+  await expect.poll(async () => {
+    const song = await storedSong(page);
+    return song && !song.sourceSuggestion;
+  }).toBe(true);
   await page.reload();
   await page.getByTestId('song-open').click();
   await expect(page.getByTestId('song-name')).toHaveText('Vocalist Sting Operation', { timeout: 20000 });
@@ -375,6 +387,7 @@ test('built-in CC song: downloads on tap with retry, starts with guitars muted, 
 
   // Offline: the saved copy opens without the network, and a second tap does not download again.
   const before = requests;
+  await expect.poll(async () => (await storedSong(page))?.stems[2]?.muted).toBe(false);
   await page.unroute('**/stems/admiralbob-chardonnay-2007/*.mp3');
   await page.route('**/stems/**', route => route.abort('internetdisconnected'));
   await page.reload();
