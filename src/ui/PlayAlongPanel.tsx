@@ -51,7 +51,7 @@ export function PlayAlongPanel({ mic, metronome, onBack, onTune, onScaleDone }: 
   const [chord, setChord] = useState<StrumChordId>('Em');
   const [chordFeedback, setChordFeedback] = useState<{ verdict: ChordFeedback; timing: TimingResult | null } | null>(null);
   const [chordScore, setChordScore] = useState({ correct: 0, wrong: 0 });
-  const [live, setLive] = useState<{ signal: Signal; quiet: boolean }>({ signal: 'silent', quiet: false });
+  const [live, setLive] = useState<{ signal: Signal; quiet: boolean; armed: boolean }>({ signal: 'silent', quiet: false, armed: false });
 
   const runId = useRef(newRunId());
   const state = useRef({ tab, progress, chord, rhythm, chordLocked: false });
@@ -133,7 +133,7 @@ export function PlayAlongPanel({ mic, metronome, onBack, onTune, onScaleDone }: 
       if (frame.rms >= 0.005) lastLoud = frame.time;
       if (frame.time - lastUi > 100) {
         lastUi = frame.time;
-        setLive({ signal, quiet: frame.time - lastLoud > NO_SOUND_MS });
+        setLive({ signal, quiet: frame.time - lastLoud > NO_SOUND_MS, armed: tracker.armed });
       }
     });
   }, [mic.subscribe, metronome.masked]);
@@ -190,7 +190,7 @@ export function PlayAlongPanel({ mic, metronome, onBack, onTune, onScaleDone }: 
 
       <section className="listen-panel" aria-label={t('listen.panelTitle')}>
         <MicPanel mic={mic} />
-        {running && <p className="live" data-testid="play-live" aria-live="polite">{live.quiet ? t('listen.signal.noSound') : t(`play.signal.${live.signal}`)}</p>}
+        {running && <p className="live" data-testid="play-live" data-ready={live.armed && live.signal === 'silent'} aria-live="polite">{live.quiet ? t('listen.signal.noSound') : t(`play.signal.${live.signal}`)}</p>}
         {!running && <p className="hint">{t('play.noMic')}</p>}
       </section>
 

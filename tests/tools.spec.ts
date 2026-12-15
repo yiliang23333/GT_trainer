@@ -34,11 +34,16 @@ test('metronome starts, flashes beats, and adjusts tempo by step and tap', async
   await expect(light).not.toHaveAttribute('data-beat', '0');
   const first = await light.getAttribute('data-beat');
   await expect(light).not.toHaveAttribute('data-beat', first!);
+  // Keep the audio/flash check on real time. Don't count Playwright dispatch latency as tap time.
+  const start = new Date();
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 5000));
   for (let tap = 0; tap < 4; tap++) {
-    await page.getByTestId('tap-tempo').click();
-    await page.waitForTimeout(500);
+    if (tap) await page.clock.fastForward(500);
+    await page.getByTestId('tap-tempo').dispatchEvent('click');
   }
-  await expect.poll(async () => Number((await page.getByTestId('bpm').textContent())!.replace(/\D/g, ''))).toBeGreaterThan(100);
+  await expect(page.getByTestId('bpm')).toHaveText('120 BPM');
+  await page.clock.resume();
   await page.getByTestId('metronome-toggle').click();
   await expect(page.getByTestId('metronome-toggle')).toHaveAttribute('aria-pressed', 'false');
 });

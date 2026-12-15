@@ -64,10 +64,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 const pluck = async (page: Page, midis: number[]) => { await page.evaluate(value => window.rig.pluck(value), midis); };
-const silence = async (page: Page) => { await page.evaluate(() => window.rig.silence()); await page.waitForTimeout(250); };
+const silence = async (page: Page) => { await page.evaluate(() => window.rig.silence()); };
 const liveTracks = (page: Page) => page.evaluate(() => window.rig.tracks.filter(track => track.readyState === 'live').length);
 
 test('tuner → play-along → Studio record/loop → practice: devices released, sound stopped, stats kept', async ({ page }) => {
+  test.setTimeout(60000);
   const footer = page.getByTestId('footer-note');
   await expect(footer).toContainText('监听模式只在本机分析干声');
 
@@ -85,6 +86,7 @@ test('tuner → play-along → Studio record/loop → practice: devices released
   await silence(page);
   const judged = page.locator('[data-testid="play-steps"] li.ok, [data-testid="play-steps"] li.bad');
   for (const [index, midi] of [45, 48, 50, 52, 55, 57, 55, 52, 50, 48, 45].entries()) {
+    await expect(page.getByTestId('play-live')).toHaveAttribute('data-ready', 'true');
     await pluck(page, [midi]);
     await expect(judged).toHaveCount(index + 1);
     await silence(page);
@@ -101,13 +103,16 @@ test('tuner → play-along → Studio record/loop → practice: devices released
   await expect.poll(() => liveTracks(page)).toBe(1);
   await pluck(page, [57, 64]);
   await page.getByRole('button', { name: '● 开始录音' }).click();
-  await page.waitForTimeout(800);
+  await expect(page.getByTestId('rec-elapsed')).toContainText(/0:0[1-9]\./);
+  await expect.poll(async () => Number(await page.getByTestId('studio-level').getAttribute('data-peak'))).toBeGreaterThan(-40);
   await page.getByRole('button', { name: '■ 停止' }).click();
   expect(Number(await page.getByTestId('take').getAttribute('data-peak'))).toBeGreaterThan(-40);
   await expect(page.getByTestId('take-save')).toHaveAttribute('data-state', 'saved');
   const state = page.getByTestId('loop-state');
   await page.getByRole('button', { name: '● 录循环' }).click();
-  await page.waitForTimeout(700);
+  await expect(state).toHaveAttribute('data-state', 'recording');
+  const loopStart = await page.evaluate(() => window.rig.contexts.at(-1)!.currentTime);
+  await expect.poll(() => page.evaluate(() => window.rig.contexts.at(-1)!.currentTime)).toBeGreaterThan(loopStart + 0.25);
   await page.getByRole('button', { name: '⟲ 闭合循环' }).click();
   await expect(state).toHaveAttribute('data-state', 'playing');
   const studioContexts = await page.evaluate(from => window.rig.contexts.slice(from).map(context => context.state), beforeStudio);
