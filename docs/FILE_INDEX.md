@@ -1,8 +1,8 @@
 # 文件索引 / File Index
 
-更新：2026-12-12（本地候选未发布：Amp 效果链 fx.ts/ADR-0006、和声练习 #/harmony 及其内容/进度/测试）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
+更新：2026-12-15（和声实时判分、本机备份、分轨变速）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **216 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **221 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -32,7 +32,7 @@
 | [AGENTS.md](../AGENTS.md) | 所有 AI 工具的阅读顺序、阶段边界、命令与协作约定 |
 | [CLAUDE.md](../CLAUDE.md) | 单行指向 AGENTS 的兼容入口 |
 | [.gitignore](../.gitignore) | Node/Vite、系统、编辑器和敏感/本地数据忽略规则 |
-| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | 推送 `yizu-degi-phase-one-fretboard` 时测试、构建并部署 GitHub Pages |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | 仅 main 推送或在 main 手动触发时测试、构建并部署 GitHub Pages |
 | [docs/VISION.md](VISION.md) | 产品定位、竞品差距假设与功能愿景 |
 | [docs/RESEARCH.md](RESEARCH.md) | 技术约束、外部参考、许可证与待核实项 |
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 已实现分层、AudioContext 协调、PWA 缓存策略与后续信号链 |
@@ -132,7 +132,7 @@
 | [public/icon-512.png](../public/icon-512.png) | 原创 512 px PWA/maskable 图标 |
 | [public/apple-touch-icon.png](../public/apple-touch-icon.png) | 原创 180 px Apple 主屏幕图标 |
 | [public/third-party-notices.txt](../public/third-party-notices.txt) | 构建中第三方组件许可说明：alphaTab MPL-2.0、Bravura OFL 1.1、Dexie Apache-2.0 全文，fflate/React/scheduler/i18next/react-i18next/html-parse-stringify/pitchy/fft.js/Tonal 的 MIT 声明；页脚链接 |
-| [.github/workflows/ci.yml](../.github/workflows/ci.yml) | 任意推送/PR：npm ci、FILE_INDEX 同步检查、单测与构建（不部署） |
+| [.github/workflows/ci.yml](../.github/workflows/ci.yml) | 推送/PR：索引、单测、构建、双 Chromium E2E 与失败 trace（不部署） |
 | [scripts/file-index.mjs](../scripts/file-index.mjs) | `docs:index` 重新生成本表与文件数（保留说明、新文件标 TODO）；`docs:check` 不同步或缺说明时失败 |
 | [scripts/file-index.test.ts](../scripts/file-index.test.ts) | 索引生成/检查纯函数测试 |
 | [src/audio/studio.ts](../src/audio/studio.ts) | Studio 音频引擎：输入/声道选择、电平、Amp/Drive 与旁通、监听、AudioWorklet 采集、回放与延迟估计 |
@@ -187,11 +187,11 @@
 | [src/ui/phrases.css](../src/ui/phrases.css) | 乐句页第一/第二部分切换、课程三步（听/慢练/应用）与进度样式 |
 | [docs/decisions/ADR-0003-global-audio-io.md](decisions/ADR-0003-global-audio-io.md) | 全局输入/总音量/Amp 预设/调音提示保留的决策与 iOS 限制 |
 | [docs/decisions/ADR-0004-user-imported-stems.md](decisions/ADR-0004-user-imported-stems.md) | 用户导入分轨：只用用户音频、不做浏览器 AI 分轨、内存策略、变速推迟 |
-| [src/audio/amp.ts](../src/audio/amp.ts) | Amp/Drive 监听链（高通→驱动→tanh 整形→低通→电平），录音室与全局输入共用 |
+| [src/audio/amp.ts](../src/audio/amp.ts) | 录音室和全局监听共用门、压缩、踏板、Amp、EQ、箱体、延迟与混响 |
 | [src/audio/ampPresets.test.ts](../src/audio/ampPresets.test.ts) | Amp 预设微调/已修改/恢复/自定义上限单测 |
 | [src/audio/ampPresets.ts](../src/audio/ampPresets.ts) | 5 个原创 Amp 预设与自定义预设纯函数 |
 | [src/audio/output.ts](../src/audio/output.ts) | 每个 AudioContext 的总音量 master 节点（持久、可静音、实时更新） |
-| [src/audio/stemPlayer.ts](../src/audio/stemPlayer.ts) | 分轨同步播放器：同一上下文同一时刻启动、A–B、预备拍、和弦谱鼓组 |
+| [src/audio/stemPlayer.ts](../src/audio/stemPlayer.ts) | 同步原速/保调慢放、A–B、预备拍、和弦谱鼓组与预算保护 |
 | [src/audio/stems.test.ts](../src/audio/stems.test.ts) | 分轨归类、增益、A–B、小节/鼓组对齐、tap tempo、内存预算单测 |
 | [src/audio/stems.ts](../src/audio/stems.ts) | 分轨纯函数：文件过滤与归类、静音/独奏增益、循环、小节时间、鼓组事件、内存估算 |
 | [src/content/stemSources.json](../src/content/stemSources.json) | 公开分轨来源清单（原站链接、作者、协议、来源页 BPM/调；不转存） |
@@ -244,5 +244,10 @@
 | [src/ui/HarmonyView.tsx](../src/ui/HarmonyView.tsx) | #/harmony 页：级别/练习列表、节拍器跟和弦、按法与目标音指板、自报进度、打开 Jam |
 | [tests/harmony.spec.ts](../tests/harmony.spec.ts) | 和声练习 E2E：预备拍后和弦推进、离页停声、自报进度刷新保留、练习→Jam、Pop 乐句 |
 | [AI_START_HERE.md](../AI_START_HERE.md) | 给新 AI 编码助手的单文件接手说明：产品、命令、架构、存储、约束、已知限制与下一步 |
+| [src/audio/stemPlayerStretch.ts](../src/audio/stemPlayerStretch.ts) | 多轨共享匹配位置的分块 WSOLA 保调慢放 |
+| [src/storage/backup.test.ts](../src/storage/backup.test.ts) | 完整备份往返、损坏、非法引用和版本回归 |
+| [src/storage/backup.ts](../src/storage/backup.ts) | 本机 ZIP 生成、摘要及数据校验、覆盖恢复与批量 WAV 下载 |
+| [src/ui/BackupPanel.tsx](../src/ui/BackupPanel.tsx) | 今日页备份、影响预览和恢复确认，以及录音库共用的下载组件 |
+| [src/ui/HarmonyListener.tsx](../src/ui/HarmonyListener.tsx) | 和声练习干声订阅、随拍切换判分目标与记录统计 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

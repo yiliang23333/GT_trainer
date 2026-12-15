@@ -1,6 +1,6 @@
 # 系统架构 / Architecture
 
-**Phase 1 理论模块已实现；音频输入、存储、部署仍计划中。** 当前层：
+**Web PWA：理论、音频、存储及 Pages 已实现。** 当前层：
 
 - `src/theory`：纯函数（无 DOM/React/音频）。`fretboard.ts`（找音 0–12 品）、`neck.ts`（0–24 品、根音列表、级数标签、频率）、`scales.ts`（14 种音阶、CAGED 窗口、3NPS）、`chords.ts`（音程、16 种和弦、按法搜索）、`keys.ts`（调内三/七和弦、罗马数字、进行解析、和弦→MIDI）、`tab.ts`（拍值、小节拆分、alphaTex 与纯文本 Tab、音符时间）。tonal 6.19.1 只在 theory 层内使用。
 - `src/content`：`styles.json`、`progressions.json`、`phrases.json` 与 `index.ts` 校验器；加载时校验失败直接抛 `ContentError`，不静默默认。
@@ -87,7 +87,7 @@ StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独�
 全部 start(同一 when, 同一 offset)；A–B 循环用各轨自身 loopStart/loopEnd，鼓组按同一时钟分段排程；预备拍在 when 之前
 ```
 
-`src/audio/stems.ts` 为纯函数（归类、增益、A–B、小节时间、鼓组事件、tap tempo、内存估算）。离开 `#/songs`、卸载、`pagehide` 关闭上下文；切后台停止播放。不变速（会改音高或失步）。
+`src/audio/stems.ts` 为纯函数（归类、增益、A–B、小节时间、鼓组事件、tap tempo、内存估算）。离开 `#/songs`、卸载、`pagehide` 关闭上下文；切后台停止播放。慢放按 ADR-0004 在同一时钟分块合成，不逐轨独立变速。
 
 **内置 CC 练习曲**（[ADR-0005](decisions/ADR-0005-builtin-cc-stems.md)）：目录 `src/content/builtinStems.json`（经 `builtinStems.ts` 校验：只允许 CC BY/BY-SA/BY-NC/BY-NC-SA，署名字段齐全，文件与大小一致）；音频在 `public/stems/<id>/`（含 `ATTRIBUTION.txt`），Workbox 不预缓存。点击 → 逐轨 `fetch` 显示进度（可中止/重试）→ 解码 → 存入同一 `songs`/`songFiles` 表（`SongMeta.builtinId`）→ 打开并预填角色/静音吉他/BPM/调/估计的起点与和弦谱。切歌前 `closeCurrent()` 停止并清空播放器缓冲；React 状态只存时长与字节数，不持有 AudioBuffer，保证旧歌 PCM 在新歌解码前可回收。
 
@@ -102,7 +102,11 @@ StemPlayer(一个 AudioContext)：每轨 BufferSource → 轨增益(静音/独�
 
 ### 和声练习 / Harmony drills（已发布）
 
-`src/theory/harmony.ts`（纯函数：拍→当前/下一和弦、根音/三音/七音/导音目标、指板位置、最易按法、共同音）；内容 `src/content/harmony.json` 经 `harmony.ts` 严格校验；`src/ui/HarmonyView.tsx` 复用 `useMetronome`（经总音量、切后台停止）与 Jam 的 `jamChords`；`jamFromChart` 让 `#/jam?tonic=&mode=&bars=&style=&bpm=` 深链接打开同一和弦谱的伴奏（解析失败回退首个预设）。自报进度存 localStorage `gt-trainer.harmony.v1`，不碰 Dexie。
+`src/theory/harmony.ts` 计算目标与把位；`HarmonyView` 用 `jamChords` 解析练习，可经 `jamFromChart` 带入 Jam。`HarmonyListener` 只在显式勾选、输入开启且节拍器运行时订阅全局干声。四拍后按 `beatsPerChord` 更新目标，清除跨界候选；音级忽略八度，扫弦严格匹配已有开放和弦模板。置信不足不记错；有效结果进 Dexie `attempts`（`harmony`，`expectedMidi=-1`），时序是起音到最近拍点的估计。自报速度独立存 `gt-trainer.harmony.v1`。
+
+## 可携带备份与音频
+
+`backup.ts` 将 Dexie v3 六表和五个偏好键写入不压缩的 ZIP v1；清单及各二进制项用 SHA-256 查损坏，不是身份认证或加密。限制 256 MiB、清单 16 MiB；包含录音与所有本机分轨，整包在内存中处理，手机峰值可能超过包体数倍。恢复先验版本、结构、引用、WAV 格式及分轨大小和摘要，不保证目标浏览器支持原编码。用户核对数量、确认覆盖后，Dexie 事务内替换六表并写偏好；失败回滚并尝试恢复原偏好，补偿失败显式报警。两种存储不能跨崩溃原子提交，操作前请另存备份、关闭其他标签页。录音库 WAV ZIP 仅供下载，不能恢复。
 
 ### Studio 信号链 / Studio graph（Phase 3 最小子集，已发布）
 

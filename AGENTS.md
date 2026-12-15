@@ -4,7 +4,9 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。**当前 Phase 1 已实现：** 指板找音（默认“听弹奏”：麦克风调音器 + pitchy 单音识别，点击作答备用）、节拍器/跟拍/题型范围/本地统计，以及音阶与指型、和弦构建、调内和弦与进行、练耳（App 合成播放）、原创风格乐句（alphaTab 六线谱；第一/第二部分分阶段课程，含 Pop）、和弦转换与和弦音练习（`#/harmony`）；Phase 1 的 FILE_INDEX 生成/CI 检查已完成。Phase 3 最小 Studio（`#/studio`：本机输入电平、Amp/Drive 旁通、录音/回放/WAV 导出、Looper 叠录）已实现并部署；指板页「听我练」（Phase 2 最小版）与统一 UI 工作台（分组导航、深色主题）也已部署。Jam 伴奏（`#/jam`，合成伴奏、预设/自建进行、参考乐曲卡、干声录音）与录音室设备检查已部署。已部署（1365eb5）：Amp 效果链（EQ/压缩/过载失真/延迟/混响，5 个预设，见 ADR-0006）与和声练习 `#/harmony`。已部署（c2f2885）：全局输入栏/总音量/Amp 预设/调音提示保留与 `#/songs` 用户导入分轨（见 ADR-0003/0004），以及 3 首按需下载的内置 CC 分轨练习曲（`public/stems/`，见 ADR-0005）。本分支 `yizu-degi-phase-one-fretboard` 由 Pages 部署。和弦/节奏识别、NAM 音色与完整混音需后续明确任务，不因自动执行模式扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。已实现指板找音与调音、节拍器、听我练、统计、理论与练耳、原创乐句课程、和声转换与可选实时判分、Jam、录音室与 Looper、全局输入与总音量、Amp 效果链（含门与箱体）、本机备份与批量录音下载、用户导入和三首内置 CC 分轨的同步保调慢放。功能位置见 AI_START_HERE。NAM、完整混音等需明确任务，不因自动执行扩大范围。
+
+发布规则：CI 在 push/PR 的构建后安装 Chromium 并运行移动、桌面两套 E2E，失败留 trace。新版 Pages 仅 `main` push 或手动选 `main` 才部署；历史分支上的旧工作流未修改。获授权后核对个人仓库、工作树与 `git fetch origin` 结果，仅在 `git merge-base --is-ancestor origin/main HEAD` 成功时普通快进 `git push origin HEAD:refs/heads/main`，不改其他分支，分叉即停，绝不强推。
 
 ## 先读顺序 / Read First
 

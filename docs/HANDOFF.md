@@ -1,8 +1,20 @@
 # 项目交接 / Handoff
 
-更新：2026-12-14（已发布 1365eb5：Amp 效果链 + 和声练习 `#/harmony` + Blues/Rock/Pop 基础乐句，见 §0）。新 AI 可先读单文件接手摘要 [AI_START_HERE](../AI_START_HERE.md)（2026-12-15 新增，随状态变化需同步）；所有 AI 工具先读 [AGENTS](../AGENTS.md)，再读本文件、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束必须同步本文件和 [FILE_INDEX](FILE_INDEX.md)（`npm run docs:index` 后补写说明，`npm run docs:check` 必须通过）。
+更新：2026-12-15。先读 [AI_START_HERE](../AI_START_HERE.md)、[AGENTS](../AGENTS.md)、本节、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束同步交接和 [FILE_INDEX](FILE_INDEX.md)。
 
-## 0. 最新一轮：Amp 效果链、和声练习与基础乐句（已推送并部署）
+## 0. 本轮：练习、音色、数据迁移与 main 发布
+
+基线 `67e8487`。`8c0d9cf` 限制新版 Pages 只接受 main push 或在 main 手动部署；`280e9b7` 在 CI 加移动/桌面 Chromium 和失败 trace。只快进 main，不同步其他分支或更改远端设置。旧分支仍可能有旧工作流，勿手动触发。CI 与 Pages 独立，以目标 SHA 的两项 Actions 结果及公网脚本核对发布，不以本地测试代替。
+
+- `b0ca797` 监听支路无前瞻门与箱体选项，旧设置默认门关、原版。`cf2b1fc` 和声页可勾选实时判分，复用主动开启的干声，当前目标音或支持的开放和弦才判，拒判不记错；本机统计和自报干净速度分开。
+- `27d0e57` 今日页下载完整 ZIP、校验并预览覆盖影响；含六表、五组设置、录音与已下载分轨，未加密，256 MiB 上限。恢复是替换，不是合并；先备份目标端并关闭其他标签页。录音库另有单 WAV 和批量 WAV ZIP。
+- `ea91575` 分轨暂停后选 50%–100%，共享时间轴 WSOLA，超预算或排程失败明确停止。合成音双轨渲染：3 秒在 50%/75% 下为 6/4 秒，220/440 Hz 误差不超过 0.75 Hz，对齐瞬态轨间差 0 样本。不能推断真机性能。
+- Tap 原测试把点击调度耗时算入拍间隔，改为先验证真实闪拍，再用受控时钟验证 120 BPM。跨模块测试改等音高识别重新就绪、实际录音时长/电平及循环音频时钟，不靠固定等待；两项目重复 3 次共 12/12。首次全量 152/154：分轨独奏渲染先于异步持久化，立即刷新在两项目均丢最后一次变更。`bfc8882` 改为确认 IndexedDB 已写入再刷新，保留重载后断言，另测不支持的横按与开放 C 扫弦。
+- 用户反馈基础功能在真机基本正常，设备未指明。分轨尚未真机测试；下一步核对 iPhone 慢放和大包内存、Windows WebKit 加载超时、Mac/PreSonus 的监听延迟、削波和识别可靠性。未做硬件环回校准或全和弦识别。
+- 发布前本地：`npx tsc --noEmit`、`npm run test`（233/233）、`npm run build`（仅已知大块警告）、`npm run docs:check`（221 文件）、`npm run test:e2e -- --project=mobile-chromium --project=desktop-chromium --workers=2`（156/156，无重试）通过。另用 Chromium 手机视口依次加载三首本地真实内置曲，50% 播放约四秒，原曲进度分别 2.0/1.9/2.0 秒；导出并重新选择 ZIP 后预览显示三首、32.8 MiB。非听感或实机结论。
+- Git：本文随功能提交准备首次发布至 `main`；截至写入时远端仍为 `67e8487`。用户已授权本次仅 main 快进；发布结果请查 [CI](https://github.com/yiliang23333/GT_trainer/actions/workflows/ci.yml) 和 [Pages](https://github.com/yiliang23333/GT_trainer/actions/workflows/pages.yml)，下文多分支发布流程均为历史。
+
+## 历史：Amp 效果链、和声练习与基础乐句（已推送并部署）
 
 基线 `22cf88d`（已发布）。提交：`6b9ba90`（效果链）及其后的内容/和声提交（见 `git log`）。**已发布**：`1365eb503ac6234464926d532333ff34fa6d1c8c` 于 2026-12-14 经用户授权自 `22cf88d` 普通快进推送到 main、yizu-degi-phase-one-fretboard、yizu-degi-phase-one-theory-modules（无强推）；CI 三分支（runs 49248408200 / 49248407756 / 49248407703）与 Deploy GitHub Pages（run 49248407726）均 success；公网返回 200，index 脚本与本地构建内容一致（换行规范化后），含 `#/harmony` 与效果链。发布前全量 E2E 142 项中 141 通过，唯一失败为未改动的节拍器用例（`tools.spec.ts:26`，单独 `--repeat-each=4` 8/8 通过，判为并行时序偶发）。本说明为其后的纯文档提交。决策：[ADR-0006](decisions/ADR-0006-amp-fx-chain.md)。
 

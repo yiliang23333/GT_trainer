@@ -2,13 +2,13 @@
 
 > 用户会把整个仓库 clone 给你，并只发这一个文件。读完它你就应该能继续开发。
 > 本文是**入口和摘要**，细节以链接的文档为准；如有冲突，以代码和 `git log` 为准，并在 [docs/HANDOFF.md](docs/HANDOFF.md) 记录。
-> 状态核对时间：2026-12-15，基于提交 `ff97cc6`（已发布到 GitHub Pages）。
+> 2026-12-15：功能基线 `ea91575`。发布分支已改为 `main`，实际运行结果以对应 SHA 的 GitHub Actions 为准。
 
 ## 0. 与用户沟通
 
 - 用户用**中文**交流，请用中文回复；代码、提交信息、标识符用英文。
 - 用户是电吉他学习者，也是本项目唯一所有者。个人公开仓库，作者邮箱用 `yiliang23333@users.noreply.github.com`，不要用公司邮箱。
-- **未经用户明确同意，不推送、不部署、不建 PR、不改仓库设置。** 可以本地提交（小步、一事一提交）。
+- **未经用户明确同意，不提交、不推送、不部署、不建 PR、不改仓库设置。** 获准后小步提交，一事一提交。
 
 ## 1. 产品是什么
 
@@ -93,7 +93,9 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 - **检测只用干声**：输入增益 → 干声 Analyser（pitchy）。Amp/效果只在**监听支路**，绝不用湿声判分。
 - **Amp 效果链**（`audio/amp.ts` 的 `AmpChain`、`audio/fx.ts` 纯参数映射、`audio/ampPresets.ts`）：压缩 → 过载/失真 → Amp 增益/音色 → 三段 EQ → 延迟（反馈 ≤0.85）→ 混响；各自可开关。预设 Clean/Blues/Crunch/Classic Rock/High Gain，可微调、恢复、存自定义（≤8）。监听默认关；像内置麦克风时开监听需二次确认（防啸叫）。**未测量真实延迟，不要宣称零延迟。**
 - **总音量**（`audio/output.ts` 的 `outputNode(context)`）：每个 AudioContext 的输出都经 master 节点；默认 100% 不改原响度，可静音，不影响输入电平。新增任何发声都必须接到这里。
-- **分轨播放**（`audio/stemPlayer.ts`）：同一 AudioContext、同一 `when` 启动保证同步；手机解码为 22.05 kHz 单声道，有内存预算；切歌前先释放旧缓冲。
+- **新增效果**：压缩前可开无前瞻噪声门；EQ 后可选原版、开放、封闭箱体。旧设置默认门关、原版。见 ADR-0006。
+- **分轨播放**（`audio/stemPlayer.ts`）：同一 AudioContext 定时；手机解码为 22.05 kHz 单声道，切歌先释放旧缓冲。内置与导入分轨暂停后可选 50%–100%；`stemPlayerStretch.ts` 共享 WSOLA 偏移，不用变调的 playbackRate。超预算/跟不上时提示并停止。见 ADR-0004。
+- **备份**：今日页 `BackupPanel.tsx` 导出/恢复 ZIP（`storage/backup.ts`，六表、五组设置、所有已存音频，含内置曲，256 MiB 上限）。未加密勿公开；预览确认后替换，不合并。录音库单条 WAV 和批量 ZIP 不是完整备份。
 - **离页释放**：离开 Jam/Studio/Songs、切后台、卸载要停止发声并关闭上下文；Studio 有未保存音频时离开需确认（`studioGuard.ts`）。
 - **IndexedDB**（`storage/db.ts`，库名 `gt-trainer`，当前 v3）：`attempts`、`recordings`、`recordingAudio`、`practiceLog`、`songs`、`songFiles`。**只做加表式升级，迁移不能丢旧数据**，并加迁移测试。
 - **localStorage 键**：`gt-trainer.prefs.v1`（语言、指板设置）、`gt-trainer.audio.v1`（设备、增益、总音量、Amp/效果/自定义预设）、`gt-trainer.phrases.v1`（乐句课程进度）、`gt-trainer.jam.v1`（自建进行）、`gt-trainer.harmony.v1`（和声练习自报进度）。解析要逐字段校验、坏数据回退默认且读写失败要可见。
@@ -110,9 +112,9 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 
 ## 8. 发布与部署
 
-- 部署分支：`yizu-degi-phase-one-fretboard`（推送即触发 `pages.yml`：`npm ci` → test → build → Pages）。`ci.yml` 在每次推送运行 docs:check/test/build。
-- 惯例：经用户授权后，把同一提交**普通快进**推送到三条分支：`main`、`yizu-degi-phase-one-fretboard`、`yizu-degi-phase-one-theory-modules`。推送前 `git fetch` 并用 `git merge-base --is-ancestor origin/<branch> HEAD` 核对；**分叉就停下报告，禁止强推/改写历史**。
-- 发布后核实：CI 与 Deploy GitHub Pages 均 success；公网返回 200 且加载的 `assets/index-*.js` 内容与本地构建一致；然后在 HANDOFF 记录 SHA 与 run ID（纯文档提交，同样快进同步）。
+- `ci.yml` 每次 push/PR 跑 docs:check、单测、构建、移动和桌面 Chromium，失败保留 trace。Pages 独立运行，不等待 CI；本版本 `pages.yml` 只允许 `main` push 或手动选 `main` 部署。旧分支可能仍有历史 workflow，勿触发。
+- 获授权且本地全部通过后，核对个人仓库 origin、工作树与待推差异，`git fetch origin` → `git merge-base --is-ancestor origin/main HEAD` 成功才 `git push origin HEAD:refs/heads/main`。**只快进 main，分叉停下报告，不强推、不更新历史分支**。
+- 核对提交 SHA、CI 和 Pages 结果，以及公网实际加载的 `assets/index-*.js` 与构建一致，不能只看 HTTP 200。
 - PWA：Workbox 预缓存 JS/CSS/HTML/图标/字体；**大音频（`public/stems/`）不预缓存**，按需下载后存 IndexedDB。已安装用户需在页内更新提示确认才换新版。
 
 ## 9. 关键约束与禁区
@@ -127,22 +129,21 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 
 ## 10. 已知限制与未验证项
 
-- **从未在真机验收**：物理 iPhone Safari、Intel Mac、PreSonus 声卡（型号未知）。所有音频测试都是 Chromium + 伪造/合成输入。
+- 用户反馈基础功能在真机基本正常，设备未指明；分轨尚未真机测。iPhone Safari、Intel Mac、PreSonus 的分项验收仍待完成。合成输入不作硬件证据。
 - 效果链与监听的**真实往返延迟**、iPhone CPU 占用、实际听感、削波/啸叫未测；Looper/录音对齐只用了浏览器报告的延迟估计，未做环回校准。
 - Playwright WebKit（Windows）加载内置分轨 Slow Blues 曾超时，原因未查——不代表 Safari 结果。
-- E2E 偶发：`tests/tools.spec.ts` 节拍器用例在全量并行时偶尔失败、单独重跑通过；`integration.spec.ts` 也出现过一次时序偶发。未定位。
+- 旧偶发 E2E 已改：Tap 使用受控时钟，设备流程等待识别重新就绪及实际录音状态。若回归先查 CI trace。
 - 内置曲 Slow Blues 第 9–10 小节是 Gm 还是 G7 未确认；Vocalist 的调式来源未注明。
-- 和弦识别（「听我练」和弦）为实验性；和声练习无自动判分（自报）。
+- `HarmonyListener.tsx` 可选实时判分：四拍预备后按当前和弦判单音目标或受支持的开放和弦，低置信不计，结果进 `attempts`。时序仅估算；不代替自报干净速度。
 - `alphaTab` chunk 约 1.25 MB，构建会有 chunk 体积警告（已知、可接受）。
 
 ## 11. 建议的下一步（按优先级，需用户确认后再做）
 
 1. **真机验收与阈值调整**：按 HANDOFF §5 与 HARDWARE_TEST_PRESONUS 在 iPhone/Mac/PreSonus 上记录检测准确率与延迟，据此调 `audio/tracker.ts` 的 `DEFAULT_TRACKER` 并加手动延迟校准。
-2. **排查偶发 E2E 与 WebKit 内置分轨加载超时**。
-3. **和声练习的实时判分**（复用干声检测：按和弦音/目标音命中）。
-4. 效果扩展：噪声门、调制类、箱体 IR（先测 iPhone CPU）；必要时检测迁移到 AudioWorklet。
+2. 排查 WebKit 内置分轨加载超时，实测慢放瞬态、CPU 与大备份内存峰值。
+3. 在真吉他上核对和声判分的误判和拒判率。
+4. 效果扩展：调制类、箱体 IR（先测 iPhone CPU）；必要时检测迁移到 AudioWorklet。
 5. Studio 后续：波形、量化、多轨、伴奏+吉他混音导出。
-6. 分轨变速（须保持音高且各轨同步，否则继续推迟，见 ADR-0004）。
 
 ## 12. 你的工作方式
 
@@ -151,4 +152,4 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 3. 小步实现，理论逻辑写纯函数并加聚焦单测；关键用户路径加 E2E；新行为的测试应能在旧实现上失败。
 4. 每次改动后至少跑：`npx tsc --noEmit`、`npm run test`、`npm run build`、`npm run docs:check`，以及相关 E2E。
 5. **每次工作结束必须更新** [docs/HANDOFF.md](docs/HANDOFF.md)（做了什么、没做什么、实际跑过的检查与结果、未验证项、下一步、Git/推送状态）和 [docs/FILE_INDEX.md](docs/FILE_INDEX.md)；涉及架构/命令时同步 ARCHITECTURE、ROADMAP、AGENTS、ADR 和本文件。未运行的检查写“未运行”，不把本地完成说成已部署。
-6. 本地提交可以；推送、部署、PR 必须等用户明确同意。
+6. 提交、推送、部署、PR 必须等用户明确同意。
