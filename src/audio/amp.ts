@@ -1,6 +1,6 @@
 import { dbToGain, driveCurve, driveGain, toneCutoff } from './studioDsp';
 import { CLASSIC_ROCK } from './ampPresets';
-import { compParams, delaySeconds, pedalCurve, pedalGainDb, pedalToneHz, reverbImpulse, safeFeedback, type AmpSettings } from './fx';
+import { CAB_VOICING, compParams, delaySeconds, gateCurve, pedalCurve, pedalGainDb, pedalToneHz, reverbImpulse, safeFeedback, type AmpSettings } from './fx';
 
 export type { AmpSettings, AmpTone, PedalType, FxId } from './fx';
 export type ChannelMode = 'mix' | '1' | '2';
@@ -14,7 +14,7 @@ const RAMP = 0.015;
  * Amp + effects with a master bypass, shared by the Studio and the global practice input (monitor/recording
  * branch only; pitch detection always taps the dry signal before this chain):
  *
- *   in ┬→ comp* → pedal* → HPF 90 Hz → drive → tanh (4x) → EQ (low/mid/high) → cab LPF → level → delay+ → reverb+ ┬→ out
+ *   in ┬→ gate → comp* → pedal* → HPF 90 Hz → drive → tanh (4x) → EQ → cab + tone → level → delay+ → reverb+ ┬→ out
  *      └→ master bypass ─────────────────────────────────────────────────────────────────────────────────────────┘
  *   * in-line stages cross-fade between the effect and a direct path, so an effect that is off adds no processing delay.
  *   + send stages keep the dry signal and add a wet branch (gain 0 when off).
@@ -24,6 +24,9 @@ export class AmpChain {
   readonly output: GainNode;
   private readonly chainGain: GainNode;
   private readonly bypassGain: GainNode;
+  private readonly detector: GainNode;
+  private readonly gateDepth: GainNode;
+  private readonly gated: GainNode;
   // Compressor
   private readonly compOn: GainNode;
   private readonly compOff: GainNode;
@@ -42,6 +45,9 @@ export class AmpChain {
   private readonly bass: BiquadFilterNode;
   private readonly mid: BiquadFilterNode;
   private readonly treble: BiquadFilterNode;
+  private readonly body: BiquadFilterNode;
+  private readonly presence: BiquadFilterNode;
+  private readonly highs: BiquadFilterNode;
   private readonly cab: BiquadFilterNode;
   private readonly level: GainNode;
   // Delay
@@ -75,6 +81,17 @@ export class AmpChain {
     this.bypassGain = gain(1);
     this.input.connect(this.bypassGain).connect(this.output);
 
+    // Only the control signal is filtered; no lookahead or buffering of the guitar.
+    // A critically damped 12 Hz detector and low opening knee give fast attack and ~100 ms release.
+    // AudioParam adds its input to the base gain: (1 - depth) + depth * envelope.
+    this.gated = gain(1);
+    this.detector = gain(1);
+    this.gateDepth = gain(0);
+    this.input.connect(this.gated);
+    this.input.connect(this.detector).connect(shaper(gateCurve('detector'), 'none'))
+      .connect(filter('lowpass', 12, -6.02)).connect(shaper(gateCurve('envelope'), 'none'))
+      .connect(this.gateDepth).connect(this.gated.gain);
+
     // Compressor (in-line)
     const compOut = gain(1);
     this.compOn = gain(0);
@@ -84,8 +101,8 @@ export class AmpChain {
     this.compressor.attack.value = 0.005;
     this.compressor.release.value = 0.15;
     this.compMakeup = gain(1);
-    this.input.connect(this.compOff).connect(compOut);
-    this.input.connect(this.compressor).connect(this.compMakeup).connect(this.compOn).connect(compOut);
+    this.gated.connect(this.compOff).connect(compOut);
+    this.gated.connect(this.compressor).connect(this.compMakeup).connect(this.compOn).connect(compOut);
 
     // Pedal (in-line); two shapers are cross-faded rather than swapping a curve while running.
     const pedalOut = gain(1);
@@ -108,10 +125,14 @@ export class AmpChain {
     this.bass = filter('lowshelf', 120);
     this.mid = filter('peaking', 750, 0.8);
     this.treble = filter('highshelf', 3000);
+    this.body = filter('peaking', 125, 1.1);
+    this.presence = filter('peaking', 2000, 0.9);
+    this.highs = filter('highshelf', 3800);
     this.cab = filter('lowpass', 4000, 0.9);
     this.level = gain(1);
     pedalOut.connect(filter('highpass', 90)).connect(this.drive).connect(shaper(driveCurve(), '4x'))
-      .connect(this.bass).connect(this.mid).connect(this.treble).connect(this.cab).connect(this.level);
+      .connect(this.bass).connect(this.mid).connect(this.treble)
+      .connect(this.body).connect(this.presence).connect(this.highs).connect(this.cab).connect(this.level);
 
     // Delay (send): a low-pass in the feedback loop darkens each repeat.
     const delayOut = gain(1);
@@ -159,9 +180,13 @@ export class AmpChain {
   }
 
   set(settings: AmpSettings): void {
-    const { comp, pedal, eq, delay, reverb } = settings;
+    const { gate, comp, pedal, eq, delay, reverb } = settings;
     this.ramp(this.chainGain.gain, settings.enabled ? 1 : 0);
     this.ramp(this.bypassGain.gain, settings.enabled ? 0 : 1);
+
+    this.ramp(this.detector.gain, 0.8 * dbToGain(-gate.threshold));
+    this.ramp(this.gateDepth.gain, gate.on ? 1 : 0);
+    this.ramp(this.gated.gain, gate.on ? 0 : 1);
 
     const compression = compParams(comp.sustain, comp.level);
     this.ramp(this.compressor.threshold, compression.threshold);
@@ -182,6 +207,10 @@ export class AmpChain {
     this.ramp(this.bass.gain, eq.bass);
     this.ramp(this.mid.gain, eq.mid);
     this.ramp(this.treble.gain, eq.treble);
+    const voicing = CAB_VOICING[settings.cab];
+    this.ramp(this.body.gain, voicing.body);
+    this.ramp(this.presence.gain, voicing.presence);
+    this.ramp(this.highs.gain, voicing.highs);
     this.ramp(this.cab.frequency, toneCutoff(settings.tone));
     this.ramp(this.level.gain, dbToGain(settings.level));
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AmpSettings, FxId } from '../audio/amp';
 import { addCustomPreset, AMP_PRESETS, applyPreset, findPreset, isCustomId, isModified, MAX_CUSTOM_PRESETS } from '../audio/ampPresets';
-import { FX_IDS, RANGES } from '../audio/fx';
+import { CABINETS, FX_IDS, RANGES } from '../audio/fx';
 import { updateAudioSettings } from '../storage/audioSettings';
 import { useAudioSettings } from './useMicrophone';
 import './audio.css';
@@ -101,6 +101,13 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
 
         <details className="fx-card" open>
           <summary>{t('amp.ampEq')}</summary>
+          <div className="btn-row" role="group" aria-label={t('amp.cabLabel')}>
+            <span>{t('amp.cabLabel')}</span>
+            {CABINETS.map(cab => (
+              <button key={cab} type="button" className="btn" aria-pressed={amp.cab === cab} data-testid={id(`cab-${cab}`)}
+                onClick={() => onChange({ ...amp, cab })}>{t(`amp.cab.${cab}`)}</button>
+            ))}
+          </div>
           <div className="fx-grid">
             <Slider id={id('drive')} label={t('studio.amp.drive')} value={amp.drive} min={0} max={10} step={0.5} display={String(amp.drive)} onChange={drive => onChange({ ...amp, drive })} />
             <Slider id={id('tone')} label={t('studio.amp.tone')} value={amp.tone} min={0} max={10} step={0.5} display={String(amp.tone)} onChange={tone => onChange({ ...amp, tone })} />
@@ -110,6 +117,14 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
                 display={db(amp.eq[band])} onChange={value => onChange({ ...amp, eq: { ...amp.eq, [band]: value } })} />
             ))}
           </div>
+        </details>
+
+        <details className="fx-card" data-testid={id('card-gate')}>
+          <summary>{t('amp.fx.gate')} <small>({state(amp.gate.on)})</small></summary>
+          <Slider id={id('gate-threshold')} label={t('amp.knob.threshold')} value={amp.gate.threshold}
+            min={RANGES.gateThreshold[0]} max={RANGES.gateThreshold[1]} step={1} display={`${amp.gate.threshold} dBFS`}
+            onChange={threshold => set('gate', { threshold })} />
+          <p className="hint">{t('amp.gateHint')}</p>
         </details>
 
         <details className="fx-card" data-testid={id('card-comp')}>

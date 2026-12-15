@@ -41,19 +41,28 @@
       "classic-rock": "Classic Rock",
       "high-gain": "High Gain"
     },
-    "chain": "Signal order: Compressor → Drive pedal → Amp + EQ → Delay → Reverb",
+    "chain": "Signal order: Gate → Compressor → Drive pedal → Amp + EQ → Cabinet → Delay → Reverb",
+    "cabLabel": "Cabinet",
+    "cab": {
+      "original": "Original",
+      "open": "Open back",
+      "closed": "Closed back"
+    },
+    "gateHint": "Mute the strings and raise the threshold until the noise stops. Lower it if quiet notes or sustain cut out.",
     "ampEq": "Amp & EQ",
     "fxTitle": "Effects",
     "on": "On",
     "off": "Off",
     "toggle": "{{name}}: {{state}}",
     "fx": {
+      "gate": "Noise gate",
       "comp": "Compressor",
       "pedal": "Drive pedal",
       "delay": "Delay",
       "reverb": "Reverb"
     },
     "knob": {
+      "threshold": "Threshold",
       "bass": "Bass",
       "mid": "Mid",
       "treble": "Treble",

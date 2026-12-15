@@ -41,19 +41,28 @@
       "classic-rock": "经典摇滚 Classic Rock",
       "high-gain": "高增益 High Gain"
     },
-    "chain": "信号顺序：压缩 → 过载/失真单块 → 音箱 + 均衡 → 延迟 → 混响",
+    "chain": "信号顺序：噪声门 → 压缩 → 过载/失真单块 → 音箱 + 均衡 → 箱体 → 延迟 → 混响",
+    "cabLabel": "箱体",
+    "cab": {
+      "original": "原版",
+      "open": "开放式",
+      "closed": "封闭式"
+    },
+    "gateHint": "先闷住琴弦，逐渐提高阈值直到听不见底噪。若轻弹或延音被截断，再降低阈值。",
     "ampEq": "音箱与均衡",
     "fxTitle": "效果器",
     "on": "开",
     "off": "关",
     "toggle": "{{name}}：{{state}}",
     "fx": {
+      "gate": "噪声门",
       "comp": "压缩 Compressor",
       "pedal": "过载/失真单块",
       "delay": "延迟 Delay",
       "reverb": "混响 Reverb"
     },
     "knob": {
+      "threshold": "阈值",
       "bass": "低音 Bass",
       "mid": "中音 Mid",
       "treble": "高音 Treble",

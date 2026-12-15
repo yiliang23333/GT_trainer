@@ -20,6 +20,9 @@ describe('amp presets', () => {
     expect(chosen).toEqual({ enabled: false, ...blues.amp });
     for (const tweaked of [
       { ...chosen, drive: chosen.drive + 1.5 },
+      { ...chosen, cab: 'closed' as const },
+      { ...chosen, gate: { ...chosen.gate, on: true } },
+      { ...chosen, gate: { ...chosen.gate, threshold: -30 } },
       { ...chosen, eq: { ...chosen.eq, mid: 5 } },
       { ...chosen, delay: { ...chosen.delay, on: true } },
       { ...chosen, pedal: { ...chosen.pedal, type: 'distortion' as const } }
@@ -30,6 +33,21 @@ describe('amp presets', () => {
     expect(isModified({ ...chosen, enabled: true }, blues)).toBe(false);
     // Applying a preset must not share nested objects with it, or a later tweak would edit the preset.
     expect(chosen.eq).not.toBe(blues.amp.eq);
+  });
+
+  it('preserves pre-gate preset sounds and validates new settings independently', () => {
+    for (const preset of AMP_PRESETS) {
+      const { gate, cab, ...old } = preset.amp;
+      expect(gate.on).toBe(false);
+      expect(cab).toBe('original');
+      const migrated = parseAudioSettings(JSON.stringify({ amp: old })).amp;
+      expect(isModified(migrated, preset)).toBe(false);
+    }
+    const amp = { ...DEFAULT_AMP, cab: 'open', gate: { on: true, threshold: -36 } };
+    const bad = { ...amp, cab: 'unknown', gate: { on: 'yes', threshold: -999 } };
+    const parsed = parseAudioSettings(JSON.stringify({ amp, customPresets: [{ id: 'custom-x', name: 'x', amp: bad }] }));
+    expect(parsed.amp).toEqual(amp);
+    expect(parsed.customPresets[0]?.amp).toMatchObject({ cab: 'original', gate: FX_OFF.gate, eq: amp.eq });
   });
 
   it('saves the full chain in custom presets up to the limit without dropping old ones', () => {

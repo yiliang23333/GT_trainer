@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { compParams, pedalCurve, pedalGainDb, reverbImpulse, safeFeedback } from './fx';
+import { compParams, gateCurve, pedalCurve, pedalGainDb, reverbImpulse, safeFeedback } from './fx';
 
 describe('effects mappings', () => {
+  it('detects either polarity and turns a smoothed activity signal into bounded, gradual gain', () => {
+    const detector = gateCurve('detector');
+    const envelope = gateCurve('envelope');
+    const sample = (curve: Float32Array, x: number) => curve[Math.round((x + 1) * (curve.length - 1) / 2)]!;
+    expect(sample(detector, 0)).toBe(0);
+    expect(sample(detector, 0.75)).toBe(0);
+    expect(sample(detector, -0.9)).toBeCloseTo(sample(detector, 0.9));
+    expect(sample(detector, -1)).toBe(1);
+    expect(sample(envelope, 0)).toBe(0);
+    expect(sample(envelope, 0.02)).toBeGreaterThan(0);
+    expect(sample(envelope, 0.02)).toBeLessThan(1);
+    expect(sample(envelope, 0.1)).toBe(1);
+    expect(envelope.every((gain, i) => gain >= 0 && gain <= 1 && (!i || gain >= envelope[i - 1]!))).toBe(true);
+  });
+
   it('compressor squeezes harder with more sustain and makes up the lost level', () => {
     const light = compParams(0, 0);
     const heavy = compParams(10, 0);

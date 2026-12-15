@@ -132,6 +132,10 @@ test('effects switch on and off individually, a full-chain preset is saved, reus
   await page.goto('./#/fretboard');
   await openMore(page);
   await page.getByTestId('global-amp-preset').selectOption('high-gain');
+  await page.getByTestId('global-amp-cab-closed').click();
+  await page.getByTestId('global-amp-fx-gate').click();
+  await page.getByTestId('global-amp-card-gate').locator('summary').click();
+  await page.locator('#global-amp-gate-threshold').fill('-32');
   await expect(page.getByTestId('global-amp-fx-pedal')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'false');
 
@@ -153,12 +157,17 @@ test('effects switch on and off individually, a full-chain preset is saved, reus
 
   // A different preset, then the saved one again after a reload: every effect comes back.
   await page.getByTestId('global-amp-preset').selectOption('clean');
+  await expect(page.getByTestId('global-amp-cab-original')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('global-amp-fx-gate')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
   await openMore(page);
   await expect(page.getByTestId('global-amp-preset')).toHaveValue('clean');
   const mine = await page.getByTestId('global-amp-preset').locator('option', { hasText: 'Lead with echo' }).getAttribute('value');
   await page.getByTestId('global-amp-preset').selectOption(mine!);
+  await expect(page.getByTestId('global-amp-cab-closed')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('global-amp-fx-gate')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#global-amp-gate-threshold')).toHaveValue('-32');
   await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('global-amp-fx-comp')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('global-amp-fx-pedal')).toHaveAttribute('aria-pressed', 'true');
@@ -189,7 +198,8 @@ test('settings saved before the effects chain keep their tone with every effect 
   await expect(page.getByTestId('master-volume')).toHaveValue('0.6');
   await expect(page.getByTestId('global-amp-preset')).toHaveValue('classic-rock');
   await expect(page.locator('#global-amp-drive')).toHaveValue('7.5');
-  for (const fx of ['comp', 'pedal', 'delay', 'reverb']) await expect(page.getByTestId(`global-amp-fx-${fx}`)).toHaveAttribute('aria-pressed', 'false');
+  for (const fx of ['gate', 'comp', 'pedal', 'delay', 'reverb']) await expect(page.getByTestId(`global-amp-fx-${fx}`)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('global-amp-cab-original')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#global-amp-eq-bass')).toHaveValue('0');
   await expect(page.getByTestId('global-amp-modified')).toBeVisible();
   await page.getByTestId('global-amp-preset').selectOption('custom-old');

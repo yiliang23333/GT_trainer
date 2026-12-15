@@ -4,6 +4,9 @@
  */
 
 export type PedalType = 'overdrive' | 'distortion';
+export const CABINETS = ['original', 'open', 'closed'] as const;
+export type Cabinet = typeof CABINETS[number];
+export interface GateSettings { on: boolean; threshold: number }
 export interface EqSettings { bass: number; mid: number; treble: number }
 export interface CompSettings { on: boolean; sustain: number; level: number }
 export interface PedalSettings { on: boolean; type: PedalType; gain: number; tone: number; level: number }
@@ -16,6 +19,8 @@ export interface AmpSettings {
   drive: number;
   tone: number;
   level: number;
+  cab: Cabinet;
+  gate: GateSettings;
   eq: EqSettings;
   comp: CompSettings;
   pedal: PedalSettings;
@@ -25,12 +30,13 @@ export interface AmpSettings {
 /** Everything a preset stores: the full chain minus the master switch. */
 export type AmpTone = Omit<AmpSettings, 'enabled'>;
 
-export const FX_IDS = ['comp', 'pedal', 'delay', 'reverb'] as const;
+export const FX_IDS = ['gate', 'comp', 'pedal', 'delay', 'reverb'] as const;
 export type FxId = typeof FX_IDS[number];
 
 export const RANGES = {
   drive: [0, 10], tone: [0, 10], level: [-24, 6],
   eq: [-12, 12],
+  gateThreshold: [-80, -12],
   compSustain: [0, 10], compLevel: [-12, 12],
   pedalGain: [0, 10], pedalTone: [0, 10], pedalLevel: [-24, 6],
   delayTime: [60, 1000], delayFeedback: [0, 0.85], mix: [0, 1],
@@ -40,12 +46,14 @@ export const RANGES = {
 export const FLAT_EQ: EqSettings = { bass: 0, mid: 0, treble: 0 };
 /** Effects as they were before this chain existed: off and neutral, so old saved tones sound unchanged. */
 export const FX_OFF = {
+  cab: 'original',
+  gate: { on: false, threshold: -50 },
   eq: FLAT_EQ,
   comp: { on: false, sustain: 4, level: 0 },
   pedal: { on: false, type: 'overdrive', gain: 4, tone: 5, level: 0 },
   delay: { on: false, time: 380, feedback: 0.3, mix: 0.25 },
   reverb: { on: false, decay: 1.5, mix: 0.2 }
-} as const satisfies Pick<AmpSettings, 'eq' | 'comp' | 'pedal' | 'delay' | 'reverb'>;
+} as const satisfies Pick<AmpSettings, 'cab' | 'eq' | FxId>;
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const num = (value: unknown, [min, max]: readonly [number, number], fallback: number) =>
@@ -55,6 +63,7 @@ const bool = (value: unknown, fallback: boolean) => typeof value === 'boolean' ?
 /** Validates one stored tone field by field. Missing effects (older saves) become "off", never the new defaults. */
 export function parseAmpTone(value: unknown, fallback: AmpTone): AmpTone {
   if (!isObject(value)) return fallback;
+  const gate = isObject(value.gate) ? value.gate : {};
   const eq = isObject(value.eq) ? value.eq : {};
   const comp = isObject(value.comp) ? value.comp : {};
   const pedal = isObject(value.pedal) ? value.pedal : {};
@@ -64,6 +73,8 @@ export function parseAmpTone(value: unknown, fallback: AmpTone): AmpTone {
     drive: num(value.drive, RANGES.drive, fallback.drive),
     tone: num(value.tone, RANGES.tone, fallback.tone),
     level: num(value.level, RANGES.level, fallback.level),
+    cab: CABINETS.find(cab => cab === value.cab) ?? FX_OFF.cab,
+    gate: { on: bool(gate.on, false), threshold: num(gate.threshold, RANGES.gateThreshold, FX_OFF.gate.threshold) },
     eq: { bass: num(eq.bass, RANGES.eq, 0), mid: num(eq.mid, RANGES.eq, 0), treble: num(eq.treble, RANGES.eq, 0) },
     comp: { on: bool(comp.on, false), sustain: num(comp.sustain, RANGES.compSustain, FX_OFF.comp.sustain), level: num(comp.level, RANGES.compLevel, 0) },
     pedal: {
@@ -98,6 +109,7 @@ export function sameTone(a: AmpTone, b: AmpTone): boolean {
   const close = (x: number, y: number) => Math.abs(x - y) < 1e-6;
   const flat = (tone: AmpTone): (number | boolean | string)[] => [
     tone.drive, tone.tone, tone.level, tone.eq.bass, tone.eq.mid, tone.eq.treble,
+    tone.cab, tone.gate.on, tone.gate.threshold,
     tone.comp.on, tone.comp.sustain, tone.comp.level,
     tone.pedal.on, tone.pedal.type, tone.pedal.gain, tone.pedal.tone, tone.pedal.level,
     tone.delay.on, tone.delay.time, tone.delay.feedback, tone.delay.mix,
@@ -112,6 +124,24 @@ export function sameTone(a: AmpTone, b: AmpTone): boolean {
 }
 
 // ---- Parameter mappings ----
+
+/** Speaker voicing in dB before the existing tone low-pass. Zero gains restore its original response. */
+export const CAB_VOICING = {
+  original: { body: 0, presence: 0, highs: 0 },
+  open: { body: -2, presence: 2, highs: -2 },
+  closed: { body: 3, presence: -1, highs: -5 }
+} satisfies Record<Cabinet, Record<'body' | 'presence' | 'highs', number>>;
+
+/** Two soft knees: detect peaks around the threshold, then open on a small fraction of sustained activity. */
+export function gateCurve(stage: 'detector' | 'envelope'): Float32Array {
+  const [start, end] = stage === 'detector' ? [0.8, 1] : [0.004, 0.04];
+  return Float32Array.from({ length: 4097 }, (_, i) => {
+    const x = i / 2048 - 1;
+    const input = stage === 'detector' ? Math.abs(x) : x;
+    const t = Math.max(0, Math.min(1, (input - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  });
+}
 
 /** Compressor: more sustain = lower threshold and higher ratio, with automatic make-up so the level stays similar. */
 export function compParams(sustain: number, levelDb: number): { threshold: number; ratio: number; makeupDb: number } {
