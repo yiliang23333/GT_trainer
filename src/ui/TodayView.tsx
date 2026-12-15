@@ -5,6 +5,7 @@ import type { Attempt } from '../practice/stats';
 import { loadAttempts, loadCompletions } from '../storage/db';
 import type { NoteName } from '../theory/fretboard';
 import { Icon } from './Icon';
+import { BackupPanel } from './BackupPanel';
 import './today.css';
 
 type Data = { status: 'loading' } | { status: 'error' } | { status: 'ready'; attempts: Attempt[]; completions: Completion[] };
@@ -104,6 +105,7 @@ export function TodayView({ goal, reachable, onStart, onResume, onOpen }: {
         </ul> : <p className="hint" data-testid="today-recent-empty">{data.status === 'ready' ? t('today.recentEmpty') : ''}</p>}
         <p className="hint">{t('today.localNote')}</p>
       </section>
+      <BackupPanel />
     </div>
   );
 }

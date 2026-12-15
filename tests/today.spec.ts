@@ -1,5 +1,58 @@
 import { expect, test, type Page } from '@playwright/test';
 
+test('full backup requires confirmation, rolls back on storage failure and restores settings and history', async ({ page }) => {
+  await page.goto('./');
+  await page.getByLabel('界面语言').selectOption('en');
+  await expect(page.getByTestId('backup-export')).toHaveText('Download full ZIP');
+  const [archive] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
+  const path = await archive.path();
+  await page.getByLabel('Interface language').selectOption('zh');
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    localStorage.setItem('other-app', 'keep');
+    const request = indexedDB.open('gt-trainer');
+    request.onsuccess = () => {
+      const tx = request.result.transaction('attempts', 'readwrite');
+      tx.objectStore('attempts').add({
+        runId: 'later', time: Date.now(), note: 'E', expectedMidi: 40, questionType: 'mixed',
+        input: 'tap', timed: false, outcome: 'correct', reactionMs: 300
+      });
+      tx.oncomplete = () => { request.result.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  const input = page.getByTestId('backup-input');
+  const restore = page.getByTestId('backup-restore');
+  const preview = page.getByTestId('backup-preview');
+  await input.setInputFiles(path);
+  await expect(preview).toContainText('1 条作答');
+  await expect(restore).toBeDisabled();
+  await preview.getByRole('checkbox').check();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'gt-trainer.prefs.v1') {
+        Storage.prototype.setItem = original;
+        throw new DOMException('full', 'QuotaExceededError');
+      }
+      original.call(this, key, value);
+    };
+  });
+  await restore.click();
+  await expect(page.getByText('本机空间不足，请释放空间后重试。')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('界面语言')).toHaveValue('zh');
+  await input.setInputFiles(path);
+  await expect(preview).toContainText('1 条作答');
+  await preview.getByRole('checkbox').check();
+  await restore.click();
+  await expect(page.getByLabel('Interface language')).toHaveValue('en');
+  await input.setInputFiles(path);
+  await expect(preview).not.toContainText('1 answers');
+  await expect(preview).toContainText('0 answers');
+  expect(await page.evaluate(() => localStorage.getItem('other-app'))).toBe('keep');
+});
+
 /** Answers by tapping one board position per question; correctness does not matter for progress. */
 async function answerByTap(page: Page, count: number) {
   for (let index = 0; index < count; index++) {

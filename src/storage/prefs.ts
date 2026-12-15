@@ -12,6 +12,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = { lang: 'zh', fretboard: { mode: 'listen', type: 'mixed', range: FULL_RANGE, strictOctave: false } };
 const KEY = 'gt-trainer.prefs.v1';
+export { KEY as PREFS_KEY };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 

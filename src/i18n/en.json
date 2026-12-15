@@ -1,5 +1,33 @@
 {
   "brand": "GT Trainer",
+  "backup": {
+    "title": "Local backup & restore",
+    "note": "The full ZIP includes practice history, settings, progress, custom jams, all recordings and original stems (including downloaded built-ins). Nothing is uploaded or encrypted. Keep it private. Limit: 256 MiB. Use a computer for large files.",
+    "export": "Download full ZIP",
+    "import": "Choose backup ZIP",
+    "single": "Download WAV",
+    "wav": "Download all recordings (ZIP)",
+    "wavNote": "WAV files only (256 MiB limit), not a restorable backup. For one recording, use Download WAV below it.",
+    "again": "Download not starting? Save ZIP here",
+    "busy": "Working… Stay on this page.",
+    "before": "On this device:",
+    "after": "After restore (backup from {{date}}):",
+    "summary": "{{attempts}} answers, {{logs}} short practices, {{settings}} settings/progress groups, {{recordings}} recordings, {{songs}} songs ({{mb}} MiB of audio).",
+    "warning": "Restore replaces all GT Trainer data on this device, including deleting anything missing from the backup. There is no merge. Export a copy first, close other practice tabs and only restore trusted backups.",
+    "confirm": "I agree to replace all local data",
+    "restore": "Replace and reload",
+    "cancel": "Cancel",
+    "errors": {
+      "changed": "Local data changed after preview. Choose the backup again to review the new totals.",
+      "invalid": "Data is incomplete or damaged. Choose an unmodified full backup ZIP, not a recordings archive.",
+      "version": "Unsupported backup version. Use the matching version of GT Trainer.",
+      "size": "ZIP exceeds 256 MiB or manifest exceeds 16 MiB. You can download WAVs individually in the library.",
+      "quota": "Not enough storage. Free some space and retry.",
+      "unavailable": "Local storage unavailable. Check browser storage permissions.",
+      "failed": "Operation failed. Check the file and available storage, then retry.",
+      "rollback": "Restore failed and some settings may have changed. Check storage and restore the original backup again."
+    }
+  },
   "language": "Interface language",
   "zh": "中文",
   "en": "English",

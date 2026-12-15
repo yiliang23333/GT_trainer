@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { decodeWav, formatSeconds } from '../audio/studioDsp';
 import { deleteRecording, LIBRARY_EVENT, listRecordings, loadRecordingAudio, renameRecording, storageProblem, type RecordingMeta, type StorageProblem } from '../storage/db';
 import { Icon } from './Icon';
+import { ZipDownload } from './BackupPanel';
 
 interface Player {
   /** Unlocks audio inside the tap; the returned token goes stale once the Studio releases audio. */
@@ -113,6 +114,10 @@ export function RecordingLibrary({ player }: { player: Player }) {
     <section className="panel library" aria-labelledby="studio-library" data-testid="library">
       <h2 id="studio-library"><Icon name="library" />{t('library.title')}</h2>
       <p className="hint">{t('library.note')}</p>
+      {items && items.length > 0 && <>
+        <ZipDownload recordings />
+        <p className="hint">{t('backup.wavNote')}</p>
+      </>}
       {usage && <p className="hint" data-testid="library-usage">{t('library.usage', { used: (usage.used / 1048576).toFixed(1), quota: Math.round(usage.quota / 1048576) })}</p>}
       {failure?.action === 'list' && <p className="notice" role="alert">{t('library.error.list', { problem: t(`storage.problem.${failure.problem}`) })} <button type="button" className="btn" onClick={refresh}>{t('library.retry')}</button></p>}
       {items === null && failure?.action !== 'list' && <p className="hint" role="status">{t('library.loading')}</p>}
@@ -145,7 +150,7 @@ export function RecordingLibrary({ player }: { player: Player }) {
                   </div>
                 : <div className="btn-row">
                     <button type="button" className="btn" aria-pressed={playing} disabled={itemBusy && busy?.action === 'play'} onClick={() => play(item)} data-testid="library-play">{playing ? `■ ${t('library.stop')}` : `▶ ${t('library.play')}`}</button>
-                    <button type="button" className="btn" disabled={itemBusy} onClick={() => exportWav(item)} data-testid="library-export">⬇ {t('library.export')}</button>
+                    <button type="button" className="btn" disabled={itemBusy} onClick={() => exportWav(item)} data-testid="library-export">⬇ {t('backup.single')}</button>
                     <button type="button" className="btn" disabled={itemBusy} onClick={() => setEditing({ id: item.id, name: item.name })}>{t('library.rename')}</button>
                     <button type="button" className="btn" disabled={itemBusy} onClick={() => setConfirming(item.id)} data-testid="library-delete">{t('library.delete')}</button>
                   </div>}

@@ -17,7 +17,7 @@ export interface RecordingMeta {
   peaks: number[];
   bytes: number;
 }
-interface RecordingAudio { id: number; wav: ArrayBuffer }
+export interface RecordingAudio { id: number; wav: ArrayBuffer }
 
 /** A user-imported song: stems' settings and chart live here, the original files in songFiles. */
 export interface SongStemMeta { name: string; role: import('../audio/stems').StemRole; volume: number; muted: boolean; solo: boolean; bytes: number }
@@ -43,7 +43,7 @@ export interface SongMeta {
   /** Set for the bundled CC practice songs (content/builtinStems.json); not indexed, so no schema change. */
   builtinId?: string;
 }
-interface SongFile { id?: number; songId: number; index: number; name: string; type: string; data: ArrayBuffer }
+export interface SongFile { id?: number; songId: number; index: number; name: string; type: string; data: ArrayBuffer }
 
 class TrainerDb extends Dexie {
   attempts!: Table<StoredAttempt, number>;
@@ -79,6 +79,7 @@ function open(): TrainerDb {
   db ??= new TrainerDb();
   return db;
 }
+export { open as trainerDb };
 
 export type StorageProblem = 'quota' | 'unavailable' | 'failed';
 

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { unzipSync } from 'fflate';
 import { expect, test, type Page } from '@playwright/test';
 
 declare global {
@@ -82,6 +83,34 @@ test('amp drive changes the recorded sound compared with bypass', async ({ page 
   await expect(dryTake).not.toHaveAttribute('data-seconds', wetSeconds ?? '');
   const dryRms = Number(await dryTake.getAttribute('data-rms'));
   expect(Math.abs(wetRms - dryRms)).toBeGreaterThan(1);
+});
+
+test('gate suppresses quiet input after a note without muting the dry meter', async ({ page }) => {
+  await page.getByTestId('amp-fx-reverb').click();
+  await page.getByTestId('amp-cab-open').click();
+  await page.getByTestId('amp-fx-gate').click();
+  await page.getByTestId('amp-card-gate').locator('summary').click();
+  await page.locator('#amp-gate-threshold').fill('-24');
+  await openInput(page);
+  const dryPeak = async () => Number(await page.getByTestId('studio-level').getAttribute('data-peak'));
+  await expect.poll(dryPeak).toBeGreaterThan(-20);
+  await page.getByRole('button', { name: '● 开始录音' }).click();
+  await expect(page.getByTestId('rec-elapsed')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.studioMic.level(0.01));
+  await expect.poll(dryPeak).toBeLessThan(-30);
+  await page.waitForTimeout(600);
+  expect(await dryPeak()).toBeGreaterThan(-50);
+  await page.getByRole('button', { name: '■ 停止' }).click();
+  await expect(page.getByTestId('take')).toBeVisible();
+  const peaks = await page.getByTestId('take-export').evaluate(async link => {
+    const wav = await (await fetch((link as HTMLAnchorElement).href)).arrayBuffer();
+    const pcm = new Int16Array(wav, 44);
+    const peak = (part: Int16Array) => part.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    return [peak(pcm), peak(pcm.subarray(-4096))];
+  });
+  expect(peaks[0]).toBeGreaterThan(1000);
+  expect(peaks[1]).toBeLessThan(10);
 });
 
 test('records a loop, overdubs a layer, stops, plays and releases the input when leaving', async ({ page }) => {
@@ -173,6 +202,11 @@ test('saves a finished take to the library, keeps it across module switch and re
   expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
   const samples = new Int16Array(bytes.buffer, bytes.byteOffset + 44, (bytes.length - 44) / 2);
   expect(Math.max(...samples.slice(0, 20000).map(Math.abs))).toBeGreaterThan(1000);
+
+  const [archive] = await Promise.all([page.waitForEvent('download'), page.getByTestId('library-zip').click()]);
+  const wavs = unzipSync(await readFile(await archive.path()));
+  expect(Object.keys(wavs)).toEqual([expect.stringMatching(/^\d+-Blues 练习 1\.wav$/)]);
+  expect(Buffer.from(Object.values(wavs)[0]!).equals(bytes)).toBe(true);
 
   await item.getByTestId('library-delete').click();
   await item.getByRole('button', { name: '取消' }).click();
