@@ -3,6 +3,8 @@
  * validation/migration and the parameter mappings used by AmpChain. Everything is unit-testable.
  */
 
+import { parseIR, type CabinetIR } from './cabinetIR';
+
 export type PedalType = 'overdrive' | 'distortion';
 export const CABINETS = ['original', 'open', 'closed'] as const;
 export type Cabinet = typeof CABINETS[number];
@@ -20,6 +22,7 @@ export interface AmpSettings {
   tone: number;
   level: number;
   cab: Cabinet;
+  ir?: CabinetIR;
   gate: GateSettings;
   eq: EqSettings;
   comp: CompSettings;
@@ -69,7 +72,9 @@ export function parseAmpTone(value: unknown, fallback: AmpTone): AmpTone {
   const pedal = isObject(value.pedal) ? value.pedal : {};
   const delay = isObject(value.delay) ? value.delay : {};
   const reverb = isObject(value.reverb) ? value.reverb : {};
+  const ir = parseIR(value.ir);
   return {
+    ...(ir ? { ir } : {}),
     drive: num(value.drive, RANGES.drive, fallback.drive),
     tone: num(value.tone, RANGES.tone, fallback.tone),
     level: num(value.level, RANGES.level, fallback.level),
@@ -109,7 +114,7 @@ export function sameTone(a: AmpTone, b: AmpTone): boolean {
   const close = (x: number, y: number) => Math.abs(x - y) < 1e-6;
   const flat = (tone: AmpTone): (number | boolean | string)[] => [
     tone.drive, tone.tone, tone.level, tone.eq.bass, tone.eq.mid, tone.eq.treble,
-    tone.cab, tone.gate.on, tone.gate.threshold,
+    tone.cab, tone.ir?.on ?? false, tone.ir?.rate ?? 0, tone.ir?.bits ?? 0, tone.ir?.pcm ?? '', tone.gate.on, tone.gate.threshold,
     tone.comp.on, tone.comp.sustain, tone.comp.level,
     tone.pedal.on, tone.pedal.type, tone.pedal.gain, tone.pedal.tone, tone.pedal.level,
     tone.delay.on, tone.delay.time, tone.delay.feedback, tone.delay.mix,

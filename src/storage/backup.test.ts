@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { encodeWav } from '../audio/studioDsp';
-import { DEFAULT_AUDIO } from './audioSettings';
+import { DEFAULT_AUDIO, parseAudioSettings } from './audioSettings';
+import { readIR } from '../audio/cabinetIR';
+import { toneOf } from '../audio/fx';
 import { packBackup, readBackup, type Snapshot } from './backup';
 import { DEFAULT_PREFS } from './prefs';
 
@@ -39,6 +41,18 @@ async function modified(edit: (manifest: Snapshot & { version: number }) => void
 }
 
 describe('local backup', () => {
+  it('restores active and saved IRs and rejects corrupt embedded PCM', async () => {
+    const data = fixture();
+    const ir = readIR(encodeWav(Float32Array.of(1, 0, -0.25), 48000));
+    const amp = { ...DEFAULT_AUDIO.amp, ir };
+    const settings = { ...DEFAULT_AUDIO, amp, customPresets: [{ id: 'custom-1', name: 'IR', amp: toneOf(amp) }] };
+    data.settings['gt-trainer.audio.v1'] = JSON.stringify(settings);
+    const restored = await readBackup(await packBackup(data));
+    expect(parseAudioSettings(restored.data.settings['gt-trainer.audio.v1']!)).toEqual(settings);
+    await expect(readBackup(await modified(m => {
+      m.settings['gt-trainer.audio.v1'] = JSON.stringify({ ...settings, amp: { ...amp, ir: { ...ir, pcm: 'invalid!' } } });
+    }))).rejects.toMatchObject({ reason: 'invalid' });
+  });
   it('round-trips the six stores, including original audio, ids and all local preferences', async () => {
     const data = fixture();
     const restored = await readBackup(await packBackup(data));

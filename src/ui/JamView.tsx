@@ -54,7 +54,14 @@ function safeChords(config: JamConfig): JamChord[] {
 
 export function JamView() {
   const { t } = useTranslation();
-  const studio = useStudio({ shared: false });
+  const studio = useStudio({ shared: false, captureJam: true });
+  const [mixUrl, setMixUrl] = useState('');
+  useEffect(() => {
+    const mix = studio.take?.mix;
+    const url = mix instanceof Blob ? URL.createObjectURL(mix) : '';
+    setMixUrl(url);
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [studio.take]);
   const [{ source, config }, setState] = useState(initial);
   const [scaleIndex, setScaleIndex] = useState(0);
   const [selectedBar, setSelectedBar] = useState(0);
@@ -396,6 +403,17 @@ export function JamView() {
           {studio.takeSave.state === 'saved' && <> · <a href="#/studio">{t('jam.record.saved')}</a></>}
           {studio.takeSave.state === 'error' && <button type="button" className="btn small" onClick={studio.saveTake}>{t('library.retry')}</button>}
         </p>}
+        {studio.take && studio.recording === 'idle' && <>
+          <p className="hint">{t('jam.record.exportNote')}</p>
+          {studio.take.padded && <p role="status">{t('jam.record.padded')}</p>}
+          <div className="btn-row">
+            <a className="btn" data-testid="jam-solo" href={studio.take.url} download="gt-solo.wav">{t('jam.record.solo')}</a>
+            {mixUrl && studio.take.mix instanceof Blob
+              ? <a className="btn" data-testid="jam-mix" href={mixUrl} download="gt-jam.wav">{t('jam.record.mix')}</a>
+              : <button type="button" className="btn" disabled>{t('jam.record.mix')}</button>}
+          </div>
+          {typeof studio.take.mix === 'string' && <p role="status">{t(`jam.record.${studio.take.mix}`)}</p>}
+        </>}
       </details>
 
       <SongRecommendations chords={chords} tonic={config.tonic} harmony={recommendations.harmony} form={recommendations.form} inspiration={recommendations.inspiration} />

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { encodeWav } from '../src/audio/studioDsp';
 import { unzipSync } from 'fflate';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -70,6 +71,45 @@ test('opens the input with monitoring off, records a non-empty take, plays and e
   expect(bytes.length).toBeGreaterThan(44 + 20000);
   const samples = new Int16Array(bytes.buffer, bytes.byteOffset + 44, (bytes.length - 44) / 2);
   expect(Math.max(...samples.slice(0, 40000).map(Math.abs))).toBeGreaterThan(1000);
+});
+
+test('a cabinet WAV survives preset download, reimport and reload; convolution attenuates only the wet path', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.getByTestId('amp-fx-reverb').click();
+  const exchange = page.getByTestId('amp-exchange');
+  await exchange.locator('summary').first().click();
+  const file = page.getByTestId('amp-exchange-file');
+  const impulse = new Float32Array(480);
+  impulse[0] = 0.25;
+  await file.setInputFiles({ name: 'Quarter.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(impulse, 48000)) });
+  await expect(page.getByTestId('amp-draft-ir')).toHaveAttribute('aria-pressed', 'true');
+  const confirm = page.getByTestId('amp-exchange-confirm');
+  await confirm.click();
+  await page.getByTestId('amp-exchange-source').selectOption({ label: 'Quarter' });
+  const downloading = page.waitForEvent('download');
+  await page.getByTestId('amp-exchange-download').click();
+  const buffer = await readFile(await (await downloading).path());
+  expect(JSON.parse(buffer.toString()).amp.ir.rate).toBe(48000);
+  await file.setInputFiles({ name: 'tone.json', mimeType: 'application/json', buffer });
+  await expect(confirm).toBeDisabled();
+  await page.getByTestId('amp-exchange-name').fill('Reloaded');
+  await confirm.click();
+  await page.reload();
+  await page.getByTestId('amp-preset').selectOption({ label: 'Reloaded' });
+  await expect(page.getByTestId('amp-ir')).toHaveAttribute('aria-pressed', 'true');
+  await openInput(page);
+  const peak = () => page.getByTestId('studio-level').evaluate(node => Number(node.getAttribute('data-peak')));
+  await expect.poll(peak).toBeGreaterThan(-20);
+  const wet = Number(await (await recordTake(page, 700)).getAttribute('data-rms'));
+  const previous = await page.getByTestId('take-export').getAttribute('href');
+  await page.getByTestId('amp-ir').click();
+  await expect(page.getByTestId('amp-cab-original')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(peak).toBeGreaterThan(-20);
+  const take = await recordTake(page, 1000);
+  await expect(page.getByTestId('take-export')).not.toHaveAttribute('href', previous!);
+  const normal = Number(await take.getAttribute('data-rms'));
+  expect(normal - wet).toBeGreaterThan(10);
+  expect(normal - wet).toBeLessThan(14);
 });
 
 test('amp drive changes the recorded sound compared with bypass', async ({ page }) => {

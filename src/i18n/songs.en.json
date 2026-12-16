@@ -1,5 +1,12 @@
 {
   "songs": {
+    "exportNote": "Audible stems · {{from}} → {{end}} · {{speed}}%. Cursor to end, or one full A–B pass. Includes track levels, mute and solo, not count-in, added drums or master volume. Respect attribution and licensing.",
+    "exportMix": "Prepare mix WAV · gt-stems.wav",
+    "downloadMix": "Download mono mix · gt-stems.wav",
+    "exportPause": "Pause playback to export a stem mix WAV.",
+    "exportBlocked": "Turn off generated drums, leave a stem audible and move the cursor before the end.",
+    "exportError": "Cannot render. Shorten A–B, use normal speed or try matching sample rates on desktop (24 tracks max, 32 MB mobile / 96 MB desktop, subject to decoded memory limits).",
+    "exportClip": "Mix clipped. Lower track levels and render again.",
     "eyebrow": "Record · Play with stems",
     "title": "My stems",
     "intro": "Import stems you have the right to use (a ZIP or several audio files), mute guitar and bass, and practise with the rest of the band. Set an A–B loop, count-in, tempo/meter/start offset, write chords per bar and generate a simple drum part from the chart.",

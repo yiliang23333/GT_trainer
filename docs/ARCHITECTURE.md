@@ -2,6 +2,8 @@
 
 **Web PWA：理论、音频、存储及 Pages 已实现。** 当前层：
 
+本地音色交换：全局和 Studio 的 `AmpControls` 共用 `ToneExchange`，同一组旋钮编辑隔离草稿。`toneFile.ts` 按固定效果顺序校验 JSON，或从 ValhallaDelay XML 提取两个归一化旋钮，确认后只追加自定义预设。`cabinetIR.ts` 解析短 WAV，`fx.ts` 校验内嵌 PCM，`AmpChain` 只在效果路径创建箱体卷积；全备份沿用原音频设置键，不新增存储表。格式和限制见 ADR-0006。
+
 - `src/theory`：纯函数（无 DOM/React/音频）。`fretboard.ts`（找音 0–12 品）、`neck.ts`（0–24 品、根音列表、级数标签、频率）、`scales.ts`（14 种音阶、CAGED 窗口、3NPS）、`chords.ts`（音程、16 种和弦、按法搜索）、`keys.ts`（调内三/七和弦、罗马数字、进行解析、和弦→MIDI）、`tab.ts`（拍值、小节拆分、alphaTex 与纯文本 Tab、音符时间）。tonal 6.19.1 只在 theory 层内使用。
 - `src/content`：`styles.json`、`progressions.json`、`phrases.json` 与 `index.ts` 校验器；加载时校验失败直接抛 `ContentError`，不静默默认。
 - `src/practice`：找音会话、音阶把位测验、和弦构建测验、练耳出题/计分，随机数注入（`random.ts`）便于测试。
@@ -129,7 +131,8 @@ fx → AudioWorklet 采集(内联 Blob 模块, 2048 帧批次 + currentFrame) �
 ### Jam 伴奏 / Backing track（已发布）
 
 - 纯理论：`src/theory/jam.ts`（调内级数→和弦符号、移位、大小调切换、小节计时）；节奏型：`src/audio/jamPattern.ts`（各 groove 的鼓/贝斯/comping 事件，纯函数）；内容：`src/content/jam.json`（预设）与 `jamSongs.json`（参考乐曲元数据，带 provenance 与来源 URL）。
-- `src/audio/jamPlayer.ts` 用前瞻调度（可注入时钟与定时器，单测用假上下文）在 `StudioEngine` 的同一 AudioContext 上合成，输出到 `backingGain → destination`，不进入录音/循环总线，所以 Jam 内录音只有吉他干声（录音时关闭 Amp）。重复开始/换进行/改速度先停止并断开已排程的声源，避免叠音与定时器泄漏。
+- `src/audio/jamPlayer.ts` 在 `StudioEngine` 的同一 AudioContext 上前瞻合成。`backingGain` 接总音量；Jam 录音时另接同一采集 worklet 的第二输入。第一输入为吉他干声，独立存入录音库。`captureRange` 同帧裁剪，`JamMix` 分块生成临时单声道 PCM16 混音。离开 Jam 或新录音替换时释放下载链接，不向备份加表。见 ADR-0003。
+- `StemPlayer.exportMix` 复用 `stemGains` 及 `StemStretch`，直接从当前单声道缓冲分块输出 WAV；参数变化、播放或切歌卸载 `SongExport`，取消旧任务并撤销链接。生成不经设备输出，不修改原文件。见 ADR-0004。
 - `useStudio` 的 `onRelease` 监听在离页/后台/卸载释放时停止并丢弃播放器；Jam 与录音室共用 `studioGuard` 的未保存音频确认。自建进行存 localStorage（`src/storage/jamLibrary.ts`，逐项校验、上限 50），不改 Dexie 版本。
 - **参考乐曲推荐（已发布）**：`src/theory/progressionMatch.ts`（纯函数：把当前和弦与曲段级数比较，保留顺序与大小/属七等性质，按同型/循环起点/延长/骨架/片段分档，返回移调半音数）→ `src/content/songRecommend.ts`（对 `jamSongs.json` 中带来源的曲段 `harmony` 打分；`formOnly` 曲段只有曲式证据，整体循环吻合时单列“同曲式参考”，不进入同进行档；无曲段和声的只按调式/风格进入“灵感”）→ `src/ui/SongRecommendations.tsx`（当前匹配结论只由动态理由生成，歌曲静态文案只写曲目本身事实）。输入来自 `JamView` 实际解析的和弦，与预设/来源无关。
 - **乐句课程（已发布）**：`phrases.json` 每条带 `part`（1/2）、`difficulty`、`prerequisite`、`lessonKey`（解析时校验先修存在、小节数能被和弦数整除，保证伴奏和弦与谱面小节对齐）；课程文本在 `*.modules.json` 的 `content.lessons`。进度（当前课/步骤/练习速度、自报已练过）存 localStorage `gt-trainer.phrases.v1`（`src/storage/phraseProgress.ts`；`bpm` 可选，兼容旧数据），不动 Dexie/attempts/录音。路由 `#/phrases?id=&step=&bpm=` 用 `history.replaceState` 同步；当前练习速度是播放、进 Jam（`bpm`）与 Jam 返回（`step=apply&bpm=`）的唯一来源，换步骤/速度先停止示范播放。

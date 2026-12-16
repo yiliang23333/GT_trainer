@@ -1,5 +1,6 @@
 import { noiseBuffer, synthDrum } from './jamPlayer';
 import { StemStretch } from './stemPlayerStretch';
+import { mixStems, type MixRange } from './mixdown';
 import { drumHits, memoryVerdict, songSegments, songTimeAt, type ChartBar, type LoopRange, type SongTiming } from './stems';
 
 export interface StemTimers {
@@ -64,6 +65,10 @@ export class StemPlayer {
 
   get playing(): boolean { return this.options !== null; }
   get duration(): number { return Math.max(0, ...this.buffers.map(buffer => buffer.duration)); }
+
+  exportMix(gains: number[], range: MixRange, signal: AbortSignal, progress: (percent: number) => void) {
+    return mixStems(this.buffers, gains, range, signal, progress);
+  }
 
   setBuffers(buffers: AudioBuffer[]): void {
     this.stop();

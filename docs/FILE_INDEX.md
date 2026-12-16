@@ -2,7 +2,7 @@
 
 更新：2026-12-15（和声实时判分、本机备份、分轨变速）。文件表由 `npm run docs:index` 按 `git ls-files`（含未忽略的新文件）重新生成：保留已有说明，新文件追加并标 TODO，需手工补一句话说明；`npm run docs:check`（CI 中运行）在文件集合、文件数不一致或仍有 TODO 时失败。目录表与本段仍手工维护；每次工作结束与 HANDOFF 同步更新。
 
-范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **221 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
+范围：全部 Git 跟踪文件；不列 `.git`、编辑器本地状态、被忽略的 node_modules/dist/测试输出或本机临时测试配置（本机排除的 `pw.alt.config.ts` 不会被脚本列入）。当前共 **227 个文件**；无 LICENSE。截图仅保存在会话目录，不列作仓库文件。
 
 ## 当前目录 / Current Directories
 
@@ -249,5 +249,11 @@
 | [src/storage/backup.ts](../src/storage/backup.ts) | 本机 ZIP 生成、摘要及数据校验、覆盖恢复与批量 WAV 下载 |
 | [src/ui/BackupPanel.tsx](../src/ui/BackupPanel.tsx) | 今日页备份、影响预览和恢复确认，以及录音库共用的下载组件 |
 | [src/ui/HarmonyListener.tsx](../src/ui/HarmonyListener.tsx) | 和声练习干声订阅、随拍切换判分目标与记录统计 |
+| [src/audio/mixdown.test.ts](../src/audio/mixdown.test.ts) | 实测导出 PCM 的通道、帧对齐、增益、静音、独奏、缺失及预算保护 |
+| [src/audio/mixdown.ts](../src/audio/mixdown.ts) | 同步 Jam 双路采集混音及分轨分块保调 WAV 导出 |
+| [src/audio/cabinetIR.ts](../src/audio/cabinetIR.ts) | 箱体 IR 的 RIFF PCM 校验、无元数据封装、重采样与峰值保护 |
+| [src/audio/toneFile.test.ts](../src/audio/toneFile.test.ts) | 音色版本、顺序、参数、重名以及 16/24 位脉冲响应边界测试 |
+| [src/audio/toneFile.ts](../src/audio/toneFile.ts) | GT 音色 JSON v1 严格校验、导出与 ValhallaDelay 剪贴板参数映射 |
+| [src/ui/ToneExchange.tsx](../src/ui/ToneExchange.tsx) | 共用音色交换面板：插件 XML、IR、JSON 和手动迁移预览与另存 |
 
 计划中的目录与资源（如模型/采样）见 [AGENTS](../AGENTS.md)；不要把规划目录列成现有文件。

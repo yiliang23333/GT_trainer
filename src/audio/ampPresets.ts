@@ -29,6 +29,11 @@ const CUSTOM_PREFIX = 'custom-';
 
 export const isCustomId = (id: string) => id.startsWith(CUSTOM_PREFIX);
 
+export function duplicateName(custom: readonly CustomPreset[], name: string) {
+  const normalized = (s: string) => s.trim().normalize('NFKC').toLowerCase();
+  return custom.some(item => normalized(item.name) === normalized(name));
+}
+
 export function findPreset(id: string | null, custom: readonly CustomPreset[]): AmpPreset | CustomPreset | null {
   if (!id) return null;
   return AMP_PRESETS.find(preset => preset.id === id) ?? custom.find(preset => preset.id === id) ?? null;
@@ -47,8 +52,10 @@ export function applyPreset(amp: AmpSettings, preset: AmpPreset): AmpSettings {
 /** Adds a user preset with the whole current chain; the oldest is not dropped silently (returns null when full). */
 export function addCustomPreset(custom: readonly CustomPreset[], name: string, amp: AmpSettings, now: number): CustomPreset[] | null {
   const clean = name.trim().slice(0, 40);
-  if (!clean || custom.length >= MAX_CUSTOM_PRESETS) return null;
-  return [...custom, { id: `${CUSTOM_PREFIX}${now.toString(36)}`, name: clean, amp: toneOf(amp) }];
+  if (!clean || custom.length >= MAX_CUSTOM_PRESETS || duplicateName(custom, clean)) return null;
+  let id = `${CUSTOM_PREFIX}${now.toString(36)}`;
+  while (custom.some(item => item.id === id)) id = `${CUSTOM_PREFIX}${(++now).toString(36)}`;
+  return [...custom, { id, name: clean, amp: toneOf(amp) }];
 }
 
 /** Validates a stored user preset; presets saved before effects existed load with every effect off. */

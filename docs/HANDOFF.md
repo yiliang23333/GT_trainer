@@ -1,8 +1,28 @@
 # 项目交接 / Handoff
 
-更新：2026-12-15。先读 [AI_START_HERE](../AI_START_HERE.md)、[AGENTS](../AGENTS.md)、本节、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束同步交接和 [FILE_INDEX](FILE_INDEX.md)。
+更新：2026-12-16。先读 [AI_START_HERE](../AI_START_HERE.md)、[AGENTS](../AGENTS.md)、本节、[ROADMAP](ROADMAP.md)、[ARCHITECTURE](ARCHITECTURE.md) 与 ADR。每次结束同步交接和 [FILE_INDEX](FILE_INDEX.md)。
 
-## 0. 本轮：练习、音色、数据迁移与 main 发布
+## 0. WAV 导出、音色交换与箱体 IR
+
+基线 `81958a0`。本版合入两批功能；经用户授权，只普通快进 `main`，不改旧分支和环境配置。部署状态见同一提交的 [CI](https://github.com/yiliang23333/GT_trainer/actions/workflows/ci.yml) 与 [Pages](https://github.com/yiliang23333/GT_trainer/actions/workflows/pages.yml)。`main` 上的工作流限 `main`，环境仍允许旧 fretboard 分支，不代表旧工作流已被禁用。
+
+发布前验证：`npx tsc --noEmit`、`npm run test`（244/244）、`npm run build`（仅体积警告）、`npm run docs:check`（227 文件）和 `npm run test:e2e -- --project=mobile-chromium --project=desktop-chromium --workers=2 --trace=retain-on-failure`（162/162）通过。Logic/实际插件、物理 iPhone Safari、声卡环回延迟与长录内存仍待验收。
+
+全局 Amp 与 Studio → 音色导入 / 导出：GT JSON v1 可携带完整效果参数与短 WAV 箱体 IR，不带设备、整链旁通或录音。ValhallaDelay 原生剪贴板 XML 可粘贴或选文件，仅近似映射 Mix / Feedback，时间需手调；其他 DAW 可对照参数编辑，不能运行 Logic Patch 或 AU/VST。保存后手动选择新预设；上限 8 个，不覆盖同名。格式及官方依据见 ADR-0006。
+
+候选阶段另用移动/桌面 Chromium 针对性覆盖 IR 独立导入导出、完整 ZIP 回滚与恢复、0.25 脉冲湿声衰减 10–14 dB、干声表头及混音。4184 预览中，深色 320 中文、390/1440 英文实际导入合成 XML 并保存，无横向溢出。
+
+### WAV 混音下载
+
+Jam 展开录音，戴耳机录一段，停止后可分别下载 Solo 或当前录音与当时 Jam 的混音。只有 Solo 进库和备份。请在重录或离页前下载混音，旧录音不猜伴奏。实测浏览器出现过重复 128 帧和时钟跳变；同一 worklet 双路按帧去重，≤250 ms 的前跳填等长静音并提示，无法保证同步则禁用混音。Jam 混音 PCM 限 20 MB。见 ADR-0003。
+
+分轨暂停、关闭附加鼓组，在混音器下方生成再下载当前可听轨道 WAV。光标至末尾或完整 A–B 一次，保留 50%–100% 速度，超幅提示。24 轨，WAV 手机 32 MB/桌面 96 MB；含解码、工作块和双份文件的预算见 ADR-0004。无持久化混音、无新依赖。
+
+核对真实下载、录音库 Solo PCM 不变、从混音反推出伴奏并与采集帧逐样比对、220 Hz 合成轨 50% 导出时长及 RMS。另在 390 宽 Chromium 打开内置 Slow Blues，50% 整曲生成 22.05 kHz WAV（24,828,344 字节），1 秒 A–B 生成 2 秒 WAV。自动化不代表硬件验收。
+
+`npm run docs:check` 通过（223 文件）。本地预览 `http://127.0.0.1:4183/GT_trainer/#/songs`，入口 `index-tSCz2vdj.js`。
+
+## 历史：练习、音色、数据迁移与 main 发布
 
 基线 `67e8487`。`8c0d9cf` 限制新版 Pages 只接受 main push 或在 main 手动部署；`280e9b7` 在 CI 加移动/桌面 Chromium 和失败 trace。只快进 main，不同步其他分支或更改远端设置。旧分支仍可能有旧工作流，勿手动触发。CI 与 Pages 独立，以目标 SHA 的两项 Actions 结果及公网脚本核对发布，不以本地测试代替。
 

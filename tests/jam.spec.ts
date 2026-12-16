@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 declare global {
   interface Window {
     jamAudio: { contexts: AudioContext[]; sources: number };
+    jamFrames: { frame: number; data: Float32Array; band: Float32Array }[];
   }
 }
 
@@ -177,7 +178,15 @@ test('Studio device check reports a stereo interface and spots a guitar on the l
 });
 
 test('records a dry guitar take over the backing into the local library', async ({ page }) => {
+  test.setTimeout(60000);
   await page.addInitScript(() => {
+    window.jamFrames = [];
+    window.AudioWorkletNode = class extends AudioWorkletNode {
+      constructor(...args: ConstructorParameters<typeof AudioWorkletNode>) {
+        super(...args);
+        this.port.addEventListener('message', event => window.jamFrames.push(event.data));
+      }
+    };
     navigator.mediaDevices.getUserMedia = async () => {
       const context = new AudioContext();
       await context.resume();
@@ -197,11 +206,54 @@ test('records a dry guitar take over the backing into the local library', async 
   await page.getByTestId('jam-open-input').click();
   await expect(page.getByTestId('jam-rec')).toBeEnabled();
   await page.getByTestId('jam-rec').click();
-  await page.waitForTimeout(900);
+  await expect(page.getByTestId('jam-status')).toHaveAttribute('data-bar', '1', { timeout: 10000 });
+  await expect(page.getByTestId('jam-status')).toHaveAttribute('data-bar', '2', { timeout: 10000 });
   await page.getByTestId('jam-rec-stop').click();
   await expect(page.getByTestId('jam-take-save')).toHaveAttribute('data-state', 'saved', { timeout: 10000 });
   await expect(page.getByTestId('jam-status')).toHaveAttribute('data-playing', 'true');
   await page.getByTestId('jam-stop').click();
+  await expect(page.getByTestId('jam-mix')).toBeVisible();
+  const signals = await page.evaluate(async () => {
+    const read = async (id: string) => {
+      const link = document.querySelector<HTMLAnchorElement>(`[data-testid="${id}"]`)!;
+      const wav = await (await fetch(link.href)).arrayBuffer();
+      return { mono: new DataView(wav).getUint16(22, true), samples: new Int16Array(wav, 44) };
+    };
+    const solo = await read('jam-solo');
+    const mix = await read('jam-mix');
+    let bandEnergy = 0;
+    const recovered = Float32Array.from(mix.samples, (s, i) => (2 * s - solo.samples[i]!) / 32768);
+    for (const sample of recovered) bandEnergy += sample ** 2;
+    const matching = window.jamFrames.some(({ band, data }) =>
+      band.length >= 512 && band.subarray(0, 512).some(s => Math.abs(s) > 0.05) && data.some(s => Math.abs(s) > 0.1) &&
+      recovered.some((s, i) => Math.abs(s - band[0]!) < 0.0001 &&
+        band.subarray(0, 512).every((v, j) => Math.abs(v - recovered[i + j]!) < 0.0001 &&
+          Math.abs(data[j]! - solo.samples[i + j]! / 32768) < 0.0001)));
+    const stored = await new Promise<ArrayBuffer[]>((resolve, reject) => {
+      const request = indexedDB.open('gt-trainer');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const rows = request.result.transaction('recordingAudio').objectStore('recordingAudio').getAll();
+        request.result.close();
+        rows.onerror = () => reject(rows.error);
+        rows.onsuccess = () => resolve(rows.result.map(row => row.wav));
+      };
+    });
+    const preserved = stored.length === 1 && stored[0]!.byteLength === solo.samples.byteLength + 44 &&
+      new Int16Array(stored[0]!, 44).every((sample, i) => sample === solo.samples[i]);
+    return { mono: [solo.mono, mix.mono], frames: solo.samples.length, mixFrames: mix.samples.length,
+      matching, preserved, bandRms: Math.sqrt(bandEnergy / solo.samples.length) };
+  });
+  expect(signals.mono).toEqual([1, 1]);
+  expect(signals.frames).toBe(signals.mixFrames);
+  expect(signals.bandRms).toBeGreaterThan(0.001);
+  expect(signals.matching).toBe(true);
+  expect(signals.preserved).toBe(true);
+  for (const name of ['solo', 'mix']) {
+    const downloading = page.waitForEvent('download');
+    await page.getByTestId(`jam-${name}`).click();
+    expect((await downloading).suggestedFilename()).toBe(name === 'solo' ? 'gt-solo.wav' : 'gt-jam.wav');
+  }
   await page.evaluate(() => { window.location.hash = '#/studio'; });
   await expect(page.getByTestId('library-item').first()).toBeVisible();
 });

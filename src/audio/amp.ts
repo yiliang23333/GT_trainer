@@ -1,5 +1,6 @@
 import { dbToGain, driveCurve, driveGain, toneCutoff } from './studioDsp';
 import { CLASSIC_ROCK } from './ampPresets';
+import { cabinetKernel, type CabinetIR } from './cabinetIR';
 import { CAB_VOICING, compParams, delaySeconds, gateCurve, pedalCurve, pedalGainDb, pedalToneHz, reverbImpulse, safeFeedback, type AmpSettings } from './fx';
 
 export type { AmpSettings, AmpTone, PedalType, FxId } from './fx';
@@ -49,6 +50,8 @@ export class AmpChain {
   private readonly presence: BiquadFilterNode;
   private readonly highs: BiquadFilterNode;
   private readonly cab: BiquadFilterNode;
+  private cabinetIR: CabinetIR | undefined;
+  private cabinetNode?: ConvolverNode;
   private readonly level: GainNode;
   // Delay
   private readonly delay: DelayNode;
@@ -179,6 +182,29 @@ export class AmpChain {
     this.reverbDecay = decay;
   }
 
+  private setCabinet(ir?: CabinetIR) {
+    const old = this.cabinetIR;
+    if (old?.pcm === ir?.pcm && old?.rate === ir?.rate && old?.bits === ir?.bits) return;
+    if (ir) {
+      const kernel = cabinetKernel(ir, this.context.sampleRate);
+      const buffer = this.context.createBuffer(1, kernel.length, this.context.sampleRate);
+      buffer.copyToChannel(kernel, 0);
+      const next = this.context.createConvolver();
+      next.normalize = false;
+      next.buffer = buffer;
+      this.treble.disconnect();
+      this.cabinetNode?.disconnect();
+      this.treble.connect(next).connect(this.cab);
+      this.cabinetNode = next;
+    } else {
+      this.treble.disconnect();
+      this.cabinetNode?.disconnect();
+      this.cabinetNode = undefined;
+      this.treble.connect(this.body);
+    }
+    this.cabinetIR = ir;
+  }
+
   set(settings: AmpSettings): void {
     const { gate, comp, pedal, eq, delay, reverb } = settings;
     this.ramp(this.chainGain.gain, settings.enabled ? 1 : 0);
@@ -208,6 +234,7 @@ export class AmpChain {
     this.ramp(this.mid.gain, eq.mid);
     this.ramp(this.treble.gain, eq.treble);
     const voicing = CAB_VOICING[settings.cab];
+    this.setCabinet(settings.enabled && settings.ir?.on ? settings.ir : undefined);
     this.ramp(this.body.gain, voicing.body);
     this.ramp(this.presence.gain, voicing.presence);
     this.ramp(this.highs.gain, voicing.highs);

@@ -2,7 +2,7 @@
 
 > 用户会把整个仓库 clone 给你，并只发这一个文件。读完它你就应该能继续开发。
 > 本文是**入口和摘要**，细节以链接的文档为准；如有冲突，以代码和 `git log` 为准，并在 [docs/HANDOFF.md](docs/HANDOFF.md) 记录。
-> 2026-12-15：功能基线 `ea91575`。发布分支已改为 `main`，实际运行结果以对应 SHA 的 GitHub Actions 为准。
+> 2026-12-16：本版在 `81958a0` 基础上加入 WAV 混音导出、音色交换和箱体 IR。仅快进 `main` 发布；实际部署版本见 [Pages 运行记录](https://github.com/yiliang23333/GT_trainer/actions/workflows/pages.yml)。
 
 ## 0. 与用户沟通
 
@@ -108,6 +108,7 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 - **和声练习**：`harmony.json`（+ `harmony.ts` 校验每个和弦有按法与目标音）。
 - **参考乐曲**：`jamSongs.json`，只存元数据、有来源的曲段和声与 https 搜索链接（白名单主机）；不确定的事实宁可不写。
 - **Amp 预设**：`src/audio/ampPresets.ts`，用原创通用名，不冒用品牌型号。
+- **音色交换**：全局和 Studio 共用 `ToneExchange.tsx`；`audio/toneFile.ts` 处理 GT JSON v1 与 ValhallaDelay 剪贴板 XML（延迟 Mix/反馈位置近似，时间手调）。`audio/cabinetIR.ts` 处理有使用权的单声道 16/24 位 WAV 箱体 IR，≤200 ms/64 KiB，随音色及本机备份保存。不运行 Logic/AU/VST，不把演奏录音当 IR。见 ADR-0006。
 - **i18n**：`src/i18n/` 按组：`zh/en.json`（外壳）、`*.modules.json`（理论模块与内容）、`practice.*`、`studio.*`、`jam.*`、`audio.*`、`songs.*`。**zh/en 键必须一致**，各组顶层键不得重名（浅合并）；有测试守护。音名/和弦符号按领域规则显示，不当普通文案翻译。
 
 ## 8. 发布与部署
@@ -142,8 +143,8 @@ E2E 用伪造的媒体流/合成音频，不联网、不下载真实曲目。417
 1. **真机验收与阈值调整**：按 HANDOFF §5 与 HARDWARE_TEST_PRESONUS 在 iPhone/Mac/PreSonus 上记录检测准确率与延迟，据此调 `audio/tracker.ts` 的 `DEFAULT_TRACKER` 并加手动延迟校准。
 2. 排查 WebKit 内置分轨加载超时，实测慢放瞬态、CPU 与大备份内存峰值。
 3. 在真吉他上核对和声判分的误判和拒判率。
-4. 效果扩展：调制类、箱体 IR（先测 iPhone CPU）；必要时检测迁移到 AudioWorklet。
-5. Studio 后续：波形、量化、多轨、伴奏+吉他混音导出。
+4. 效果扩展：先测已有箱体 IR 的 iPhone CPU 与延迟；调制类仍待评估，必要时检测迁移到 AudioWorklet。
+5. Studio 后续：波形、量化、多轨。现有 Jam 在当前录音重录或离页前可下载 Solo 或同步混音；只有 Solo 入库。分轨页暂停后按光标到结尾或 A–B 一遍导出当前混音，支持保调慢放，不含附加鼓组。见 `src/audio/mixdown.ts`、ADR-0003/0004；优先验证 iPhone 大文件下载。
 
 ## 12. 你的工作方式
 

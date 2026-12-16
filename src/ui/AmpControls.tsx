@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AmpSettings, FxId } from '../audio/amp';
-import { addCustomPreset, AMP_PRESETS, applyPreset, findPreset, isCustomId, isModified, MAX_CUSTOM_PRESETS } from '../audio/ampPresets';
-import { CABINETS, FX_IDS, RANGES } from '../audio/fx';
+import { addCustomPreset, AMP_PRESETS, applyPreset, duplicateName, findPreset, isCustomId, isModified, MAX_CUSTOM_PRESETS } from '../audio/ampPresets';
+import { CABINETS, FX_IDS, RANGES, toneOf } from '../audio/fx';
+import { ToneExchange } from './ToneExchange';
 import { updateAudioSettings } from '../storage/audioSettings';
 import { useAudioSettings } from './useMicrophone';
 import './audio.css';
@@ -33,9 +34,11 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
 }) {
   const { t } = useTranslation();
   const settings = useAudioSettings();
+  const current = useMemo(() => toneOf(amp), [amp]);
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const preset = findPreset(settings.ampPreset, settings.customPresets);
   const modified = isModified(amp, preset);
   const label = (id: string) => isCustomId(id) ? settings.customPresets.find(item => item.id === id)?.name ?? id : t(`amp.preset.${id}`);
@@ -48,7 +51,11 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
     const list = addCustomPreset(settings.customPresets, name, amp, Date.now());
     if (!list) return;
     const added = list[list.length - 1];
-    updateAudioSettings(value => ({ ...value, customPresets: list, ampPreset: added?.id ?? value.ampPreset }));
+    if (!updateAudioSettings(value => ({ ...value, customPresets: list, ampPreset: added?.id ?? value.ampPreset }), true)) {
+      setSaveError(true);
+      return;
+    }
+    setSaveError(false);
     setSaved(added?.name ?? null);
     setNaming(false);
     setName('');
@@ -58,10 +65,9 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
     updateAudioSettings(value => ({ ...value, customPresets: value.customPresets.filter(item => item.id !== preset.id), ampPreset: null }));
     setSaved(null);
   };
-  const set = <K extends FxId>(id: K, change: Partial<AmpSettings[K]>) => onChange({ ...amp, [id]: { ...amp[id], ...change } });
-  const state = (on: boolean) => t(on ? 'amp.on' : 'amp.off');
   const id = (name: string) => `${idPrefix}-${name}`;
   const full = settings.customPresets.length >= MAX_CUSTOM_PRESETS;
+  const duplicate = duplicateName(settings.customPresets, name);
 
   return (
     <div className="amp-controls" data-testid={id('controls')}>
@@ -87,6 +93,40 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
         <button type="button" className="btn" data-testid={id('restore')} onClick={() => onChange(applyPreset(amp, preset), preset.id)}>{t('amp.restore')}</button>
       </p>}
 
+      <ToneExchange id={id('exchange')} current={current} custom={settings.customPresets}
+        render={(draft, setDraft) => <AmpKnobs amp={{ ...draft, enabled: true }} idPrefix={id('draft')} onChange={next => setDraft(toneOf(next))} />} />
+      <AmpKnobs amp={amp} idPrefix={idPrefix} onChange={onChange} />
+      <p className="hint">{t('amp.hint')}</p>
+
+      <div className="btn-row">
+        {naming
+          ? <>
+            <label className="inline">{t('amp.nameLabel')}
+              <input type="text" maxLength={40} value={name} data-testid={id('name')} onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') save(); }} />
+            </label>
+            <button type="button" className="btn primary" disabled={!name.trim() || duplicate || full} data-testid={id('save-confirm')} onClick={save}>{t('amp.save')}</button>
+            <button type="button" className="btn" onClick={() => setNaming(false)}>{t('library.cancel')}</button>
+          </>
+          : <button type="button" className="btn" disabled={full} data-testid={id('save')} onClick={() => { setNaming(true); setSaved(null); }}>{t('amp.saveAs')}</button>}
+        {preset && isCustomId(preset.id) && !naming && <button type="button" className="btn" data-testid={id('remove')} onClick={remove}>{t('amp.remove')}</button>}
+      </div>
+      {naming && duplicate && <p role="alert">{t('amp.exchange.duplicate')}</p>}
+      {saveError && <p role="alert">{t('amp.exchange.storage')}</p>}
+      {full && <p className="hint">{t('amp.full', { count: MAX_CUSTOM_PRESETS })}</p>}
+      {saved && <p className="status-line" role="status" data-testid={id('saved')}>{t('amp.saved', { name: saved })}</p>}
+    </div>
+  );
+}
+
+function AmpKnobs({ amp, onChange, idPrefix }: {
+  amp: AmpSettings; onChange: (next: AmpSettings) => void; idPrefix: string;
+}) {
+  const { t } = useTranslation();
+  const set = <K extends FxId>(id: K, change: Partial<AmpSettings[K]>) => onChange({ ...amp, [id]: { ...amp[id], ...change } });
+  const state = (on: boolean) => t(on ? 'amp.on' : 'amp.off');
+  const id = (name: string) => `${idPrefix}-${name}`;
+  const ir = amp.ir;
+  return (
       <fieldset className="knobs" disabled={!amp.enabled}>
         <legend className="visually-hidden">{t('studio.amp.title')}</legend>
         <div className="fx-switches" role="group" aria-label={t('amp.fxTitle')}>
@@ -104,9 +144,13 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
           <div className="btn-row" role="group" aria-label={t('amp.cabLabel')}>
             <span>{t('amp.cabLabel')}</span>
             {CABINETS.map(cab => (
-              <button key={cab} type="button" className="btn" aria-pressed={amp.cab === cab} data-testid={id(`cab-${cab}`)}
-                onClick={() => onChange({ ...amp, cab })}>{t(`amp.cab.${cab}`)}</button>
+              <button key={cab} type="button" className="btn" aria-pressed={!ir?.on && amp.cab === cab} data-testid={id(`cab-${cab}`)}
+                onClick={() => onChange({ ...amp, cab, ...(ir && { ir: { ...ir, on: false } }) })}>{t(`amp.cab.${cab}`)}</button>
             ))}
+            {ir && <button type="button" className="btn" aria-pressed={ir.on} data-testid={id('ir')}
+              onClick={() => onChange({ ...amp, ir: { ...ir, on: !ir.on } })}>
+              {t('amp.exchange.ir', { rate: ir.rate, bits: ir.bits, ms: Math.round(atob(ir.pcm).length * 8000 / ir.bits / ir.rate) })}
+            </button>}
           </div>
           <div className="fx-grid">
             <Slider id={id('drive')} label={t('studio.amp.drive')} value={amp.drive} min={0} max={10} step={0.5} display={String(amp.drive)} onChange={drive => onChange({ ...amp, drive })} />
@@ -168,22 +212,5 @@ export function AmpControls({ amp, onChange, idPrefix = 'amp' }: {
           </div>
         </details>
       </fieldset>
-      <p className="hint">{t('amp.hint')}</p>
-
-      <div className="btn-row">
-        {naming
-          ? <>
-            <label className="inline">{t('amp.nameLabel')}
-              <input type="text" maxLength={40} value={name} data-testid={id('name')} onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') save(); }} />
-            </label>
-            <button type="button" className="btn primary" disabled={!name.trim()} data-testid={id('save-confirm')} onClick={save}>{t('amp.save')}</button>
-            <button type="button" className="btn" onClick={() => setNaming(false)}>{t('library.cancel')}</button>
-          </>
-          : <button type="button" className="btn" disabled={full} data-testid={id('save')} onClick={() => { setNaming(true); setSaved(null); }}>{t('amp.saveAs')}</button>}
-        {preset && isCustomId(preset.id) && !naming && <button type="button" className="btn" data-testid={id('remove')} onClick={remove}>{t('amp.remove')}</button>}
-      </div>
-      {full && !naming && <p className="hint">{t('amp.full', { count: MAX_CUSTOM_PRESETS })}</p>}
-      {saved && <p className="status-line" role="status" data-testid={id('saved')}>{t('amp.saved', { name: saved })}</p>}
-    </div>
   );
 }

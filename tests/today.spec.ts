@@ -1,7 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DEFAULT_AUDIO } from '../src/storage/audioSettings';
+import { readIR } from '../src/audio/cabinetIR';
+import { encodeWav } from '../src/audio/studioDsp';
+import { toneOf } from '../src/audio/fx';
 
 test('full backup requires confirmation, rolls back on storage failure and restores settings and history', async ({ page }) => {
   await page.goto('./');
+  const ir = readIR(encodeWav(Float32Array.of(1, 0, -0.2), 44100));
+  const amp = { ...DEFAULT_AUDIO.amp, ir };
+  const audio = JSON.stringify({ ...DEFAULT_AUDIO, amp, customPresets: [{ id: 'custom-ir', name: 'My IR', amp: toneOf(amp) }] });
+  await page.evaluate(value => localStorage.setItem('gt-trainer.audio.v1', value), audio);
+  await page.reload();
   await page.getByLabel('界面语言').selectOption('en');
   await expect(page.getByTestId('backup-export')).toHaveText('Download full ZIP');
   const [archive] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
@@ -9,6 +18,7 @@ test('full backup requires confirmation, rolls back on storage failure and resto
   await page.getByLabel('Interface language').selectOption('zh');
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
     localStorage.setItem('other-app', 'keep');
+    localStorage.removeItem('gt-trainer.audio.v1');
     const request = indexedDB.open('gt-trainer');
     request.onsuccess = () => {
       const tx = request.result.transaction('attempts', 'readwrite');
@@ -47,6 +57,7 @@ test('full backup requires confirmation, rolls back on storage failure and resto
   await preview.getByRole('checkbox').check();
   await restore.click();
   await expect(page.getByLabel('Interface language')).toHaveValue('en');
+  expect(await page.evaluate(() => localStorage.getItem('gt-trainer.audio.v1'))).toBe(audio);
   await input.setInputFiles(path);
   await expect(preview).not.toContainText('1 answers');
   await expect(preview).toContainText('0 answers');

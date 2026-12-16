@@ -4,7 +4,7 @@
 
 构建一个移动练习优先、桌面可扩展的电吉他 PWA，把理论、指板、真实弹奏反馈、原创风格应用及少量音频工具串成练习闭环。
 
-本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。已实现指板找音与调音、节拍器、听我练、统计、理论与练耳、原创乐句课程、和声转换与可选实时判分、Jam、录音室与 Looper、全局输入与总音量、Amp 效果链（含门与箱体）、本机备份与批量录音下载、用户导入和三首内置 CC 分轨的同步保调慢放。功能位置见 AI_START_HERE。NAM、完整混音等需明确任务，不因自动执行扩大范围。
+本文件适用于所有 AI 编码工具，包括 GitHub Copilot、MiniMax Code 和读取 CLAUDE.md 的工具。已实现指板找音与调音、节拍器、听我练、统计、理论与练耳、原创乐句课程、和声转换与可选实时判分、Jam、录音室与 Looper、全局输入与总音量、Amp 效果链（含门、箱体 IR 和音色交换）、本机备份与批量录音下载、用户导入和三首内置 CC 分轨的同步保调慢放、Solo/Jam/分轨 WAV 导出。功能位置见 AI_START_HERE。NAM、完整 DAW 等需明确任务，不因自动执行扩大范围。
 
 发布规则：CI 在 push/PR 的构建后安装 Chromium 并运行移动、桌面两套 E2E，失败留 trace。新版 Pages 仅 `main` push 或手动选 `main` 才部署；历史分支上的旧工作流未修改。获授权后核对个人仓库、工作树与 `git fetch origin` 结果，仅在 `git merge-base --is-ancestor origin/main HEAD` 成功时普通快进 `git push origin HEAD:refs/heads/main`，不改其他分支，分叉即停，绝不强推。
 

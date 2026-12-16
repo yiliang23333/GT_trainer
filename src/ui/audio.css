@@ -41,3 +41,7 @@
 .amp-controls .fx-card > summary small { font-weight: 400; color: var(--muted); }
 .amp-controls .fx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 16px; }
 .amp-controls .knobs:disabled { opacity: .55; }
+.tone-exchange { overflow-wrap: anywhere; }
+.tone-exchange :is(label, select, input, textarea, fieldset) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.tone-exchange textarea { display: block; width: 100%; font: inherit; }
+.tone-exchange section { border-inline-start: 3px solid var(--brand); padding-inline-start: 8px; }

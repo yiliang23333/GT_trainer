@@ -5,11 +5,12 @@ import { reportStorageError, saveRecording, storageProblem, type RecordingKind, 
 import { getAudioSettings, updateAudioSettings } from '../storage/audioSettings';
 import { setStudioUnsaved } from './studioGuard';
 import { claimInput } from './useMicrophone';
+import { JamMix } from '../audio/mixdown';
 
 export type InputStatus = 'off' | 'starting' | 'on' | 'paused' | 'ended' | StudioError;
 export type LoopState = 'empty' | 'recording' | 'playing' | 'overdub' | 'stopped';
 export type Notice = 'takeSilent' | 'takeEmpty' | 'limit' | 'loopShort' | 'rateChanged' | 'released' | 'deviceFallback' | null;
-export interface Take { seconds: number; peakDb: number; rmsDb: number; url: string; sampleRate: number; data: Float32Array }
+export interface Take { seconds: number; peakDb: number; rmsDb: number; url: string; sampleRate: number; data: Float32Array; mix?: Blob | 'limit' | 'missing'; padded?: boolean }
 export interface LoopView { state: LoopState; seconds: number; layers: number; url: string | null }
 export interface Level { peakDb: number; rmsDb: number; clip: boolean }
 export interface Device { deviceId: string; label: string }
@@ -34,7 +35,7 @@ function storeAudio(kind: RecordingKind, data: Float32Array, sampleRate: number)
  * Hiding the page or leaving the module releases the input, stops every sound and closes the
  * AudioContext; recorded audio is kept and can be played again after a new tap.
  */
-export function useStudio({ shared = true }: { shared?: boolean } = {}) {
+export function useStudio({ shared = true, captureJam = false }: { shared?: boolean; captureJam?: boolean } = {}) {
   const [initial] = useState(getAudioSettings);
   const engine = useRef<StudioEngine | null>(null);
   const generation = useRef(0);
@@ -80,7 +81,7 @@ export function useStudio({ shared = true }: { shared?: boolean } = {}) {
   /** Creates the AudioContext on demand; must run synchronously inside a tap/click. */
   const ensureEngine = useCallback((): StudioEngine => {
     if (engine.current) return engine.current;
-    const created = new StudioEngine();
+    const created = new StudioEngine(captureJam);
     const current = settings.current;
     created.setTrim(current.trim);
     created.setAmp(current.amp);
@@ -91,7 +92,7 @@ export function useStudio({ shared = true }: { shared?: boolean } = {}) {
     engine.current = created;
     setLatency(created.latencyMs());
     return created;
-  }, []);
+  }, [captureJam]);
 
   const publishLoop = useCallback((state: LoopState) => {
     loopState.current = state;
@@ -119,7 +120,7 @@ export function useStudio({ shared = true }: { shared?: boolean } = {}) {
     });
   }, []);
 
-  const finishTake = useCallback((chunks: Float32Array[], sampleRate: number) => {
+  const finishTake = useCallback((chunks: Float32Array[], sampleRate: number, mix?: JamMix) => {
     takeCapture.current = null;
     setRecording('idle');
     const data = concatChunks(chunks);
@@ -127,6 +128,10 @@ export function useStudio({ shared = true }: { shared?: boolean } = {}) {
     const { peak, rms } = measure(data);
     if (takeRef.current) URL.revokeObjectURL(takeRef.current.url);
     const next: Take = { seconds: data.length / sampleRate, peakDb: toDb(peak), rmsDb: toDb(rms), url: wavUrl(data, sampleRate), sampleRate, data };
+    if (mix) {
+      next.mix = mix.finish(data.length, sampleRate);
+      next.padded = mix.padded;
+    }
     takeRef.current = next;
     setTake(next);
     // A silent take is kept on screen but only saved if the user asks for it.
@@ -142,15 +147,22 @@ export function useStudio({ shared = true }: { shared?: boolean } = {}) {
     const limit = MAX_TAKE_SECONDS * sampleRate;
     captured.current = 0;
     setNotice(null);
-    const range = captureRange(current, data => {
+    const mix = captureJam ? new JamMix() : undefined;
+    const range = captureRange(current, (data, frame, band) => {
+      const gap = mix?.padGap(frame, sampleRate);
+      if (gap) {
+        chunks.push(gap);
+        captured.current += gap.length;
+      }
+      mix?.append(data, frame, band);
       chunks.push(data);
       captured.current += data.length;
       if (captured.current >= limit && takeCapture.current) { setNotice('limit'); stopTakeRef.current(); }
     });
-    takeCapture.current = { range, finish: () => finishTake(chunks, sampleRate) };
+    takeCapture.current = { range, finish: () => finishTake(chunks, sampleRate, mix) };
     setElapsed(0);
     setRecording('recording');
-  }, [finishTake]);
+  }, [finishTake, captureJam]);
 
   const stopTake = useCallback(() => {
     const active = takeCapture.current;

@@ -95,18 +95,20 @@ export function subscribeAudioSettings(listener: Listener): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export function updateAudioSettings(change: (settings: AudioSettings) => AudioSettings): void {
+export function updateAudioSettings(change: (settings: AudioSettings) => AudioSettings, requireSave = false): boolean {
   const next = change(load());
-  if (next === current) return;
-  current = next;
+  if (next === current) return false;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
     failed = false;
   } catch (error) {
     console.error('Saving audio settings failed', error);
     failed = true;
+    if (requireSave) return false;
   }
+  current = next;
   for (const listener of listeners) listener();
+  return !failed;
 }
 
 /** Test hook: forget the cached copy so the next read parses storage again. */

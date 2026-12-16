@@ -84,6 +84,40 @@ const importZip = async (page: Page) => {
   await expect(page.getByTestId('song-name')).toBeVisible({ timeout: 20000 });
 };
 
+test('exports one audible stem at half tempo without changing pitch or the saved files', async ({ page }) => {
+  await importZip(page);
+  await page.getByTestId('stem-solo-1').click();
+  await page.getByTestId('stem-mute-1').click();
+  await expect(page.getByTestId('song-export')).toBeDisabled();
+  await page.getByTestId('stem-mute-1').click();
+  await page.getByTestId('song-speed').selectOption('0.5');
+  await page.getByTestId('song-seek').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.getByTestId('song-export').click();
+  const link = page.getByTestId('song-download');
+  const result = await link.evaluate(async (a: HTMLAnchorElement) => {
+    const wav = await (await fetch(a.href)).arrayBuffer();
+    const rate = new DataView(wav).getUint32(24, true);
+    const data = new Int16Array(wav, 44);
+    let crossings = 0, energy = 0;
+    for (let i = 1; i < data.length; i++) {
+      if (data[i - 1]! < 0 && data[i]! >= 0) crossings++;
+      energy += (data[i]! / 32768) ** 2;
+    }
+    return { duration: data.length / rate, frequency: crossings * rate / data.length, rms: Math.sqrt(energy / data.length) };
+  });
+  expect(result.duration).toBeCloseTo(7.8, 2);
+  expect(result.frequency).toBeCloseTo(220, 0);
+  expect(result.rms).toBeCloseTo(8000 * 0.8 / 32768 / Math.SQRT2, 2);
+  const download = page.waitForEvent('download');
+  await link.click();
+  expect((await download).suggestedFilename()).toBe('gt-stems.wav');
+  await page.getByTestId('drums-toggle').check();
+  await expect(link).toHaveCount(0);
+  await expect(page.getByTestId('song-export')).toBeDisabled();
+  expect((await storedSong(page))?.stems).toHaveLength(6);
+});
+
 test('imports a ccMixter-style ZIP, ignores macOS junk, credits the source and mutes guitar and bass in one tap', async ({ page }) => {
   await importZip(page);
   const rows = page.getByTestId('stem-row');

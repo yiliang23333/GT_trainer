@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 declare global {
   interface Window {
@@ -106,6 +107,44 @@ test('master volume persists, applies to new and playing outputs, and mute silen
   await page.getByTestId('jam-start').click();
   await expect.poll(() => page.evaluate(() => window.fakeAudio.masterValues.filter((v) => v > 0))).toEqual([0.4]);
   await page.getByTestId('jam-stop').click();
+});
+
+test('maps a ValhallaDelay clipboard preset without applying it until chosen', async ({ page }) => {
+  await page.goto('./#/fretboard');
+  await openMore(page);
+  const exchange = page.getByTestId('global-amp-exchange');
+  await exchange.locator('summary').first().click();
+  const paste = page.getByTestId('global-amp-exchange-xml');
+  const parse = page.getByTestId('global-amp-exchange-parse');
+  await paste.fill('<ValhallaDelay pluginVersion="1.8.2" presetName="My eighth" Mix="0.35" Feedback="0.98" DelayL_Ms="0.4" Mode="0.7"/>');
+  await parse.click();
+  await expect(exchange).toContainText('DelayL_Ms');
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('global-amp-draft-card-delay').locator('summary').click();
+  await expect(page.locator('#global-amp-draft-delay-time')).toHaveValue('380');
+  await page.locator('#global-amp-draft-delay-time').fill('430');
+  await page.getByTestId('global-amp-exchange-confirm').click();
+  await expect(page.getByTestId('global-amp-exchange-saved')).toContainText('My eighth');
+  const select = page.getByTestId('global-amp-preset');
+  await expect(select).toHaveValue('classic-rock');
+  await select.selectOption({ label: 'My eighth' });
+  await expect(page.getByTestId('global-amp-fx-delay')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#global-amp-delay-feedback')).toHaveValue('0.85');
+  await expect(page.locator('#global-amp-delay-mix')).toHaveValue('0.35');
+  await expect(page.locator('#global-amp-delay-time')).toHaveValue('430');
+  await parse.click();
+  await expect(page.getByTestId('global-amp-exchange-confirm')).toBeDisabled();
+  await paste.fill('<ValhallaDelay pluginVersion="1.8.2" Mix="5"/>');
+  await parse.click();
+  await expect(page.getByTestId('global-amp-exchange-error')).toBeVisible();
+  await page.getByTestId('global-amp-exchange-file').setInputFiles({ name: 'old.cst', mimeType: 'application/octet-stream', buffer: Buffer.from('not a preset') });
+  await expect(page.getByTestId('global-amp-exchange-error')).toContainText('Logic');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('global-amp-exchange-download').click();
+  const file = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  expect(file.amp.delay).toEqual({ on: true, time: 430, feedback: 0.85, mix: 0.35 });
+  expect(Object.keys(file).sort()).toEqual(['amp', 'format', 'name', 'order', 'version']);
+  expect(await page.evaluate(() => window.fakeAudio.requests)).toEqual([]);
 });
 
 test('an amp preset can be tweaked, shows it was modified, restores, and is remembered', async ({ page }) => {

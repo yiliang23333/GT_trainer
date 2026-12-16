@@ -62,12 +62,20 @@ export function concatChunks(chunks: readonly Float32Array[]): Float32Array {
 
 /** 16-bit PCM mono WAV; samples are clamped to ±1. */
 export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffer {
-  if (!Number.isInteger(sampleRate) || sampleRate < 3000 || sampleRate > 768000) throw new RangeError('Invalid sample rate');
   const buffer = new ArrayBuffer(44 + samples.length * 2);
+  new Uint8Array(buffer).set(new Uint8Array(wavHeader(samples.length, sampleRate)));
+  writePcm(new DataView(buffer, 44), samples);
+  return buffer;
+}
+
+export function wavHeader(frames: number, sampleRate: number): ArrayBuffer {
+  if (!Number.isInteger(sampleRate) || sampleRate < 3000 || sampleRate > 768000) throw new RangeError('Invalid sample rate');
+  if (!Number.isSafeInteger(frames) || frames < 0 || frames * 2 > 0xffffffff - 36) throw new RangeError('Invalid WAV length');
+  const buffer = new ArrayBuffer(44);
   const view = new DataView(buffer);
   const text = (offset: number, value: string) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
   text(0, 'RIFF');
-  view.setUint32(4, 36 + samples.length * 2, true);
+  view.setUint32(4, 36 + frames * 2, true);
   text(8, 'WAVE');
   text(12, 'fmt ');
   view.setUint32(16, 16, true);
@@ -78,12 +86,15 @@ export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffe
   view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
   text(36, 'data');
-  view.setUint32(40, samples.length * 2, true);
+  view.setUint32(40, frames * 2, true);
+  return buffer;
+}
+
+export function writePcm(view: DataView, samples: Float32Array): void {
   for (let index = 0; index < samples.length; index++) {
     const value = Math.max(-1, Math.min(1, samples[index] ?? 0));
-    view.setInt16(44 + index * 2, value < 0 ? Math.round(value * 0x8000) : Math.round(value * 0x7fff), true);
+    view.setInt16(index * 2, value < 0 ? Math.round(value * 0x8000) : Math.round(value * 0x7fff), true);
   }
-  return buffer;
 }
 
 /** Reads back a WAV written by `encodeWav` (16-bit PCM mono); anything else is rejected, not guessed. */

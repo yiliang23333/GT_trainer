@@ -6,7 +6,7 @@ import { dbToGain, measure, type Meter } from './studioDsp';
 export type StudioError = MicError | 'insecure' | 'no-worklet';
 export { DEFAULT_AMP };
 export type { AmpSettings, ChannelMode };
-export interface CaptureBatch { frame: number; data: Float32Array }
+export interface CaptureBatch { frame: number; data: Float32Array; band?: Float32Array }
 /** Browser voice processing reported by the track (null = the browser did not say). */
 export interface InputProcessing { echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null }
 export interface InputInfo {
@@ -30,17 +30,28 @@ const CAPTURE_FRAMES = 2048;
 const CAPTURE_WORKLET = `
 class GtCapture extends AudioWorkletProcessor {
   constructor() { super(); this.buffer = new Float32Array(${CAPTURE_FRAMES}); this.filled = 0; this.start = 0; }
-  process(inputs) {
+  send() {
+    const transfer = [this.buffer.buffer];
+    if (this.band) transfer.push(this.band.buffer);
+    this.port.postMessage({ frame: this.start, data: this.buffer.subarray(0, this.filled),
+      band: this.band && this.band.subarray(0, this.filled) }, transfer);
+    this.band = undefined;
+    this.buffer = new Float32Array(${CAPTURE_FRAMES});
+    this.filled = 0;
+  }
+  process(inputs, outputs) {
     const channel = inputs[0] && inputs[0][0];
-    if (channel) {
+    // Jam must keep both lanes on the render clock even during microphone startup gaps.
+    if (channel || inputs.length > 1) {
+      if (inputs.length > 1 && this.filled && currentFrame !== this.start + this.filled) this.send();
       if (this.filled === 0) this.start = currentFrame;
-      this.buffer.set(channel, this.filled);
-      this.filled += channel.length;
-      if (this.filled >= this.buffer.length) {
-        this.port.postMessage({ frame: this.start, data: this.buffer }, [this.buffer.buffer]);
-        this.buffer = new Float32Array(${CAPTURE_FRAMES});
-        this.filled = 0;
+      if (channel) this.buffer.set(channel, this.filled);
+      if (inputs.length > 1) {
+        if (!this.band) this.band = new Float32Array(this.buffer.length);
+        if (inputs[1][0]) this.band.set(inputs[1][0], this.filled);
       }
+      this.filled += outputs[0][0].length;
+      if (this.filled >= this.buffer.length) this.send();
     }
     return true;
   }
@@ -88,7 +99,7 @@ export class StudioEngine {
   private readonly monitor: GainNode;
   readonly takeGain: GainNode;
   readonly loopGain: GainNode;
-  /** Output for the Jam backing band; never routed into the recording. */
+  /** Separate Jam bus, never summed into the solo input. */
   readonly backingGain: GainNode;
   private readonly meterBuffer: Float32Array<ArrayBuffer>;
   /** Raw left/right input meters for the device check, independent of the channel pick. */
@@ -107,7 +118,7 @@ export class StudioEngine {
   private closed = false;
 
   /** Call synchronously inside a user gesture so iOS Safari lets the context run. */
-  constructor() {
+  constructor(private readonly captureJam = false) {
     const Context = audioContextClass();
     if (!Context) throw Object.assign(new Error('Web Audio unsupported'), { name: 'UnsupportedError' });
     const context = new Context({ latencyHint: 'interactive' });
@@ -181,7 +192,8 @@ export class StudioEngine {
     track?.addEventListener('ended', () => { if (this.stream === stream) { this.closeInput(); onEnded(); } });
     this.source = this.context.createMediaStreamSource(stream);
     this.splitter = this.context.createChannelSplitter(2);
-    this.capture = new AudioWorkletNode(this.context, 'gt-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
+    this.capture = new AudioWorkletNode(this.context, 'gt-capture', { numberOfInputs: this.captureJam ? 2 : 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
+    if (this.captureJam) this.backingGain.connect(this.capture, 0, 1);
     this.capture.port.onmessage = (event: MessageEvent<CaptureBatch>) => { for (const listener of this.listeners) listener(event.data); };
     this.fx.connect(this.capture);
     // The worklet outputs silence; connecting it keeps it pulled by the rendering graph in every browser.
@@ -224,6 +236,7 @@ export class StudioEngine {
     this.pick?.disconnect();
     if (this.capture) {
       this.capture.port.onmessage = null;
+      if (this.captureJam) this.backingGain.disconnect(this.capture);
       this.capture.disconnect();
       try { this.fx.disconnect(this.capture); } catch { /* already disconnected */ }
     }
@@ -319,8 +332,9 @@ export interface CaptureRange {
 }
 
 /** Collects processed input from the current frame on; `onData` gets each trimmed part with its first frame. */
-export function captureRange(engine: StudioEngine, onData: (data: Float32Array, frame: number) => void): CaptureRange {
+export function captureRange(engine: Pick<StudioEngine, 'frameNow' | 'onCapture'>, onData: (data: Float32Array, frame: number, band?: Float32Array) => void): CaptureRange {
   const from = engine.frameNow();
+  let acceptedUntil = from;
   let until = Infinity;
   let finish: (() => void) | null = null;
   let timer = 0;
@@ -331,10 +345,14 @@ export function captureRange(engine: StudioEngine, onData: (data: Float32Array, 
     finish = null;
     callback?.();
   };
-  const unsubscribe = engine.onCapture(({ frame, data }) => {
-    const start = Math.max(0, from - frame);
+  const unsubscribe = engine.onCapture(({ frame, data, band }) => {
+    // A device transition can repeat a render quantum. Never append a Jam timestamp twice.
+    const start = Math.max(0, (band ? acceptedUntil : from) - frame);
     const stop = Math.min(data.length, until - frame);
-    if (stop > start) onData(data.subarray(start, stop), frame + start);
+    if (stop > start) {
+      acceptedUntil = frame + stop;
+      onData(data.subarray(start, stop), frame + start, band?.subarray(start, stop));
+    }
     if (frame + data.length >= until) end();
   });
   return {

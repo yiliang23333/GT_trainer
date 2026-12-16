@@ -23,6 +23,45 @@ type Problem = 'noAudio' | 'decode' | 'tooLarge' | 'zip' | 'quota' | 'unavailabl
 interface Loaded { id: number; duration: number; bytes: number }
 
 const isPhone = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+
+function SongExport({ player, gains, from, end, speed, drums }: {
+  player: StemPlayer; gains: number[]; from: number; end: number; speed: number; drums: boolean;
+}) {
+  const { t } = useTranslation();
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState(false);
+  const [result, setResult] = useState<{ url: string; clipped: boolean } | null>(null);
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    job.current?.abort();
+    if (result) URL.revokeObjectURL(result.url);
+  }, [result]);
+  const prepare = async () => {
+    const controller = new AbortController();
+    job.current = controller;
+    setProgress(0);
+    setError(false);
+    try {
+      const mix = await player.exportMix(gains, { from, end, speed, phone: isPhone() }, controller.signal, setProgress);
+      if (!controller.signal.aborted) setResult({ url: URL.createObjectURL(mix.blob), clipped: mix.clipped });
+    } catch (reason) {
+      if (!controller.signal.aborted) { console.error('Stem mix failed', reason); setError(true); }
+    } finally {
+      if (!controller.signal.aborted) setProgress(null);
+    }
+  };
+  const blocked = drums || !gains.some(g => g > 0) || from >= end;
+  return <div>
+    <p className="hint">{t('songs.exportNote', { from: formatSeconds(from), end: formatSeconds(end), speed: Math.round(speed * 100) })}</p>
+    {blocked && <p role="status">{t('songs.exportBlocked')}</p>}
+    {error && <p role="alert">{t('songs.exportError')}</p>}
+    {result?.clipped && <p role="alert">{t('songs.exportClip')}</p>}
+    {result ? <a className="btn primary" data-testid="song-download" href={result.url} download="gt-stems.wav">{t('songs.downloadMix')}</a>
+      : <button className="btn" type="button" disabled={blocked || progress !== null} data-testid="song-export" onClick={prepare}>
+        {t('songs.exportMix')} {progress !== null && `${progress}%`}
+      </button>}
+  </div>;
+}
 const mb = (bytes: number) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0);
 
 function unzipAudio(data: Uint8Array): Promise<ImportedFile[]> {
@@ -691,6 +730,14 @@ export function SongsView() {
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="panel">
+            {!playing && !busy && playerRef.current
+              ? <SongExport key={JSON.stringify([song.id, stemGains(song.stems), cursor, loop, speed, drums])}
+                  player={playerRef.current} gains={stemGains(song.stems)} from={loop?.a ?? cursor}
+                  end={loop?.b ?? duration} speed={speed} drums={drums} />
+              : <p className="hint">{t('songs.exportPause')}</p>}
           </section>
 
           <section className="panel" aria-labelledby="song-timing-title">
